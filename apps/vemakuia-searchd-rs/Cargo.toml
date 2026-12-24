@@ -1,0 +1,13 @@
+[package]
+name = "vemakuia-searchd-rs"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+authors.workspace = true
+description = "Drop-in Rust search daemon and live indexer for VemakuiaOS"
+
+[dependencies]
+vemakuia-common-rs = { path = "../../crates/vemakuia-common-rs" }
+libc.workspace = true
+serde.workspace = true
+serde_json.workspace = true

@@ -1,0 +1,5 @@
+[D-BUS Service]
+Name=io.github.vemakuiaos.SysProp1
+Exec=/usr/libexec/vemakuia/vemakuia-helperd --service sysprop
+User=root
+SystemdService=vemakuia-helperd@sysprop.service

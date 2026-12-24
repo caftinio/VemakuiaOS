@@ -1,0 +1,32 @@
+[package]
+name = "vemakuia-helperd-rs"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+authors.workspace = true
+description = "Unified polkit-gated system D-Bus helper for VemakuiaOS"
+build = "build.rs"
+
+[lib]
+name = "vemakuia_helperd_rs"
+path = "src/lib.rs"
+
+[[bin]]
+name = "vemakuia-helperd"
+path = "src/main.rs"
+
+[[bin]]
+name = "vemakuia-snapshot"
+path = "src/bin/vemakuia-snapshot.rs"
+
+[dependencies]
+libc.workspace = true
+vemakuia-btrfs-rs = { path = "../../crates/vemakuia-btrfs-rs" }
+vemakuia-bpf = { path = "../../crates/vemakuia-bpf" }
+vemakuia-common-rs = { path = "../../crates/vemakuia-common-rs" }
+serde.workspace = true
+serde_json.workspace = true
+zbus.workspace = true
+
+[dev-dependencies]
+zbus = { workspace = true, features = ["p2p"] }

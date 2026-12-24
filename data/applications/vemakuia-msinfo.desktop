@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=System Information
+Comment=Detailed hardware, OS, and environment summary
+Exec=vemakuia-msinfo
+Icon=dialog-information
+Terminal=false
+Categories=System;X-VEMAKUIA-AdministrativeTools;

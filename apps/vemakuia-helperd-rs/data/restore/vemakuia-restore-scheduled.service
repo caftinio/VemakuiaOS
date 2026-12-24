@@ -1,0 +1,11 @@
+# VemakuiaOS restore points: a Scheduled point (daily / weekly), only when the user chose a schedule in
+# Configure (io.github.vemakuiaos.Restore1 enables the timer).
+[Unit]
+Description=Scheduled restore point (VemakuiaOS)
+ConditionPathExists=/etc/vemakuia-restore/restore.json
+
+[Service]
+Type=oneshot
+ExecStart=/usr/libexec/vemakuia/vemakuia-helperd --restore-scheduled
+Nice=19
+IOSchedulingClass=idle

@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Terminal
+Comment=Command line terminal emulator
+Exec=vemakuia-terminal
+Icon=utilities-terminal
+Terminal=false
+Categories=System;TerminalEmulator;

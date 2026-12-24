@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Fonts
+Comment=Preview and manage installed system fonts
+Exec=vemakuia-fontmgr
+Icon=preferences-desktop-font
+Terminal=false
+Categories=Settings;DesktopSettings;

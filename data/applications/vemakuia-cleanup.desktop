@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Disk Cleanup
+Comment=Reclaim disk space from caches and temporary files
+Exec=vemakuia-cleanup
+Icon=edit-clear
+Terminal=false
+Categories=System;Filesystem;X-VEMAKUIA-AdministrativeTools;

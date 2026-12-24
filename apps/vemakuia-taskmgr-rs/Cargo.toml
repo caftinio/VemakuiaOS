@@ -1,0 +1,19 @@
+[package]
+name = "vemakuia-taskmgr-rs"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[[bin]]
+name = "vemakuia-taskmgr-rs"
+path = "src/main.rs"
+
+[dependencies]
+vemakuia-common-rs = { path = "../../crates/vemakuia-common-rs" }
+vemakuia-ui = { path = "../../crates/vemakuia-ui" }
+libc.workspace = true
+serde_json.workspace = true
+x11rb.workspace = true
+tiny-skia.workspace = true
+zbus.workspace = true
+futures-lite = { version = "2", default-features = false, features = ["std"] }

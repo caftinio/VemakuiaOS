@@ -1,0 +1,4 @@
+# VemakuiaOS: snapshot before a direct dpkg run (dpkg -i), and the record of what changed after it.
+# Inside apt both return at once (apt's own hooks do the work).
+pre-invoke "/usr/libexec/vemakuia/vemakuia-snapshot dpkg-pre"
+post-invoke "/usr/libexec/vemakuia/vemakuia-snapshot dpkg-post || true"

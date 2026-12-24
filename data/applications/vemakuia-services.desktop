@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Services
+Comment=Inspect and manage systemd services
+Exec=vemakuia-services
+Icon=preferences-system
+Terminal=false
+Categories=System;X-VEMAKUIA-AdministrativeTools;

@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=User Accounts
+Comment=Manage local users, passwords, and login options
+Exec=vemakuia-accounts
+Icon=system-users
+Terminal=false
+Categories=Settings;

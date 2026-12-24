@@ -1,0 +1,7 @@
+PRETTY_NAME="VemakuiaOS 2026.12"
+NAME="VemakuiaOS"
+VERSION_ID="2026.12"
+VERSION="2026.12 (trixie)"
+VERSION_CODENAME=trixie
+ID=vemakuiaos
+ID_LIKE=debian

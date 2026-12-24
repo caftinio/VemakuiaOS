@@ -1,0 +1,18 @@
+Package: vemakuia-live
+Version: 2026.12
+Architecture: all
+Maintainer: VemakuiaOS <vemakuiaos@localhost>
+Depends: vemakuia-setup
+Section: admin
+Priority: optional
+Multi-Arch: foreign
+Description: VemakuiaOS live session parts
+ Only in the live session: the "Install VemakuiaOS" launcher and its desktop
+ copy, the polkit rule that lets the live user start the installer
+ (vemakuia-setup) without a password, the installer steps vemakuia-setup runs on the
+ live side (EFI and clock checks, removal of the live parts, the graphics
+ driver choice, the system defaults, the boot entry), the shared EFI folder
+ warning, the display start (every monitor at its native mode and highest
+ refresh rate, left to right, and the HiDPI scale before the desktop paints)
+ and the test hooks of the virtual machine tests. The installer removes this
+ package.

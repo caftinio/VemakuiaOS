@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=VemakuiaOS Studio
+Comment=Customize desktop themes, presets, and icons
+Exec=vemakuia-studio
+Icon=preferences-desktop-theme
+Terminal=false
+Categories=Settings;DesktopSettings;

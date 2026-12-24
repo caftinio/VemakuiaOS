@@ -1,0 +1,15 @@
+[package]
+name = "vemakuia-syscheck-rs"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+authors.workspace = true
+
+[dependencies]
+vemakuia-common-rs = { path = "../../crates/vemakuia-common-rs" }
+vemakuia-cap = { path = "../../crates/vemakuia-cap" }
+libc.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+x11rb.workspace = true
+zbus.workspace = true

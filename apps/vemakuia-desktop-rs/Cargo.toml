@@ -1,0 +1,17 @@
+[package]
+name = "vemakuia-desktop-rs"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+authors.workspace = true
+description = "Drop-in Rust 4K Desktop Shell with R18 slow ambient hue-shift wallpaper and crisp icon grid"
+
+[dependencies]
+vemakuia-common-rs = { path = "../../crates/vemakuia-common-rs" }
+libc.workspace = true
+png.workspace = true
+serde_json.workspace = true
+# `xkb`: announce XKB so key events carry the active layout group (typing Ukrainian).
+# `screensaver`: query MIT-SCREEN-SAVER idle time for the built-in live screensaver.
+# `present`: hardware VBlank-locked pacing (`PresentNotifyMSC`) for tear/judder-free live wallpapers.
+x11rb = { workspace = true, features = ["xkb", "randr", "screensaver", "present", "dri3", "sync"] }

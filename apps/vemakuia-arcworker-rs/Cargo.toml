@@ -1,0 +1,13 @@
+[package]
+name = "vemakuia-arcworker-rs"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+authors.workspace = true
+description = "Sandboxed background worker for archive jobs"
+
+[dependencies]
+vemakuia-archive-core = { path = "../../crates/vemakuia-archive-core" }
+libc.workspace = true
+serde_json.workspace = true
+zeroize = "1.8"

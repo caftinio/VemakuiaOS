@@ -1,0 +1,47 @@
+#!/bin/sh
+# Live-build chroot hook for VemakuiaOS (Debian 13 Trixie).
+set -eu
+
+# 1. Set Plymouth default boot splash theme if installed
+if command -v plymouth-set-default-theme >/dev/null 2>&1; then
+    plymouth-set-default-theme -R vemakuia || true
+fi
+
+# 2. Configure live-session autologin for Debian live-config's default "user" account
+#    and ensure vemakuia-dm waits until live-config creates the live user & sudoers.
+mkdir -p /etc/vemakuia-dm/vemakuia-dm.conf.d /etc/systemd/system/vemakuia-dm.service.d
+cat > /etc/vemakuia-dm/vemakuia-dm.conf.d/10-live-autologin.conf <<'EOF'
+[Seat:*]
+autologin-user=user
+autologin-user-timeout=0
+autologin-session=vemakuia-rust
+EOF
+
+cat > /etc/systemd/system/vemakuia-dm.service.d/10-live-config.conf <<'EOF'
+[Unit]
+After=live-config.service
+Wants=live-config.service
+EOF
+
+# 3. Generate live-only removal lists used by vemakuia-setup / install-step removelive
+mkdir -p /usr/share/vemakuia-live
+cat > /usr/share/vemakuia-live/remove-packages.list <<'EOF'
+vemakuia-live
+vemakuia-setup
+live-boot
+live-boot-initramfs-tools
+live-config
+live-config-systemd
+live-tools
+EOF
+
+cat > /usr/share/vemakuia-live/remove-files.list <<'EOF'
+/etc/vemakuia-dm/vemakuia-dm.conf.d/10-live-autologin.conf
+/etc/systemd/system/vemakuia-dm.service.d/10-live-config.conf
+/etc/sudoers.d/live
+EOF
+
+: > /usr/share/vemakuia-live/remove-nvidia.list
+
+# 4. Trim docs/man/info/apt caches to shrink ISO size
+rm -rf /usr/share/doc/* /usr/share/man/* /usr/share/info/* /var/cache/apt/archives/*.deb /var/lib/apt/lists/*

@@ -1,0 +1,87 @@
+#!/bin/sh
+# VemakuiaOS "all drivers" start-up entry for the GRUB menus (written by vemakuia-bootctl install).
+# The lean start-up image holds only this computer's drivers. This entry starts the newest
+# kernel that has a full-driver image (/boot/vemakuia-initrd-full-<kver>, MODULES=most), so a disk
+# moved to other hardware still starts; the running system then rebuilds the lean image. After
+# a start that did not finish (recordfail), it is the default once, except under Secure Boot
+# for a kernel shim would refuse.
+set -e
+
+prefix="/usr"
+exec_prefix="/usr"
+datarootdir="/usr/share"
+# VEMAKUIA_GRUB_ROOT is empty on a real system; tests point it at a scratch tree.
+R="${VEMAKUIA_GRUB_ROOT:-}"
+. "$R$datarootdir/grub/grub-mkconfig_lib"
+
+kver="$(for f in "$R"/boot/vemakuia-initrd-full-*; do
+	[ -e "$f" ] || continue
+	k="${f#"$R"/boot/vemakuia-initrd-full-}"
+	case "$k" in
+	"" | [!A-Za-z0-9]* | *[!A-Za-z0-9._+~-]*) continue ;;
+	esac
+	[ -e "$R/boot/vmlinuz-$k" ] && echo "$k"
+done | version_sort -r | head -n 1)"
+[ -n "$kver" ] || exit 0
+
+if [ "x${GRUB_DEVICE_UUID}" = "x" ] || [ "x${GRUB_DISABLE_LINUX_UUID}" = "xtrue" ]; then
+	root_dev="${GRUB_DEVICE}"
+else
+	root_dev="UUID=${GRUB_DEVICE_UUID}"
+fi
+args="${GRUB_CMDLINE_LINUX} ${GRUB_CMDLINE_LINUX_DEFAULT}"
+if [ "x${GRUB_FS}" = xbtrfs ]; then
+	rootsubvol="$(make_system_path_relative_to_its_root /)"
+	rootsubvol="${rootsubvol#/}"
+	if [ -n "$rootsubvol" ]; then
+		args="rootflags=subvol=${rootsubvol} ${args}"
+	fi
+fi
+kernel="$(make_system_path_relative_to_its_root "/boot/vmlinuz-$kver")"
+initrd="$(make_system_path_relative_to_its_root "/boot/vemakuia-initrd-full-$kver")"
+
+echo "menuentry 'VemakuiaOS (all drivers, $kver)' --class vemakuia --class os --id vemakuia-full {"
+echo "	recordfail"
+prepare_grub_to_access_device "${GRUB_DEVICE_BOOT}" | grub_add_tab
+cat <<ENTRY
+	if [ -f "${kernel}" ]; then
+		if [ -f "${initrd}" ]; then
+			linux "${kernel}" root=${root_dev} ro ${args} vemakuia.boot=full
+			initrd "${initrd}"
+		fi
+	fi
+}
+ENTRY
+case "$kver" in
+*-amd64|*-generic|*-arch*|*-lts|*-zen|linux*)
+	case "$kver" in
+	*vemakuia*)
+		cat <<'FALLBACK'
+if [ "${recordfail}" = 1 ]; then
+	if [ "${lockdown}" != y ]; then
+		if [ "${shim_lock}" != y ]; then
+			set default=vemakuia-full
+		fi
+	fi
+fi
+FALLBACK
+		;;
+	*)
+		cat <<'FALLBACK'
+if [ "${recordfail}" = 1 ]; then set default=vemakuia-full; fi
+FALLBACK
+		;;
+	esac
+	;;
+*)
+	cat <<'FALLBACK'
+if [ "${recordfail}" = 1 ]; then
+	if [ "${lockdown}" != y ]; then
+		if [ "${shim_lock}" != y ]; then
+			set default=vemakuia-full
+		fi
+	fi
+fi
+FALLBACK
+	;;
+esac

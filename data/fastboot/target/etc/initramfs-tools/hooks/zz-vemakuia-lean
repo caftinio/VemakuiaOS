@@ -1,0 +1,42 @@
+#!/bin/sh
+# VemakuiaOS start-up image hook (written by vemakuia-bootctl install).
+# Every image: the boot logo painter and its udev rule.
+# Lean image only: the one-shot fallback record, and no hardware database.
+PREREQ=""
+prereqs() { echo "$PREREQ"; }
+case "$1" in
+prereqs)
+	prereqs
+	exit 0
+	;;
+esac
+
+. /usr/share/initramfs-tools/hook-functions
+
+BOOT_TOML=/etc/vemakuia/boot.toml
+
+if [ -x /usr/libexec/vemakuia/vemakuia-splash ]; then
+	copy_exec /usr/libexec/vemakuia/vemakuia-splash /usr/bin/vemakuia-splash
+	if [ -e /usr/share/vemakuia/fastboot/90-vemakuia-splash-initrd.rules ]; then
+		mkdir -p "$DESTDIR/usr/lib/udev/rules.d"
+		cp /usr/share/vemakuia/fastboot/90-vemakuia-splash-initrd.rules "$DESTDIR/usr/lib/udev/rules.d/90-vemakuia-splash.rules"
+	fi
+fi
+
+# the full-driver image keeps everything
+[ "${VEMAKUIA_INITRD_FULL:-0}" = 1 ] && exit 0
+grep -qs '^initrd *= *"lean"' "$BOOT_TOML" || exit 0
+
+# one-shot fallback to the full-driver image (systemd-boot mode only; vemakuia-bootctl writes it)
+if [ -s /var/lib/vemakuia-boot/oneshot-full.var ]; then
+	mkdir -p "$DESTDIR/etc/vemakuia-boot"
+	cp /var/lib/vemakuia-boot/oneshot-full.var "$DESTDIR/etc/vemakuia-boot/oneshot-full.var"
+	[ -x /usr/bin/chattr ] && copy_exec /usr/bin/chattr /usr/bin/chattr
+fi
+
+# hardware database (about 14 MB): only exotic keymaps need it this early; encrypted systems
+# keep it for the passphrase keyboard
+if ! grep -qs '^luks *= *true' "$BOOT_TOML"; then
+	rm -f "$DESTDIR/usr/lib/udev/hwdb.bin" "$DESTDIR/etc/udev/hwdb.bin"
+fi
+exit 0

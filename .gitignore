@@ -1,0 +1,16 @@
+/target/
+/release-out/
+/packaging/debian/out/
+/packaging/debian/live-build/.build/
+/packaging/debian/live-build/cache/
+/packaging/debian/live-build/chroot/
+/packaging/debian/live-build/binary/
+/packaging/debian/live-build/config/packages.chroot/
+/packaging/debian/live-build/config/includes.chroot/usr/share/icons/
+/packaging/debian/live-build/live-image-*
+*.iso
+*.deb
+**/__pycache__/
+*.pyc
+*.swp
+*~

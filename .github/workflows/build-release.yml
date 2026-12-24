@@ -1,0 +1,177 @@
+name: Build and Publish VemakuiaOS ISO
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: Base version number (e.g. 0.1.0). Leave as is if unsure.
+        required: true
+        default: '0.1.0'
+        type: string
+      release_stage:
+        description: Release stage.
+        required: true
+        default: alpha
+        type: choice
+        options:
+          - alpha
+          - beta
+          - rc
+          - stable
+
+permissions:
+  contents: write
+
+jobs:
+  build-and-release:
+    name: Build VemakuiaOS Debian ISO Release
+    runs-on: ubuntu-24.04
+    timeout-minutes: 180
+    concurrency:
+      group: build-release-${{ github.ref }}
+      cancel-in-progress: false
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Free runner disk space
+        run: |
+          sudo rm -rf /usr/share/dotnet /opt/ghc /usr/local/lib/android /usr/local/share/boost /opt/hostedtoolcache || true
+          docker system prune -af || true
+          df -h
+
+      - name: Ensure script permissions
+        run: |
+          chmod +x \
+            packaging/debian/build-debs.sh \
+            packaging/debian/live-build/build-iso.sh \
+            packaging/debian/live-build/config/hooks/live/0100-vemakuia-live.hook.chroot \
+            packaging/debian/packages/vemakuia-live/usr/libexec/vemakuia-live/* \
+            packaging/debian/packages/vemakuia-live/etc/X11/Xsession.d/*
+
+      - name: Compute and display version
+        run: |
+          BASE="${{ inputs.version }}"
+          STAGE="${{ inputs.release_stage }}"
+          if [ "$STAGE" = "stable" ]; then
+            FULL="$BASE"
+          else
+            FULL="$BASE-$STAGE"
+          fi
+          echo "FULL_VERSION=$FULL" >> "$GITHUB_ENV"
+          echo "::group::Run parameters"
+          echo "Version: $BASE"
+          echo "Release stage: $STAGE"
+          echo "Full version: $FULL"
+          echo "::endgroup::"
+
+      - name: Set release version in Cargo.toml and Cargo.lock
+        env:
+          BASE_VERSION: ${{ inputs.version }}
+        run: |
+          python3 - "$BASE_VERSION" "$FULL_VERSION" <<'PY'
+          import pathlib, re, sys
+
+          base, full = sys.argv[1], sys.argv[2]
+          if not re.fullmatch(r"\d+\.\d+\.\d+", base):
+              sys.exit(f"error: version input must look like 0.1.0, got {base!r}")
+          if not re.fullmatch(r"\d+\.\d+\.\d+(?:-[0-9A-Za-z-]+)?", full):
+              sys.exit(f"error: release version is not valid: {full!r}")
+
+          # Root manifest: only the `version` line inside [workspace.package].
+          manifest = pathlib.Path("Cargo.toml")
+          text = manifest.read_text()
+          new_text, count = re.subn(
+              r'(?ms)^(\[workspace\.package\]\n(?:(?!\[).*\n)*?)version = "[^"]*"',
+              lambda m: f'{m.group(1)}version = "{full}"',
+              text,
+              count=1,
+          )
+          if count != 1:
+              sys.exit("error: could not find version in [workspace.package]")
+          manifest.write_text(new_text)
+
+          # Lockfile: every workspace package entry (all named vemakuia-*).
+          # Each entry starts with `name`, then `version`. Only those lines change,
+          # so `cargo build --locked` still accepts the lockfile.
+          lock = pathlib.Path("Cargo.lock")
+          lock_text = lock.read_text()
+          new_lock, count = re.subn(
+              r'(?m)^(\[\[package\]\]\nname = "vemakuia-[^"]+"\n)version = "[^"]*"',
+              lambda m: f'{m.group(1)}version = "{full}"',
+              lock_text,
+          )
+          if count == 0:
+              sys.exit("error: no workspace packages found in Cargo.lock")
+          lock.write_text(new_lock)
+          print(f"Set {count} workspace packages to version {full}")
+          PY
+
+      - name: Build Rust binaries & Debian 13 (Trixie) ISO
+        run: |
+          mkdir -p release-out
+          docker run --rm --privileged \
+            -e TARGET="debian" \
+            -e VERSION="$FULL_VERSION" \
+            -v /dev:/dev \
+            -v "$PWD:/work" \
+            -w /work \
+            debian:trixie \
+            bash -euo pipefail -c '
+              export DEBIAN_FRONTEND=noninteractive
+              export PATH="/root/.cargo/bin:/usr/sbin:/sbin:$PATH"
+              apt-get update
+              apt-get install -y --no-install-recommends \
+                build-essential curl ca-certificates git clang llvm bpftool pkg-config \
+                dpkg-dev python3 python3-pil python3-gi gir1.2-gdkpixbuf-2.0 \
+                librsvg2-common x11-apps live-build debootstrap debian-archive-keyring \
+                gnupg cpio zstd squashfs-tools xorriso grub-common grub2-common \
+                grub-efi-amd64-bin grub-pc-bin dosfstools mtools gtk-update-icon-cache
+              curl --proto "=https" --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y --profile minimal --default-toolchain stable
+              ./packaging/debian/build-debs.sh
+              rm -rf /tmp/Fluent-icon-theme packaging/debian/live-build/config/includes.chroot/usr/share/icons
+              git clone --depth 1 https://github.com/vinceliuice/Fluent-icon-theme.git /tmp/Fluent-icon-theme
+              mkdir -p packaging/debian/live-build/config/includes.chroot/usr/share/icons
+              bash /tmp/Fluent-icon-theme/install.sh -d packaging/debian/live-build/config/includes.chroot/usr/share/icons standard
+              rm -rf /tmp/Fluent-icon-theme
+              ./packaging/debian/live-build/build-iso.sh
+              mv -f "packaging/debian/out/vemakuiaos-${VERSION}-debian13-amd64.iso" release-out/
+              rm -rf packaging/debian/out/stage packaging/debian/out/debs \
+                packaging/debian/live-build/.build packaging/debian/live-build/cache \
+                packaging/debian/live-build/chroot packaging/debian/live-build/binary \
+                packaging/debian/live-build/config/packages.chroot \
+                packaging/debian/live-build/config/includes.chroot/usr/share/icons \
+                target
+            '
+          df -h
+
+      - name: Generate SHA256SUMS.txt
+        run: |
+          cd release-out
+          ls -lh *.iso
+          sha256sum *.iso > SHA256SUMS.txt
+          cat SHA256SUMS.txt
+
+      - name: Publish GitHub Release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          shopt -s nullglob
+          ASSETS=(release-out/*.iso release-out/SHA256SUMS.txt)
+          TAG="v$FULL_VERSION"
+          TITLE="VemakuiaOS $FULL_VERSION"
+          NOTES="VemakuiaOS $FULL_VERSION (Debian 13 Trixie amd64 UEFI ISO and SHA256SUMS.txt)."
+          PRERELEASE_FLAG=""
+          if [ "${{ inputs.release_stage }}" != "stable" ]; then
+            PRERELEASE_FLAG="--prerelease"
+          fi
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" --clobber "${ASSETS[@]}"
+          else
+            gh release create "$TAG" \
+              --title "$TITLE" \
+              --notes "$NOTES" \
+              $PRERELEASE_FLAG \
+              "${ASSETS[@]}"
+          fi

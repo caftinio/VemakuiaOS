@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=System Check
+Comment=Run system diagnostics and latency health checks
+Exec=vemakuia-syscheck
+Icon=utilities-system-monitor
+Terminal=false
+Categories=System;Monitor;

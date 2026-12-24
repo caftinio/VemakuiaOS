@@ -1,0 +1,5 @@
+[D-BUS Service]
+Name=io.github.vemakuiaos.Restore1
+Exec=/usr/libexec/vemakuia/vemakuia-helperd --service restore
+User=root
+SystemdService=vemakuia-helperd-pkg@restore.service

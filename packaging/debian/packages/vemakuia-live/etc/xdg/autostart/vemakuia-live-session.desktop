@@ -1,0 +1,7 @@
+[Desktop Entry]
+Type=Application
+Name=VemakuiaOS live session
+Name[uk]=Live-сеанс VemakuiaOS
+Exec=/usr/libexec/vemakuia-live/session-start
+NoDisplay=true
+X-GNOME-Autostart-enabled=true

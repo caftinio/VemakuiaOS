@@ -1,0 +1,44 @@
+[package]
+name = "vemakuia-watchers-rs"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+authors.workspace = true
+description = "Six drop-in Rust headless background watchers for VemakuiaOS"
+
+[lib]
+name = "vemakuia_watchers_rs"
+path = "src/lib.rs"
+
+[[bin]]
+name = "vemakuia-fmproxy-rs"
+path = "src/bin/vemakuia-fmproxy-rs.rs"
+
+[[bin]]
+name = "vemakuia-powerd-rs"
+path = "src/bin/vemakuia-powerd-rs.rs"
+
+[[bin]]
+name = "vemakuia-lockscreend-rs"
+path = "src/bin/vemakuia-lockscreend-rs.rs"
+
+[[bin]]
+name = "vemakuia-devicesd-rs"
+path = "src/bin/vemakuia-devicesd-rs.rs"
+
+[[bin]]
+name = "vemakuia-evtwatch-rs"
+path = "src/bin/vemakuia-evtwatch-rs.rs"
+
+[[bin]]
+name = "vemakuia-input-guard-rs"
+path = "src/bin/vemakuia-input-guard-rs.rs"
+
+[dependencies]
+vemakuia-common-rs = { path = "../../crates/vemakuia-common-rs" }
+libc.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+x11rb = { workspace = true, features = ["xkb"] }
+zbus.workspace = true
+futures-lite = { version = "2", default-features = false, features = ["std"] }
