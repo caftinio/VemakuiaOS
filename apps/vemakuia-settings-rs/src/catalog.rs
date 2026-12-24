@@ -1945,8 +1945,6 @@ pub fn build_page_items(page_id: &str, hw: &crate::sysdata::HardwareInfo) -> Vec
                 .desc("Lights up a camera indicator on the Start logo whenever an app opens /dev/video*."),
             );
             items.push(
-            );
-            items.push(
                 PageItem::base("cam.usb", "USB Ports & Controller Cleanliness", ItemKind::Link { action: ItemAction::OpenPage(USB_PAGE_ID) })
                     .desc("Check which USB controller your webcam shares."),
             );
@@ -2280,8 +2278,6 @@ pub fn build_page_items(page_id: &str, hw: &crate::sysdata::HardwareInfo) -> Vec
             items.push(
                 PageItem::base("gaming.ctl.usb", "USB Ports & Controller Cleanliness", ItemKind::Link { action: ItemAction::OpenPage(USB_PAGE_ID) })
                     .desc("Check controller USB polling and shared hubs."),
-            );
-            items.push(
             );
             items
         }
