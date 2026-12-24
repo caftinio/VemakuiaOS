@@ -2105,13 +2105,6 @@ unsafe fn run_dbus_worker(
                             (d.msg_unref)(rep);
                         }
                     }
-                    if !ok {
-                        let mut cmd = std::process::Command::new("vemakuia-actioncenter");
-                        cmd.stdin(std::process::Stdio::null())
-                            .stdout(std::process::Stdio::null())
-                            .stderr(std::process::Stdio::null());
-                        let _ = vemakuia_common_rs::paths::spawn_reaped(&mut cmd);
-                    }
                 }
             }
             (d.conn_flush)(conn);

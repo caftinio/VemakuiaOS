@@ -1,8 +1,0 @@
-[Desktop Entry]
-Type=Application
-Name=Device Manager
-Comment=Inspect hardware devices and kernel drivers
-Exec=vemakuia-devmgr
-Icon=computer
-Terminal=false
-Categories=System;X-VEMAKUIA-AdministrativeTools;

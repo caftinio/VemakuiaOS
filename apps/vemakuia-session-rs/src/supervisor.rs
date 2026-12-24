@@ -571,13 +571,11 @@ pub fn suppress_superseded(entries: &mut [AutostartEntry], native_power: bool) {
 const CORE: &[(&str, &str)] = &[
     ("vemakuia-desktop", "vemakuia-desktop"),
     ("vemakuia-taskbar", "vemakuia-taskbar --daemon"),
-    ("vemakuia-actioncenter", "vemakuia-actioncenter --daemon"),
     ("vemakuia-startmenu", "vemakuia-startmenu --daemon"),
     ("vemakuia-searchd", "vemakuia-searchd"),
     ("vemakuia-clipboard", "vemakuia-clipboard --daemon"),
     ("vemakuia-alttab", "vemakuia-alttab --daemon"),
     ("vemakuia-osd", "vemakuia-osd --daemon"),
-    ("vemakuia-cad", "vemakuia-cad --daemon"),
     ("vemakuia-lockscreen", "vemakuia-lockscreen --daemon"),
     // Hands over to its own guarded unit and returns.
     ("vemakuia-power", "vemakuia-power --start"),

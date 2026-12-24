@@ -4163,17 +4163,9 @@ pub fn find_vemakuia_binary(names: &[&str]) -> Option<PathBuf> {
     None
 }
 
-pub fn launch_disk_cleanup(mount: &Path) -> bool {
-    let Some(bin) = find_vemakuia_binary(&["vemakuia-cleanup", "vemakuia-cleanup-rs"]) else {
-        return false;
-    };
-    Command::new(bin)
-        .args(["--drive", &mount.display().to_string()])
-        .stdin(Stdio::null())
-        .stdout(Stdio::null())
-        .stderr(Stdio::null())
-        .spawn_reaped()
-        .is_ok()
+pub fn launch_disk_cleanup(_mount: &Path) -> bool {
+    // Disk Cleanup app removed from this system.
+    false
 }
 
 pub fn launch_disk_management(dev: Option<&str>) -> bool {

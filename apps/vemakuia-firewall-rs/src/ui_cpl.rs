@@ -838,7 +838,6 @@ impl CplView {
         let half_w = (item_w - px(6, scale)) / 2;
         for (idx, &(label, cmd)) in [
             (i18n::tr("Services"), "vemakuia-services"),
-            (i18n::tr("Event Viewer"), "vemakuia-eventviewer"),
         ]
         .iter()
         .enumerate()

@@ -1449,10 +1449,8 @@ impl Launcher {
         if !self.dryrun && paths::in_automation() {
             return false;
         }
-        self.run(
-            &["vemakuia-programs".into(), "--select".into(), it.name.clone()],
-            None,
-        )
+        let _ = it;
+        false
     }
 
     pub fn start_pin(&mut self, it: &SearchItem, pin: bool) -> bool {

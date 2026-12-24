@@ -3558,11 +3558,10 @@ impl StartMenuDaemon {
                 .or_else(|| self.pins.get(app_id))
                 .map(|a| a.name.clone())
                 .unwrap_or_else(|| app_id.strip_suffix(".desktop").unwrap_or(app_id).to_string());
+            let _ = app_name;
             self.hide();
             if !is_dryrun() && !paths::in_automation() {
-                let _ = paths::spawn_reaped(
-                    Command::new("vemakuia-programs").args(["--select", &app_name]),
-                );
+                let _ = paths::spawn_reaped(Command::new("vemakuia-settings").arg("--control"));
             }
         }
     }
@@ -4231,16 +4230,10 @@ impl StartMenuDaemon {
                     "Uninstall a program" => {
                         self.last_action = "programs".into();
                         self.hide();
-                        if !is_dryrun() {
-                            let _ = paths::spawn_reaped(&mut Command::new("vemakuia-programs"));
-                        }
                     }
                     "Run..." => {
                         self.last_action = "run".into();
                         self.hide();
-                        if !is_dryrun() {
-                            let _ = paths::spawn_reaped(&mut Command::new("vemakuia-run"));
-                        }
                     }
                     _ => {
                         self.last_action = format!("right:{label}");

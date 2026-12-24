@@ -243,17 +243,12 @@ pub fn xdg_icon_dirs() -> Vec<PathBuf> {
 }
 
 const VEMAKUIA_ADMIN_TOOL_IDS: &[&str] = &[
-    "vemakuia-eventviewer.desktop",
-    "vemakuia-msinfo.desktop",
-    "vemakuia-devmgr.desktop",
     "vemakuia-services.desktop",
     "vemakuia-diskmgmt.desktop",
-    "vemakuia-cleanup.desktop",
 ];
 
 const VEMAKUIA_SYSTEM_IDS: &[&str] = &[
     "vemakuia-taskmgr.desktop",
-    "vemakuia-run.desktop",
     "vemakuia-startmenu-control-panel.desktop",
     "vemakuia-explorer-this-pc.desktop",
     "vemakuia-explorer.desktop",
@@ -1622,23 +1617,18 @@ const EMBEDDED_CPANEL_JSON: &str = r#"{
   "pages": [
     {"id": "system", "title": "System", "category": "system", "target": {"first": [{"app": "vemakuia-sysprop"}, {"app": "vemakuia-settings", "args": ["--system"]}]}, "aliases": ["system properties"]},
     {"id": "firewall", "title": "VEMAKUIA Firewall", "category": "system", "target": {"app": "vemakuia-firewall"}, "aliases": ["firewall"]},
-    {"id": "security", "title": "VEMAKUIA Security", "category": "system", "target": {"app": "vemakuia-security"}, "aliases": ["security"]},
     {"id": "power", "title": "Power Options", "category": "hardware", "target": {"app": "vemakuia-power"}, "aliases": ["power"]},
     {"id": "indexing", "title": "Indexing Options", "category": "system", "target": {"settings": "search"}, "aliases": ["indexing"]},
-    {"id": "cleanup", "title": "Disk Cleanup", "category": "system", "target": {"app": "vemakuia-cleanup"}, "aliases": ["cleanup"]},
     {"id": "tools", "title": "Administrative Tools", "category": "system", "target": {"control": "tools"}, "aliases": ["tools"]},
     {"id": "network", "title": "Network and Sharing Center", "category": "network", "target": {"first": [{"app": "vemakuia-network"}, {"settings": "network"}]}, "aliases": ["network settings"]},
     {"id": "devices", "title": "Devices and Printers", "category": "hardware", "target": {"app": "vemakuia-devices"}, "aliases": ["devices", "printers"]},
     {"id": "sound", "title": "Sound", "category": "hardware", "target": {"app": "vemakuia-sound"}, "aliases": []},
     {"id": "mouse", "title": "Mouse", "category": "hardware", "target": {"app": "vemakuia-settings", "args": ["--mouse"]}, "aliases": []},
     {"id": "keyboard", "title": "Keyboard", "category": "hardware", "target": {"settings": "typing"}, "aliases": []},
-    {"id": "devmgr", "title": "Device Manager", "category": "hardware", "target": {"app": "vemakuia-devmgr"}, "aliases": []},
-    {"id": "programs", "title": "Installed Programs", "category": "programs", "target": {"app": "vemakuia-programs"}, "aliases": ["uninstall a program", "programs and features"]},
     {"id": "defaults", "title": "Default Programs", "category": "programs", "target": {"settings": "defaultapps"}, "aliases": ["default apps"]},
     {"id": "users", "title": "User Accounts", "category": "users", "target": {"first": [{"app": "vemakuia-accounts"}, {"settings": "signin"}]}, "aliases": ["accounts"]},
     {"id": "taskbar", "title": "Taskbar and Navigation", "category": "appearance", "target": {"settings": "taskbar"}, "aliases": []},
     {"id": "explorer", "title": "Explorer Options", "category": "appearance", "target": {"app": "vemakuia-explorer", "args": ["--options", "general"]}, "aliases": ["folder options"]},
-    {"id": "fonts", "title": "Fonts", "category": "appearance", "target": {"app": "vemakuia-fontmgr"}, "aliases": []},
     {"id": "tray", "title": "Notification Area Icons", "category": "appearance", "target": {"app": "vemakuia-tray"}, "aliases": []},
     {"id": "datetime", "title": "Date and Time", "category": "clock", "target": {"settings": "dateandtime"}, "aliases": ["clock", "time zone"]},
     {"id": "region", "title": "Region", "category": "clock", "target": {"settings": "region"}, "aliases": []},
@@ -1647,16 +1637,11 @@ const EMBEDDED_CPANEL_JSON: &str = r#"{
 }"#;
 
 const CP_EXTRA_IDS: &[&str] = &[
-    "vemakuia-programs.desktop",
     "vemakuia-settings-mouse.desktop",
     "vemakuia-devices.desktop",
     "vemakuia-network.desktop",
-    "vemakuia-studio.desktop",
-    "vemakuia-keybinder.desktop",
     "vemakuia-diskmgmt.desktop",
     "vemakuia-services.desktop",
-    "vemakuia-eventviewer.desktop",
-    "vemakuia-msinfo.desktop",
     "vemakuia-taskmgr.desktop",
 ];
 
@@ -1806,7 +1791,6 @@ fn cp_match_launcher(place_id: &str, argv: &[String]) -> Option<DesktopApp> {
         .unwrap_or("");
     let mut cands: Vec<String> = Vec::new();
     match place_id {
-        "programs" => cands.push("vemakuia-programs.desktop".into()),
         "mouse" => cands.push("vemakuia-settings-mouse.desktop".into()),
         "system" => {
             if cmd0 == "vemakuia-sysprop" {
@@ -2000,12 +1984,9 @@ pub fn load_control_panel() -> Vec<ControlPanelEntry> {
     if items.is_empty() {
         let defaults = [
             ("cpanel-system.desktop", "System", "vemakuia-settings-cp-system", vec!["vemakuia-settings", "--system"]),
-            ("vemakuia-devmgr.desktop", "Device Manager", "vemakuia-devmgr", vec!["vemakuia-devmgr"]),
             ("vemakuia-diskmgmt.desktop", "Disk Management", "vemakuia-diskmgmt", vec!["vemakuia-diskmgmt"]),
             ("vemakuia-firewall.desktop", "VEMAKUIA Firewall", "vemakuia-firewall", vec!["vemakuia-firewall"]),
-            ("vemakuia-fontmgr.desktop", "Fonts", "vemakuia-fontmgr", vec!["vemakuia-fontmgr"]),
             ("vemakuia-power.desktop", "Power Options", "vemakuia-power", vec!["vemakuia-power"]),
-            ("vemakuia-programs.desktop", "Programs and Features", "vemakuia-programs", vec!["vemakuia-programs"]),
             ("vemakuia-services.desktop", "Services", "vemakuia-services", vec!["vemakuia-services"]),
             ("vemakuia-sound.desktop", "Sound", "vemakuia-sound", vec!["vemakuia-sound"]),
             ("vemakuia-accounts.desktop", "User Accounts", "vemakuia-accounts", vec!["vemakuia-accounts"]),
@@ -2382,13 +2363,6 @@ const VEMAKUIA_SETTINGS_PAGES: &[VemakuiaSettingPage] = &[
         subtitle: "VEMAKUIA Settings · Apps",
         icon: "preferences-desktop-default-applications",
         keywords: "browser file associations mime open with",
-    },
-    VemakuiaSettingPage {
-        id: "startup",
-        title: "Startup apps",
-        subtitle: "VEMAKUIA Settings · Apps",
-        icon: "vemakuia-startup",
-        keywords: "autostart boot login programs daemon",
     },
     VemakuiaSettingPage {
         id: "about",

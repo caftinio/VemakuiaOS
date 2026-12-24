@@ -427,26 +427,8 @@ impl Daemon {
 
     /// Load the key remaps of `vemakuia-keybinder` again (Caps Lock as Menu and the like), which every
     /// `setxkbmap` and every newly plugged keyboard drops. Runs beside the loop, bounded in time.
-    fn reapply_remaps(&mut self, now: Instant) {
-        if self.mode != Mode::Session || self.x_gone || self.sup.stopping() {
-            return;
-        }
-        if !keyboard::has_keybinder_remaps(&keyboard::keybinder_remaps_file()) {
-            return;
-        }
-        if self.remaps_pid.is_some_and(|p| self.sup.app_running(p)) {
-            self.remaps_again = true;
-            return;
-        }
-        let argv = ["vemakuia-keybinder", "--apply-remaps"].map(String::from);
-        match self.sup.run_app_bounded(&argv, keyboard::REMAPS_WAIT, now) {
-            Ok(pid) => self.remaps_pid = Some(pid),
-            Err(e) => {
-                log(&format!("key remaps: {e}"));
-                self.remaps_pid = None;
-            }
-        }
-        self.remaps_again = false;
+    fn reapply_remaps(&mut self, _now: Instant) {
+        // Key Binder app removed: no key remaps to re-apply.
     }
 
     /// Turn the release switcher on or off for what the file and the X server say now.

@@ -1,8 +1,0 @@
-[Desktop Entry]
-Type=Application
-Name=Programs & Features
-Comment=Inspect and uninstall installed applications
-Exec=vemakuia-programs
-Icon=system-software-install
-Terminal=false
-Categories=Settings;PackageManager;

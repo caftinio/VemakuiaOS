@@ -432,7 +432,7 @@ mod tests {
     fn status_reads_only_the_given_root() {
         let r = temp_root("status");
         let v: serde_json::Value = serde_json::from_str(&status(&r.config())).unwrap();
-        assert_eq!(v["services"].as_array().unwrap().len(), 13);
+        assert_eq!(v["services"].as_array().unwrap().len(), 11);
         assert_eq!(v["services"][0]["activation_file"], false);
         r.write(
             "/usr/share/dbus-1/system-services/io.github.vemakuiaos.Firewall1.service",
@@ -440,6 +440,5 @@ mod tests {
         );
         let v: serde_json::Value = serde_json::from_str(&status(&r.config())).unwrap();
         assert_eq!(v["services"][0]["served_by_vemakuia_helperd"], true);
-        assert!(list_services().contains("devmgr\tio.github.vemakuiaos.DevMgr1"));
     }
 }

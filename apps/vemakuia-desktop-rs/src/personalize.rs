@@ -489,10 +489,9 @@ pub const PALETTE_SWATCHES: [&str; 37] = [
     "#69797e", "#515c6b", "#4c4a48", "#7a7574", "#000000",
 ];
 
-pub const WP_MODES: [(&str, &str); 3] = [
+pub const WP_MODES: [(&str, &str); 2] = [
     ("picture", "Picture"),
     ("color", "Solid color"),
-    ("slideshow", "Slideshow"),
 ];
 
 /// Localized label for a background mode key (`picture`, `color`, `slideshow`).
@@ -559,20 +558,7 @@ pub const HUE_SHIFT_MODES: [(&str, &str); 4] = [
 /// `Live wallpaper scene` pills, three exact rows of four (12 scenes). `hue-shift` animates the
 /// wallpaper picture in place (see `HUE_SHIFT_MODES`); the retired `starfield` is no pill but
 /// still runs when a config names it.
-pub const LIVE_PRESETS: [(&str, &str); 12] = [
-    ("solar-system", "Solar System"),
-    ("aurora-silk", "Aurora Silk"),
-    ("polyhedra", "Polyhedra"),
-    ("midnight-rain", "Midnight Rain"),
-    ("sakura-night", "Sakura Night"),
-    ("twilight-comets", "Twilight Comets"),
-    ("cozy-embers", "Cozy Embers"),
-    ("synthwave-grid", "Synthwave Grid"),
-    ("bioluminescent", "Bioluminescent"),
-    ("digital-rain", "Digital Rain"),
-    ("constellation", "Constellation"),
-    ("hue-shift", "Ambient Hue-Shift"),
-];
+pub const LIVE_PRESETS: [(&str, &str); 0] = [];
 
 /// Scene pills per row in the `Background` tab.
 const LIVE_PRESETS_PER_ROW: usize = 4;
@@ -959,10 +945,7 @@ pub const FOLDER_STYLES: [(&str, &str); 2] = [
     ("esports", "Esports"),
 ];
 
-const BUNDLED_NAMES: [&str; 2] = [
-    "vemakuia-crimson-chevron-4k",
-    "vemakuia-midnight-silk-4k",
-];
+const BUNDLED_NAMES: [&str; 0] = [];
 
 const BUNDLED_EXTS: [&str; 5] = [".jpg", ".jpeg", ".png", ".webp", ".bmp"];
 
@@ -1593,23 +1576,17 @@ impl PersonalizeState {
         let wp_color = theme::parse_hex(&get_s(&dmap, "wallpaper.color", "#000000"))
             .unwrap_or_else(|| "#000000".into());
         let wp_style = get_s(&dmap, "wallpaper.style", "fill");
-        let hue_shift = get_s(&dmap, "wallpaper_hue_shift", "off");
-        let live_mode = get_s(&dmap, "wallpaper.live", "off");
-        let raw_mode = get_s(&dmap, "wallpaper.mode", "");
-        if raw_mode.is_empty() && wp_image.is_empty() && (live_mode.is_empty() || live_mode == "off") {
-            if let Some(def) = crate::default_system_wallpaper() {
-                wp_image = def;
-            }
-        }
-        let wp_mode = if live_mode != "off" && !live_mode.is_empty() && live_mode != "hue-shift" {
-            "live".to_string()
-        } else if !raw_mode.is_empty() {
-            raw_mode
-        } else if !wp_image.is_empty() {
+        let hue_shift = "off".to_string();
+        let live_mode = "off".to_string();
+        let raw_mode = get_s(&dmap, "wallpaper.mode", "color");
+        let wp_mode = if raw_mode == "live" || raw_mode == "slideshow" || raw_mode.is_empty() {
+            "color".to_string()
+        } else if raw_mode == "picture" && !wp_image.is_empty() {
             "picture".to_string()
         } else {
             "color".to_string()
         };
+        let wp_image = if wp_mode == "picture" { wp_image } else { String::new() };
 
         let wp_history: Vec<String> = config::get_in(&dmap, "wallpaper_history")
             .and_then(Value::as_array)
@@ -2095,6 +2072,7 @@ impl PersonalizeState {
     // ---- Section 1 mutations ----
 
     pub fn set_wp_mode(&mut self, mode: &str) {
+        let mode = if mode == "live" || mode == "slideshow" { "color" } else { mode };
         self.wp_mode = mode.to_string();
         let dpath = app_cfg_path("desktop");
         match mode {
@@ -2221,27 +2199,10 @@ impl PersonalizeState {
 
     /// One click on `Ambient hue shift` (under Picture): the desktop shows the picture again
     /// (any procedural scene stops) and the hue shift animates it in place.
-    pub fn set_hue_shift(&mut self, mode: &str) {
-        self.hue_shift = mode.to_string();
-        let live_val = if mode == "off" { "off" } else { "hue-shift" };
-        self.live_mode = live_val.into();
-        self.wp_mode = "picture".into();
-        if self.wp_image.is_empty() {
-            if let Some(first) = self.avail_pictures.first() {
-                self.wp_image = first.to_string_lossy().to_string();
-            }
-        }
-        let _ = write_dotted_batch(
-            &app_cfg_path("desktop"),
-            &[
-                ("wallpaper.mode", json!("picture")),
-                ("wallpaper.image", json!(self.wp_image)),
-                ("wallpaper_hue_shift", json!(mode)),
-                ("wallpaper.live", json!(live_val)),
-            ],
-        );
-        self.clear_active_theme_badge();
-        self.mark_session_dirty();
+    pub fn set_hue_shift(&mut self, _mode: &str) {
+        self.hue_shift = "off".to_string();
+        let _ = write_dotted(&app_cfg_path("desktop"), "wallpaper_hue_shift", json!("off"));
+        let _ = write_dotted(&app_cfg_path("desktop"), "wallpaper.live", json!("off"));
         notify_desktop_daemon_reload();
     }
 
@@ -2250,61 +2211,19 @@ impl PersonalizeState {
     /// its current speed (`slow` when off) while keeping `wp_mode == "live"` so the Live scene
     /// panel never jumps away from under the cursor; `"off"` called programmatically restores
     /// Static Wallpaper.
-    pub fn set_live_mode(&mut self, preset: &str) {
-        if preset == "hue-shift" {
-            let speed = if self.hue_shift == "off" || self.hue_shift.is_empty() {
-                "slow".to_string()
-            } else {
-                self.hue_shift.clone()
-            };
-            self.hue_shift = speed.clone();
-            self.live_mode = "hue-shift".into();
-            self.wp_mode = "live".into();
-            if self.wp_image.is_empty() {
-                if let Some(first) = self.avail_pictures.first() {
-                    self.wp_image = first.to_string_lossy().to_string();
-                }
-            }
-            let _ = write_dotted_batch(
-                &app_cfg_path("desktop"),
-                &[
-                    ("wallpaper.mode", json!("picture")),
-                    ("wallpaper.image", json!(self.wp_image)),
-                    ("wallpaper_hue_shift", json!(speed)),
-                    ("wallpaper.live", json!("hue-shift")),
-                ],
-            );
-            self.clear_active_theme_badge();
-            self.mark_session_dirty();
-            notify_desktop_daemon_reload();
-            return;
-        }
-        if !is_procedural_live_scene(preset) {
-            // `off` (or a stale value): no procedural scene.
-            if self.wp_mode == "live" {
-                self.set_wp_mode("picture");
-                return;
-            }
-            self.live_mode = "off".into();
-            self.hue_shift = "off".into();
-            let _ = write_dotted_batch(
-                &app_cfg_path("desktop"),
-                &[("wallpaper.live", json!("off")), ("wallpaper_hue_shift", json!("off"))],
-            );
-            self.clear_active_theme_badge();
-            self.mark_session_dirty();
-            notify_desktop_daemon_reload();
-            return;
-        }
-        self.live_mode = preset.to_string();
-        self.wp_mode = "live".into();
-        self.hue_shift = "off".into();
+    pub fn set_live_mode(&mut self, _preset: &str) {
+        self.live_mode = "off".to_string();
+        self.hue_shift = "off".to_string();
+        self.wp_mode = "color".to_string();
         let _ = write_dotted_batch(
             &app_cfg_path("desktop"),
-            &[("wallpaper.live", json!(preset)), ("wallpaper_hue_shift", json!("off"))],
+            &[
+                ("wallpaper.mode", json!("color")),
+                ("wallpaper.image", json!("")),
+                ("wallpaper.live", json!("off")),
+                ("wallpaper_hue_shift", json!("off")),
+            ],
         );
-        self.clear_active_theme_badge();
-        self.mark_session_dirty();
         notify_desktop_daemon_reload();
     }
 
@@ -3657,11 +3576,11 @@ impl ThemeCreatorState {
         self.is_error = false;
     }
 
-    pub fn set_live_scene(&mut self, scene: &str) {
-        self.saved_live_scene = scene.to_string();
-        self.theme.wallpaper_mode = "live".to_string();
-        self.theme.wallpaper_scene = Some(self.saved_live_scene.clone());
-        self.theme.wallpaper_color = Some(self.saved_live_color.clone());
+    pub fn set_live_scene(&mut self, _scene: &str) {
+        self.live_mode = "off".to_string();
+        self.wp_mode = "color".to_string();
+        self.theme.wallpaper_mode = "color".to_string();
+        self.theme.wallpaper_scene = None;
         self.sync_derived();
         self.status_msg.clear();
         self.is_error = false;
@@ -7096,7 +7015,6 @@ fn draw_card_desktop_links(
         y,
         inner_w,
         &[
-            (i18n::tr("VEMAKUIA Studio"), HitId::FooterLink(0)),
             (i18n::tr("Start button & wheel"), HitId::FooterLink(1)),
             (i18n::tr("Lock screen background"), HitId::FooterLink(2)),
         ],
@@ -11681,7 +11599,6 @@ pub fn show_personalize_dialog(
                             need_draw = true;
                         }
                         HitId::FooterLink(idx) => match idx {
-                            0 => spawn_detached_safe("vemakuia-studio", &[]),
                             1 => spawn_detached_safe("vemakuia-settings", &["--page", "start"]),
                             _ => spawn_detached_safe("vemakuia-settings", &["--page", "lockscreen"]),
                         },

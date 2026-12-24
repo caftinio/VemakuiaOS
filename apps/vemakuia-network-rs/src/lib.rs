@@ -54,7 +54,7 @@ fn key_table() -> KeyTable {
         KeySpec::word(
             "status",
             &[
-                "status", "ethernet", "wifi", "airplane", "hotspot", "vpn", "proxy",
+                "status", "ethernet", "wifi", "airplane", "vpn", "proxy",
             ],
             "page the main window opens on",
         ),
@@ -81,7 +81,7 @@ fn key_table() -> KeyTable {
 }
 
 fn usage_text() -> &'static str {
-    "    vemakuia-network [--page status|ethernet|wifi|airplane|hotspot|vpn|proxy|adapters|reset]\n\
+    "    vemakuia-network [--page status|ethernet|wifi|airplane|vpn|proxy|adapters|reset]\n\
     vemakuia-network --import FILE | --import-vpn FILE Add a VPN connection from a WireGuard / OpenVPN / plugin file\n\
     vemakuia-network --properties NAME|UUID|IFACE      Properties of a connection profile\n\
     vemakuia-network --details IFACE                   Status of an adapter\n\

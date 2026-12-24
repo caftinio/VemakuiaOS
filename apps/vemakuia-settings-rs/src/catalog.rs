@@ -406,9 +406,7 @@ pub const PAGES: &[PageDef] = &[
     PageDef { id: "batterysaver", cat_id: "system", title: "Battery", icon: "page-power-sleep", aliases: &["battery", "batterysaver-settings", "batterysaver-usagedetails"], keywords: "battery saver level charge health wear limit threshold power profile laptop turn on automatically", hidden_in_nav: false },
     PageDef { id: "laptop", cat_id: "system", title: "Laptop", icon: "page-power-sleep", aliases: &["laptop-controls", "laptop-tuning", "laptop-hardware"], keywords: "laptop fan profile cooling performance power limit rapl pl1 tdp throttle thermald battery charge limit care conservation intel psr freeze screen window fn lock usb charge reader mode", hidden_in_nav: false },
     PageDef { id: "storage", cat_id: "system", title: "Storage", icon: "page-storage", aliases: &["storagesense", "disks"], keywords: "disks drives space free used health smart shares storage sense cleanup", hidden_in_nav: false },
-    PageDef { id: "notifications", cat_id: "system", title: "Notifications & actions", icon: "page-notifications", aliases: &["quiethours", "focusassist", "actioncenter"], keywords: "notifications notification center focus assist dnd popups toast quick actions", hidden_in_nav: false },
     PageDef { id: "clipboard", cat_id: "system", title: "Clipboard", icon: "page-clipboard", aliases: &[], keywords: "clipboard history win+v persistence pinned clear", hidden_in_nav: false },
-    PageDef { id: "events", cat_id: "system", title: "Event notifications", icon: "page-events", aliases: &["eventviewer"], keywords: "event viewer tray watcher errors critical badge", hidden_in_nav: false },
     PageDef { id: "multitasking", cat_id: "system", title: "Multitasking", icon: "page-multitasking", aliases: &["snap", "tiling", "zones", "layouts"], keywords: "snap windows edge resize snap assist snap bar snap layouts glued seam resize power zones shift drag tiling gap magnet vertical stretch super z", hidden_in_nav: false },
     PageDef { id: "alttab", cat_id: "system", title: "Alt+Tab switcher", icon: "page-alttab", aliases: &["alt-tab", "taskswitcher", "multitasking-alttab"], keywords: "alt tab task switcher window pictures thumbnails live fps", hidden_in_nav: false },
     PageDef { id: "about", cat_id: "system", title: "About", icon: "page-about", aliases: &[], keywords: "about pc version device name specs", hidden_in_nav: false },
@@ -429,7 +427,6 @@ pub const PAGES: &[PageDef] = &[
     PageDef { id: "network-ethernet", cat_id: "network", title: "Ethernet", icon: "page-network-adapter", aliases: &["ethernet"], keywords: "ethernet wired cable lan adapter ip dns metered", hidden_in_nav: false },
     PageDef { id: "network-wifi", cat_id: "network", title: "Wi-Fi", icon: "page-wifi", aliases: &["wifi", "network-wifisettings"], keywords: "wifi wireless wlan ssid hidden network", hidden_in_nav: false },
     PageDef { id: "network-airplanemode", cat_id: "network", title: "Airplane mode", icon: "page-airplane", aliases: &["airplanemode", "airplane"], keywords: "airplane flight mode radios wireless bluetooth off", hidden_in_nav: false },
-    PageDef { id: "network-mobilehotspot", cat_id: "network", title: "Mobile hotspot", icon: "page-hotspot", aliases: &["hotspot", "mobilehotspot"], keywords: "mobile hotspot share internet tethering", hidden_in_nav: false },
     PageDef { id: "network-vpn", cat_id: "network", title: "VPN", icon: "page-vpn", aliases: &["vpn"], keywords: "vpn virtual private network wireguard openvpn", hidden_in_nav: false },
     PageDef { id: "network-proxy", cat_id: "network", title: "Proxy", icon: "page-proxy", aliases: &["proxy"], keywords: "proxy server automatic pac manual http socks", hidden_in_nav: false },
 
@@ -439,7 +436,6 @@ pub const PAGES: &[PageDef] = &[
     PageDef { id: "colours", cat_id: "personalisation", title: "Colours", icon: "page-colours", aliases: &["colors", "personalization-colors"], keywords: "dark light mode theme color colour accent palette custom swatches icon style home layout ui style shell menu style classic modern soft rounded floating modern palette modern color palette titanium neon oled obsidian midnight cobalt carbon pitch velvet abyss high-sep graphite vemakuia studio glass transparency uncomposited blur frosted smoked subtle balanced live wallpaper 144hz static snapshot", hidden_in_nav: false },
     PageDef { id: "taskbar", cat_id: "personalisation", title: "Taskbar", icon: "page-taskbar", aliases: &[], keywords: "taskbar style classic modern alignment tray pinned buttons badges peek clock", hidden_in_nav: false },
     PageDef { id: "start", cat_id: "personalisation", title: "Start menu", icon: "page-start", aliases: &["personalization-start"], keywords: "start menu layout classic modern grid recent size compact normal large power button", hidden_in_nav: false },
-    PageDef { id: "themes-icons", cat_id: "personalisation", title: "Themes & icons (VEMAKUIA Studio)", icon: "settings-personalisation", aliases: &["vemakuia-studio", "icons"], keywords: "themes icons icon pack vemakuia studio presets ui style shell menu style classic modern soft rounded floating modern palette modern color palette titanium neon oled obsidian midnight cobalt carbon pitch velvet abyss high-sep graphite", hidden_in_nav: false },
     PageDef { id: "window-frames", cat_id: "personalisation", title: "Window frames", icon: "page-window-frames", aliases: &["themes", "frames"], keywords: "title bar theme xfwm4 borders rounded corners button style left right", hidden_in_nav: false },
     PageDef { id: "visual-effects", cat_id: "personalisation", title: "Visual effects", icon: "settings-personalisation", aliases: &["visualeffects", "performance-options"], keywords: "visual effects performance animations window physics springs rounded corners title bar buttons accent border live thumbnails dragging", hidden_in_nav: false },
     PageDef { id: "lockscreen", cat_id: "personalisation", title: "Lock screen", icon: "page-lockscreen", aliases: &["lock-screen", "personalization-lock"], keywords: "lock screen background picture slideshow sign-in clock idle timeout win+l", hidden_in_nav: false },
@@ -450,7 +446,6 @@ pub const PAGES: &[PageDef] = &[
     PageDef { id: "defaultapps", cat_id: "apps", title: "Default apps", icon: "page-default-apps", aliases: &["default-apps"], keywords: "default apps browser email photo viewer video player text editor", hidden_in_nav: false },
     PageDef { id: "defaultapps-filetype", cat_id: "apps", title: "Default apps by file type", icon: "page-file-type", aliases: &["default-apps-by-file-type", "filetypes"], keywords: "file types extensions mime associations", hidden_in_nav: false },
     PageDef { id: "defaultapps-protocol", cat_id: "apps", title: "Default apps by protocol", icon: "page-protocol", aliases: &["default-apps-by-protocol", "protocols"], keywords: "protocols url schemes http mailto", hidden_in_nav: false },
-    PageDef { id: "startupapps", cat_id: "apps", title: "Startup", icon: "page-startup", aliases: &["startup"], keywords: "startup autostart login services daemons", hidden_in_nav: false },
     PageDef { id: "explorer", cat_id: "apps", title: "File Explorer options", icon: "page-explorer", aliases: &["folderoptions"], keywords: "file explorer hidden files extensions double click copy dialog", hidden_in_nav: false },
     PageDef { id: "app-options", cat_id: "apps", title: "App options", icon: "settings-apps", aliases: &[], keywords: "snip task manager app options", hidden_in_nav: false },
 
@@ -481,7 +476,6 @@ pub const PAGES: &[PageDef] = &[
 
     // --- Update & security (2) ---
     PageDef { id: "update", cat_id: "update", title: "Update", icon: "settings-update", aliases: &["updates"], keywords: "updates patches check for updates install now history undo patch notes release notes automatic", hidden_in_nav: false },
-    PageDef { id: "security", cat_id: "update", title: "Security", icon: "page-security", aliases: &["firewall.cpl"], keywords: "security firewall network protection ufw nftables encryption secure boot", hidden_in_nav: false },
 ];
 
 pub fn find_category(id: &str) -> Option<&'static CategoryDef> {
@@ -595,8 +589,8 @@ pub fn build_page_items(page_id: &str, hw: &crate::sysdata::HardwareInfo) -> Vec
                 "wallpaper.mode",
                 "Background",
                 ItemKind::Choice {
-                    options: opts(&[("picture", "Picture"), ("color", "Solid colour"), ("slideshow", "Slideshow")]),
-                    binding: SettingBinding::json("desktop", "config.json", "wallpaper.mode", json!("picture")),
+                    options: opts(&[("picture", "Picture"), ("color", "Solid colour")]),
+                    binding: SettingBinding::json("desktop", "config.json", "wallpaper.mode", json!("color")),
                 },
             )
             .stored("~/.config/vemakuia/desktop/config.json → wallpaper.mode", "the desktop watches the file (live)")
@@ -628,71 +622,6 @@ pub fn build_page_items(page_id: &str, hw: &crate::sysdata::HardwareInfo) -> Vec
             )
             .desc("Choose the picture or the colour in the desktop's own Personalise window.")
             .kw("wallpaper choose browse picture colour"),
-            PageItem::base(
-                "wallpaper.live_header",
-                "Live Wallpapers",
-                ItemKind::Header {
-                    desc: "Native 4K Rust animated scenes & mpv video loops with 0.00% CPU/GPU auto-pause.",
-                },
-            ),
-            PageItem::base(
-                "wallpaper.live_widget",
-                "Live Wallpapers",
-                ItemKind::Custom { kind: CustomKind::LiveWallpapers },
-            )
-            .kw("live wallpaper aurora silk polyhedra kepler geometry hue shift video loop mpv fps auto pause"),
-            PageItem::base(
-                "wallpaper.live_speed",
-                "Animation speed",
-                ItemKind::Choice {
-                    options: opts(&[
-                        ("0.25", "Zen (0.25\u{d7})"),
-                        ("0.5", "Calm (0.5\u{d7})"),
-                        ("1.0", "Normal (1\u{d7})"),
-                        ("2.0", "Fast (2\u{d7})"),
-                    ]),
-                    binding: SettingBinding::json("desktop", "config.json", "wallpaper.live_speed", json!(1.0)),
-                },
-            )
-            .desc("How fast Aurora Silk, Polyhedra and animated scenes move. Same setting as Personalise.")
-            .stored("~/.config/vemakuia/desktop/config.json \u{2192} wallpaper.live_speed", "the desktop watches the file (live)")
-            .kw("live wallpaper animation speed zen calm normal fast slow"),
-            PageItem::base(
-                "wallpaper.live_fps",
-                "Frame rate cap",
-                ItemKind::Choice {
-                    options: opts(&[("20", "20 FPS"), ("30", "30 FPS"), ("60", "60 FPS"), ("144", "144 FPS")]),
-                    binding: SettingBinding::json("desktop", "config.json", "wallpaper.live_fps", json!(20)),
-                },
-            )
-            .desc("Most frames per second the animated scenes draw. Lower = less CPU. Same setting as Personalise.")
-            .stored("~/.config/vemakuia/desktop/config.json \u{2192} wallpaper.live_fps", "the desktop watches the file (live)")
-            .kw("live wallpaper frame rate fps cap limit cpu"),
-            PageItem::base(
-                LIVE_FPS_CUSTOM_KEY,
-                "Custom frame rate cap",
-                ItemKind::Number {
-                    min: LIVE_FPS_MIN,
-                    max: LIVE_FPS_MAX,
-                    step: 1,
-                    suffix: "fps",
-                    binding: SettingBinding::json("desktop", "config.json", "wallpaper.live_fps", json!(20)),
-                },
-            )
-            .desc("Any cap from 5 to 2000 FPS, for example your monitor's refresh rate. Same setting as Personalise.")
-            .stored("~/.config/vemakuia/desktop/config.json \u{2192} wallpaper.live_fps", "the desktop watches the file (live)")
-            .kw("live wallpaper custom frame rate fps cap limit refresh rate hz 240 360 500 1000 2000"),
-            PageItem::base(
-                "wallpaper_hue_shift",
-                "Ambient wallpaper hue shift",
-                ItemKind::Choice {
-                    options: opts(&[("off", "Off"), ("slow", "Slow"), ("medium", "Medium"), ("fast", "Fast")]),
-                    binding: SettingBinding::hook("desktop", "config.json", "wallpaper_hue_shift", "vemakuia-desktop", json!("off")),
-                },
-            )
-            .desc("Subtle zero-compositor colour cycle; auto-pauses in games & fullscreen")
-            .stored("vemakuia-desktop --set wallpaper_hue_shift", "the desktop applies it at once")
-            .kw("ambient wallpaper hue shift colour cycle off slow medium fast"),
             PageItem::base("bg.related", "Related settings", ItemKind::Header { desc: "" }),
             PageItem::base(
                 "background.colours",
@@ -706,13 +635,6 @@ pub fn build_page_items(page_id: &str, hw: &crate::sysdata::HardwareInfo) -> Vec
                 ItemKind::Link { action: ItemAction::OpenPage("window-frames") },
             )
             .kw("title bar colour style rounded corners frame"),
-            PageItem::base(
-                "background.icons",
-                "Change icons… (VEMAKUIA Studio)",
-                ItemKind::Link { action: ItemAction::Spawn("vemakuia-studio", &["--page", "icons"]) },
-            )
-            .desc("Every icon of the system in one place: change, reset, icon packs.")
-            .kw("icons icon pack studio"),
         ],
 
         "desktop-icons" => vec![
@@ -1217,32 +1139,6 @@ pub fn build_page_items(page_id: &str, hw: &crate::sysdata::HardwareInfo) -> Vec
                 ItemKind::Number { min: 0, max: 1000, step: 10, suffix: "ms", binding: SettingBinding::hook("startmenu", "config.json", "hover_ms", "vemakuia-startmenu", json!(50)) },
             ).under("start.advanced"),
         ],
-
-        "themes-icons" => vec![
-            PageItem::base(
-                "themes.ui_style",
-                "Shell & Menu Style",
-                ItemKind::Custom { kind: CustomKind::UiStyleSelector },
-            )
-            .desc("Switch between sharp Classic flyouts & menus and Modern (Soft) rounded floating surfaces.")
-            .stored("~/.config/vemakuia/shell/theme.json → ui_style", "all running shell daemons switch live")
-            .kw("ui style shell menu style classic modern soft rounded floating cards flyouts search action center context menus"),
-            PageItem::base(
-                "themes.modern_palette",
-                "Modern Color Palette",
-                ItemKind::Custom { kind: CustomKind::ModernPalettePicker },
-            )
-            .desc("Pick a dark surface palette for Modern UI apps & shell menus, or customize individual color slots in VEMAKUIA Studio.")
-            .stored("~/.config/vemakuia/shell/theme.json → modern_palette", "all running shell daemons switch live")
-            .kw("modern palette modern color palette modern colour palette titanium neon oled obsidian midnight cobalt carbon pitch velvet abyss high-sep graphite dark surface theme studio"),
-            PageItem::base("themes.hdr", "Themes & icons", ItemKind::Header { desc: "Every icon of the system in one place: change, reset, import and export icons and icon packs." }),
-            PageItem::base("themes.studio", "Icons (VEMAKUIA Studio)", ItemKind::Link { action: ItemAction::Spawn("vemakuia-studio", &["--page", "icons"]) }).desc("Change the icons of every app, one by one or as a pack."),
-            PageItem::base("themes.presets", "Presets (VEMAKUIA Studio)", ItemKind::Link { action: ItemAction::Spawn("vemakuia-studio", &["--page", "presets"]) }).desc("Ready-made looks: icons and colours together."),
-            PageItem::base("themes.frames", "Window frames", ItemKind::Link { action: ItemAction::OpenPage("window-frames") }),
-            PageItem::base("themes.colours", "Colours and dark / light mode", ItemKind::Link { action: ItemAction::OpenPage("colours") }),
-            PageItem::base("themes.effects", "Visual effects", ItemKind::Link { action: ItemAction::OpenPage("visual-effects") }),
-        ],
-
         "window-frames" => vec![
             PageItem::base("frames.hdr", "Look", ItemKind::Header { desc: "Changes apply immediately to window frames." }),
             PageItem::base(
@@ -1394,7 +1290,6 @@ pub fn build_page_items(page_id: &str, hw: &crate::sysdata::HardwareInfo) -> Vec
             PageItem::base("font-smoothing", "Smooth edges of screen fonts", ItemKind::Custom { kind: CustomKind::FontSmoothing })
                 .kw("font smoothing antialias cleartype hard pixels crisp sharp text"),
             PageItem::base("fonts.related", "Related settings", ItemKind::Header { desc: "" }),
-            PageItem::base("fonts-folder", "Fonts folder", ItemKind::Link { action: ItemAction::Spawn("vemakuia-fontmgr", &[]) }),
         ],
 
         // ============================================================ SYSTEM
@@ -1447,8 +1342,6 @@ pub fn build_page_items(page_id: &str, hw: &crate::sysdata::HardwareInfo) -> Vec
                 ItemKind::Custom { kind: CustomKind::DisplayMultiMonitorSync },
             )
             .kw("mixed refresh rate hz sync gl_sync_display_device pin fastest display secondary monitor scale 2x2 match dpi 60hz lock"),
-            PageItem::base("display.project", "Project to a second screen or TV (Win+P)", ItemKind::Link { action: ItemAction::Spawn("vemakuia-project", &[]) })
-                .desc("PC screen only, Duplicate, Extend or Second screen only."),
             PageItem::base(
                 "display.project-auto",
                 "Show these choices when a display is connected",
@@ -1784,33 +1677,9 @@ pub fn build_page_items(page_id: &str, hw: &crate::sysdata::HardwareInfo) -> Vec
         ],
 
         "storage" => vec![
-            PageItem::base("stor.hdr", "Storage Sense", ItemKind::Header { desc: "Optional automatic cleanup. Off until you turn it on." }),
-            PageItem::base(
-                "storage.sense",
-                "Storage Sense (auto-empty Trash older than 30 days & low-space notice)",
-                ItemKind::Toggle { binding: SettingBinding::hook("cleanup", "settings.json", "storage_sense", "vemakuia-cleanup", json!(false)) },
-            ).stored("~/.config/vemakuia/cleanup/settings.json", "at once"),
-            PageItem::base("storage.cleanup", "Open Disk Cleanup", ItemKind::Link { action: ItemAction::Spawn("vemakuia-cleanup", &[]) }),
             PageItem::base("stor.drives_hdr", "Local storage drives", ItemKind::Header { desc: "" }),
             PageItem::base("storage.drives", "Storage", ItemKind::Custom { kind: CustomKind::StorageDrives }),
         ],
-
-        "notifications" => vec![
-            PageItem::base("ac.hdr", "Notifications", ItemKind::Header { desc: "" }),
-            PageItem::base("ac.focus_assist", "Focus assist", ItemKind::Toggle { binding: SettingBinding::hook("actioncenter", "config.json", "dnd", "vemakuia-actioncenter", json!(false)) })
-                .desc("No pop-ups; notifications still go to the Notification Center."),
-            PageItem::base("ac.over_fs", "Show pop-ups over full-screen windows", ItemKind::Toggle { binding: SettingBinding::hook("actioncenter", "config.json", "toasts_over_fullscreen", "vemakuia-actioncenter", json!(false)) }),
-            PageItem::base("ac.toast_ms", "Time a pop-up stays on screen", ItemKind::Number { min: 1000, max: 60000, step: 500, suffix: "ms", binding: SettingBinding::hook("actioncenter", "config.json", "toast_ms", "vemakuia-actioncenter", json!(5000)) }),
-            PageItem::base("ac.open", "Open the Notification Center", ItemKind::Link { action: ItemAction::Spawn("vemakuia-actioncenter", &[]) }),
-            PageItem::base("ac.senders_hdr", "Get notifications from these senders", ItemKind::Header { desc: "Choose whether each app shows pop-ups, stays quiet in the Notification Center, or is turned off." }),
-            PageItem::base("ac.senders", "Notification senders", ItemKind::Custom { kind: CustomKind::NotifSenders })
-                .kw("senders apps per-app mute quiet off notifications actioncenter"),
-            PageItem::base("ac.advanced", "Advanced", ItemKind::Expander { desc: "Low-priority notification behaviour." }),
-            PageItem::base("ac.low_toasts", "Show pop-ups for low-priority notifications", ItemKind::Toggle { binding: SettingBinding::hook("actioncenter", "config.json", "low_urgency_toasts", "vemakuia-actioncenter", json!(false)) }).under("ac.advanced"),
-            PageItem::base("ac.keep_low", "Keep low-priority notifications in the Notification Center", ItemKind::Toggle { binding: SettingBinding::hook("actioncenter", "config.json", "keep_low_urgency", "vemakuia-actioncenter", json!(true)) }).under("ac.advanced"),
-            PageItem::base("ac.tray_icon", "Show the Notification Center's own tray icon", ItemKind::Toggle { binding: SettingBinding::hook("actioncenter", "config.json", "tray_icon", "vemakuia-actioncenter", json!(false)) }).under("ac.advanced"),
-        ],
-
         "clipboard" => vec![
             PageItem::base("clip.hdr", "Clipboard history", ItemKind::Header { desc: "" }),
             PageItem::base(
@@ -1834,21 +1703,6 @@ pub fn build_page_items(page_id: &str, hw: &crate::sysdata::HardwareInfo) -> Vec
             PageItem::base("clip.pinned_limit", "Most items that can be pinned", ItemKind::Number { min: 1, max: 500, step: 5, suffix: "", binding: SettingBinding::hook("clipboard", "config.json", "pinned_limit", "vemakuia-clipboard", json!(100)) }).under("clip.advanced"),
             PageItem::base("clip.size_budget_mb", "Disk space for the recent items", ItemKind::Number { min: 16, max: 4096, step: 16, suffix: "MB", binding: SettingBinding::hook("clipboard", "config.json", "size_budget_mb", "vemakuia-clipboard", json!(256)) }).under("clip.advanced"),
         ],
-
-        "events" => vec![
-            PageItem::base("evt.hdr", "Event Viewer tray watcher", ItemKind::Header { desc: "" }),
-            PageItem::base("evt.notify_crit", "Show a notification for Critical events", ItemKind::Toggle { binding: SettingBinding::hook("eventviewer", "watcher.json", "notify_critical", "vemakuia-eventviewer", json!(true)) }),
-            PageItem::base(
-                "evt.show_icon",
-                "Show the tray icon",
-                ItemKind::Choice {
-                    options: opts(&[("critical", "Only while there are Critical events"), ("errors", "While there are errors"), ("always", "Always")]),
-                    binding: SettingBinding::hook("eventviewer", "watcher.json", "show_icon", "vemakuia-eventviewer", json!("critical")),
-                },
-            ),
-            PageItem::base("evt.open", "Open Event Viewer", ItemKind::Link { action: ItemAction::Spawn("vemakuia-eventviewer", &[]) }),
-        ],
-
         "multitasking" => vec![
             PageItem::base("mt.hdr", "Window snapping & gluing", ItemKind::Header { desc: "Changes apply immediately across every window — decorated or frameless." }),
             PageItem::base(
@@ -1958,7 +1812,6 @@ pub fn build_page_items(page_id: &str, hw: &crate::sysdata::HardwareInfo) -> Vec
             PageItem::base("about.sysprop_adv", "Advanced system settings", ItemKind::Link { action: ItemAction::Spawn("vemakuia-sysprop", &["--tab", "advanced"]) })
                 .desc("Performance options, user profiles, startup and recovery, and environment variables.")
                 .kw("advanced system settings sysprop system properties environment variables startup recovery performance"),
-            PageItem::base("about.devmgr", "Device Manager", ItemKind::Link { action: ItemAction::Spawn("vemakuia-devmgr", &[]) }),
         ],
 
         "performance" => vec![
@@ -1972,15 +1825,8 @@ pub fn build_page_items(page_id: &str, hw: &crate::sysdata::HardwareInfo) -> Vec
             PageItem::base("perf.memory", "Memory & ZRAM", ItemKind::Custom { kind: CustomKind::PerfMemoryZram })
                 .kw("memory ram zram compressed swap swappiness page-cluster"),
             PageItem::base("perf.bench_hdr", "Diagnostics & Stability", ItemKind::Header { desc: "" }),
-            PageItem::base("perf.checkup", "1-Click Full PC Checkup (USB, Display, CPU, RAM & GPU)", ItemKind::Link { action: ItemAction::Spawn("vemakuia-syscheck", &["--tab", "checkup"]) })
-                .desc("Run a single-click checkup across USB ports, display link, mouse flatness, CPU/RAM/GPU stability, SSD health, and network jitter.")
-                .kw("full pc checkup hardware audit usb monitor cable stability cpu ram gpu test diagnostics"),
-            PageItem::base("perf.stress", "Hardware Stress & Stability Lab (CPU, RAM & GPU Burn)", ItemKind::Link { action: ItemAction::Spawn("vemakuia-syscheck", &["--tab", "stress"]) })
-                .desc("Run manual per-core CPU checksum burn, 4-pattern RAM bit-flip verification, GPU thermal stress, and combined power burn.")
-                .kw("stress test stability cpu burn ram memtest bitflip gpu thermal power burn overclock undervolt"),
             PageItem::base("perf.tools_hdr", "Boot & Recovery tools", ItemKind::Header { desc: "" }),
             PageItem::base("perf.startup", "Startup and Recovery (GRUB & boot menu)", ItemKind::Link { action: ItemAction::Spawn("vemakuia-sysprop", &["--startup"]) }),
-            PageItem::base("perf.cleanup", "Disk Cleanup", ItemKind::Link { action: ItemAction::Spawn("vemakuia-cleanup", &[]) }),
             PageItem::base("perf.taskmgr", "Task Manager (Performance tab)", ItemKind::Link { action: ItemAction::Spawn("vemakuia-taskmgr", &["--show", "performance"]) }),
             gpu_tuning_link("perf.gpuclk"),
         ],
@@ -2015,7 +1861,6 @@ pub fn build_page_items(page_id: &str, hw: &crate::sysdata::HardwareInfo) -> Vec
                 .kw(ESPORTS_LAB_KW),
             PageItem::base("usb.mouse", "Mouse settings", ItemKind::Link { action: ItemAction::OpenPage("mouse") }),
             PageItem::base("usb.autoplay", "AutoPlay & removable drives", ItemKind::Link { action: ItemAction::OpenPage("autoplay") }),
-            PageItem::base("usb.devmgr", "Device Manager", ItemKind::Link { action: ItemAction::Spawn("vemakuia-devmgr", &[]) }),
         ],
 
         "touchpad" => vec![
@@ -2030,7 +1875,6 @@ pub fn build_page_items(page_id: &str, hw: &crate::sysdata::HardwareInfo) -> Vec
             PageItem::base("bt.live", "Bluetooth adapters", ItemKind::Custom { kind: CustomKind::BluetoothLive })
                 .kw("bluetooth adapter hci rfkill soft hard block wireless"),
             PageItem::base("bt.devices", "Devices and Printers", ItemKind::Link { action: ItemAction::Spawn("vemakuia-devices", &[]) }),
-            PageItem::base("bt.devmgr", "Device Manager", ItemKind::Link { action: ItemAction::Spawn("vemakuia-devmgr", &[]) }),
         ],
 
         "autoplay" => vec![
@@ -2101,8 +1945,6 @@ pub fn build_page_items(page_id: &str, hw: &crate::sysdata::HardwareInfo) -> Vec
                 .desc("Lights up a camera indicator on the Start logo whenever an app opens /dev/video*."),
             );
             items.push(
-                PageItem::base("cam.devmgr", "Open Device Manager", ItemKind::Link { action: ItemAction::Spawn("vemakuia-devmgr", &[]) })
-                    .desc("Inspect, enable, or disable connected webcam hardware."),
             );
             items.push(
                 PageItem::base("cam.usb", "USB Ports & Controller Cleanliness", ItemKind::Link { action: ItemAction::OpenPage(USB_PAGE_ID) })
@@ -2185,11 +2027,6 @@ pub fn build_page_items(page_id: &str, hw: &crate::sysdata::HardwareInfo) -> Vec
             PageItem::base("net.air.live", "Wireless radios", ItemKind::Custom { kind: CustomKind::NetworkAirplaneLive })
                 .kw("airplane flight mode wireless radios wifi bluetooth wwan rfkill"),
         ],
-        "network-mobilehotspot" => vec![
-            PageItem::base("net.hs.hdr", "Mobile hotspot", ItemKind::Header { desc: "Share your Internet connection with other devices over Wi-Fi." }),
-            PageItem::base("net.hs.live", "Hotspot settings", ItemKind::Custom { kind: CustomKind::NetworkHotspotLive })
-                .kw("mobile hotspot share internet tethering ssid password band 2.4ghz 5ghz"),
-        ],
         "network-vpn" => vec![
             PageItem::base("net.vpn.hdr", "VPN", ItemKind::Header { desc: "Configured WireGuard and OpenVPN connections." }),
             PageItem::base("net.vpn.live", "VPN connections", ItemKind::Custom { kind: CustomKind::NetworkVpnLive })
@@ -2204,7 +2041,6 @@ pub fn build_page_items(page_id: &str, hw: &crate::sysdata::HardwareInfo) -> Vec
         // ============================================================ APPS
         "appsfeatures" => vec![
             PageItem::base("apps.hdr", "Installed packages", ItemKind::Header { desc: "Packages installed on this PC." }),
-            PageItem::base("apps.open_prog", "Programs and Features", ItemKind::Link { action: ItemAction::Spawn("vemakuia-programs", &[]) }),
             PageItem::base("apps.list", "Installed Packages", ItemKind::Custom { kind: CustomKind::InstalledApps }),
         ],
         "defaultapps" | "defaultapps-filetype" | "defaultapps-protocol" => vec![
@@ -2213,10 +2049,6 @@ pub fn build_page_items(page_id: &str, hw: &crate::sysdata::HardwareInfo) -> Vec
                 .kw("lock default apps protect associations installer update hijack mimeapps"),
             PageItem::base("def.live", "Default applications", ItemKind::Custom { kind: CustomKind::DefaultAppsLive })
                 .kw("default apps browser text editor photo viewer file manager video player music player pdf xdg-mime"),
-        ],
-        "startupapps" => vec![
-            PageItem::base("st.hdr", "Startup Apps", ItemKind::Header { desc: "Resident daemons and login autostart entries." }),
-            PageItem::base("st.open", "Open VEMAKUIA Startup", ItemKind::Link { action: ItemAction::Spawn("vemakuia-startup", &[]) }),
         ],
         "explorer" => vec![
             PageItem::base("exp.hdr", "View", ItemKind::Header { desc: "" }),
@@ -2401,13 +2233,6 @@ pub fn build_page_items(page_id: &str, hw: &crate::sysdata::HardwareInfo) -> Vec
             PageItem::base("lat.usb", USB_LINK_LATENCY, ItemKind::Link { action: ItemAction::OpenPage(USB_PAGE_ID) })
                 .desc("Find a CPU-direct, unshared controller for a 4K / 8K receiver.")
                 .kw(USB_LINK_KW),
-            PageItem::base("lat.checkup_hdr", "Hardware Checkup & Stability", ItemKind::Header { desc: "" }),
-            PageItem::base("lat.checkup", "1-Click Full PC Checkup (USB, Display, CPU, RAM & GPU)", ItemKind::Link { action: ItemAction::Spawn("vemakuia-syscheck", &["--tab", "checkup"]) })
-                .desc("Audit monitor cable & Hz, USB port cleanliness, mouse flatness, CPU/RAM/GPU stability, and network jitter in one click.")
-                .kw("full pc checkup hardware audit usb monitor cable stability cpu ram gpu test"),
-            PageItem::base("lat.stress", "Hardware Stress & Stability Lab (CPU, RAM & GPU Burn)", ItemKind::Link { action: ItemAction::Spawn("vemakuia-syscheck", &["--tab", "stress"]) })
-                .desc("Test CPU overclock/undervolt checksums, RAM bit-flips, and GPU thermal stability natively.")
-                .kw("stress test stability cpu burn ram bitflip gpu thermal power"),
         ],
         "gaming-compat" => vec![
             PageItem::base("cmp.hdr", "Compatibility Frame Cap", ItemKind::Header { desc: "Environment-level FPS limiters used by compatibility translation layers." }),
@@ -2457,8 +2282,6 @@ pub fn build_page_items(page_id: &str, hw: &crate::sysdata::HardwareInfo) -> Vec
                     .desc("Check controller USB polling and shared hubs."),
             );
             items.push(
-                PageItem::base("gaming.ctl.devmgr", "Open Device Manager", ItemKind::Link { action: ItemAction::Spawn("vemakuia-devmgr", &[]) })
-                    .desc("Inspect connected gamepads, receivers, and audio hardware."),
             );
             items
         }
@@ -2540,22 +2363,7 @@ pub fn build_page_items(page_id: &str, hw: &crate::sysdata::HardwareInfo) -> Vec
                 "Automatic updates schedule & options",
                 ItemKind::Custom { kind: CustomKind::UpdateAutoOptions },
             ).kw("automatic updates auto update schedule daily weekly time security all notify install apt periodic"),
-            PageItem::base("update.eventviewer", "Open Event Viewer", ItemKind::Link { action: ItemAction::Spawn("vemakuia-eventviewer", &[]) }),
         ],
-
-        "security" => vec![
-            PageItem::base("sec.hdr", "Security at a glance", ItemKind::Header { desc: "VEMAKUIA Security shows whether this PC is protected, one area at a time." }),
-            PageItem::base("security.open", "Open VEMAKUIA Security", ItemKind::Link { action: ItemAction::Spawn("vemakuia-security", &[]) }),
-            PageItem::base("sec.areas_hdr", "Protection areas", ItemKind::Header { desc: "" }),
-            PageItem::base("security.firewall", "Firewall & network protection", ItemKind::Link { action: ItemAction::Spawn("vemakuia-security", &["--page", "firewall"]) }),
-            PageItem::base("security.updates", "Updates", ItemKind::Link { action: ItemAction::OpenPage("update") }),
-            PageItem::base("security.encryption", "Device encryption", ItemKind::Link { action: ItemAction::Spawn("vemakuia-security", &["--page", "encryption"]) }),
-            PageItem::base("security.secureboot", "Secure Boot", ItemKind::Link { action: ItemAction::Spawn("vemakuia-security", &["--page", "secureboot"]) }),
-            PageItem::base("sec.fw_hdr", "Firewall settings", ItemKind::Header { desc: "" }),
-            PageItem::base("security.allow", "Allow an app through firewall", ItemKind::Link { action: ItemAction::Spawn("vemakuia-firewall", &["--page", "apps"]) }),
-            PageItem::base("security.advanced", "Advanced settings", ItemKind::Link { action: ItemAction::Spawn("vemakuia-firewall", &["--page", "advanced"]) }),
-        ],
-
         _ => vec![PageItem::base("empty.note", "Settings page.", ItemKind::Note { tone: NoteTone::Dim })],
     }
 }

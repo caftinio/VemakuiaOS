@@ -1,19 +1,10 @@
 #!/usr/bin/env python3
-"""Stage the VemakuiaOS wallpapers and user avatars as the package vemakuia-backgrounds (contract K1).
+"""Stage the VemakuiaOS user avatars as the package vemakuia-backgrounds (contract K1).
 
     python3 install.py --system --destdir DIR
-        1. converts every artwork/*.png (the 3840x2160 RGB sources) into a JPEG and stages it as
-           DIR/usr/share/backgrounds/vemakuia/<name>.jpg (mode 644). The encoding is fixed: quality 96,
-           no chroma subsampling (4:4:4), optimised Huffman tables, baseline, no EXIF / ICC / comment,
-           so two stages from the same sources give the same bytes.
-        2. stages the default user avatar PNGs from avatars/default/ into
-           DIR/usr/share/vemakuia/avatars/<name>.png, the default avatar into
-           DIR/usr/share/pixmaps/vemakuia-default-avatar.png, and the gallery portrait PNGs from
-           avatars/gallery/ into DIR/usr/share/vemakuia/avatars/gallery/<name>.png (mode 644).
-        Writes nothing outside DIR and nothing in a home folder.
+        Stages only user avatars; the OS ships no wallpaper.
 
-There is no user install: the wallpapers and avatars reach a desktop only through the package (a
-plain `install.py`, `--undo` or `--status` prints the usage line and exits 2). Which picture is
+A plain `install.py`, `--undo` or `--status` prints the usage line and exits 2). Which picture is
 the default for the desktop, the sign-in screen and the lock screen is the job of those packages.
 Needs python3-pil at stage time. The Unlicense (code) / CC0 1.0 (art): see LICENSE.
 """
@@ -26,7 +17,6 @@ APP = "vemakuia-backgrounds"
 ARTWORK = os.path.join(HERE, "artwork")
 AVATARS_DEFAULT = os.path.join(HERE, "avatars", "default")
 AVATARS_GALLERY = os.path.join(HERE, "avatars", "gallery")
-TARGET = "/usr/share/backgrounds/vemakuia"
 AVATAR_TARGET = "/usr/share/vemakuia/avatars"
 AVATAR_GALLERY_TARGET = "/usr/share/vemakuia/avatars/gallery"
 PIXMAP_TARGET = "/usr/share/pixmaps/vemakuia-default-avatar.png"
@@ -133,17 +123,9 @@ def _stage_avatars(st):
 
 def system(st):
     """install.py --system --destdir DIR (see the module text)."""
-    found = sources()
-    if not found:
-        raise SystemExit("install.py --system: no artwork/*.png sources")
-    total = 0
-    for name, path in found:
-        data = jpeg_bytes(path)
-        st.write("%s/%s.jpg" % (TARGET, name), data, 0o644)
-        total += len(data)
     avatar_count, avatar_bytes = _stage_avatars(st)
-    print("staged %d wallpapers (%d bytes) under %s%s and %d avatars (%d bytes) under %s%s"
-          % (len(found), total, st.destdir, TARGET, avatar_count, avatar_bytes, st.destdir, AVATAR_TARGET))
+    print("staged %d avatars (%d bytes) under %s%s"
+          % (avatar_count, avatar_bytes, st.destdir, AVATAR_TARGET))
     return 0
 
 

@@ -1,8 +1,0 @@
-[Desktop Entry]
-Type=Application
-Name=Run
-Comment=Launch an application, command, or path
-Exec=vemakuia-run
-Icon=system-run
-Terminal=false
-Categories=System;X-VEMAKUIA-System;

@@ -3,8 +3,6 @@
 pub mod accounts;
 pub mod appguard;
 pub mod chargelimit;
-pub mod cleanup;
-pub mod devmgr;
 pub mod diskmgmt;
 pub mod firewall;
 pub mod gpu;

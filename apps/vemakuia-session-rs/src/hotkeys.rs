@@ -205,21 +205,17 @@ pub fn is_default_raw(accel: &Accel) -> bool {
 /// Used in memory while there is no `hotkeys.json`.
 pub fn default_hotkeys() -> Vec<Hotkey> {
     [
-        ("<Primary><Alt>Delete", "vemakuia-cad --show", "Security page"),
         ("<Super>l", "loginctl lock-session", "Lock"),
         ("<Primary>Escape", "vemakuia-startmenu", "Start menu"),
         ("<Primary><Shift>Escape", "vemakuia-taskmgr --show", "Task manager"),
         ("<Super>e", "vemakuia-explorer", "Files"),
-        ("<Super>r", "vemakuia-run", "Run"),
         ("<Super>s", "vemakuia-search", "Search"),
         ("<Super>v", "vemakuia-clipboard", "Clipboard history"),
-        ("<Super>a", "vemakuia-actioncenter", "Action center"),
         ("<Super>x", "vemakuia-taskbar --winx", "Power menu"),
         ("<Super>i", "vemakuia-settings", "Settings"),
         ("<Super>period", "vemakuia-clipboard --emoji", "Emoji picker"),
         ("<Super>semicolon", "vemakuia-clipboard --emoji", "Emoji picker"),
         ("<Primary><Alt>t", "vemakuia-terminal", "Terminal"),
-        ("<Super>p", "vemakuia-settings --project", "Display switcher"),
         ("XF86AudioRaiseVolume", "vemakuia-osd volume up", "Volume up"),
         ("XF86AudioLowerVolume", "vemakuia-osd volume down", "Volume down"),
         ("XF86AudioMute", "vemakuia-osd volume mute", "Mute"),
@@ -236,7 +232,6 @@ pub fn default_hotkeys() -> Vec<Hotkey> {
         ("XF86TouchpadOn", "vemakuia-osd touchpad on", "Touchpad on"),
         ("XF86TouchpadOff", "vemakuia-osd touchpad off", "Touchpad off"),
         ("XF86RFKill", "vemakuia-osd airplane key", "Airplane mode"),
-        ("XF86Display", "vemakuia-settings --project", "Display switcher"),
         ("<Super><Shift>s", "vemakuia-snip", "Screen snip"),
         // The guarded shutdown: a 5 s notice with Cancel focused, one instance at a time.
         ("<Alt>Pause", "vemakuia-power --countdown", "Shut down with notice"),
@@ -845,10 +840,9 @@ impl Binding {
             tuples: 0,
             conflicts: 0,
         };
+        let _ = cad_free;
         let command = |a: &Accel| {
-            if !cad_free && a.is_security_chord() {
-                return Ok(SECURITY_COMMAND.map(String::from).to_vec());
-            }
+            let _ = a;
             split_command(&h.command)
         };
         match Accel::parse(&h.accel).and_then(|a| command(&a).map(|argv| (a, argv))) {

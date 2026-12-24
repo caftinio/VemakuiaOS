@@ -694,11 +694,8 @@ struct TrayDragState {
 
 fn build_winx_menu() -> Vec<MenuItem> {
     vec![
-        MenuItem::action("apps_features", i18n::tr("Apps and Features")).with_icon("vemakuia-programs"),
         MenuItem::action("power_options", i18n::tr("Power Options")).with_icon("vemakuia-power"),
-        MenuItem::action("event_viewer", i18n::tr("Event Viewer")).with_icon("vemakuia-eventviewer"),
-        MenuItem::action("system", i18n::t(MsgKey::System)).with_icon("vemakuia-msinfo"),
-        MenuItem::action("device_mgr", i18n::tr("Device Manager")).with_icon("vemakuia-devmgr"),
+        MenuItem::action("system", i18n::t(MsgKey::System)).with_icon("vemakuia-settings"),
         MenuItem::action("network_conn", i18n::tr("Network Connections")).with_icon("vemakuia-network"),
         MenuItem::action("disk_mgmt", i18n::tr("Disk Management")).with_icon("vemakuia-diskmgmt"),
         MenuItem::Separator,
@@ -719,9 +716,6 @@ fn build_winx_menu() -> Vec<MenuItem> {
         MenuItem::action("search", i18n::t(MsgKey::Search))
             .with_icon("vemakuia-search")
             .with_shortcut("Win+S"),
-        MenuItem::action("run", i18n::tr("Run"))
-            .with_icon("vemakuia-run")
-            .with_shortcut("Win+R"),
         MenuItem::Separator,
         MenuItem::submenu(
             i18n::tr("Shut down or sign out"),
@@ -767,9 +761,6 @@ fn build_taskbar_empty_menu_with_undo(
                     .with_mark(radio(cfg.search_mode == SearchMode::Box)),
             ],
         ),
-        MenuItem::action("toggle_taskview", i18n::tr("Show Task View button"))
-            .with_mark(check(cfg.taskview_shown)),
-        MenuItem::Separator,
         MenuItem::action("arrange_cascade", i18n::tr("Cascade windows")),
         MenuItem::action("arrange_stacked", i18n::tr("Show windows stacked")),
         MenuItem::action("arrange_side", i18n::tr("Show windows side by side")),
@@ -832,8 +823,6 @@ fn build_taskbar_empty_menu_with_undo(
                 MenuItem::action("sys_volume", i18n::tr("Volume")).with_mark(check(cfg.show_volume)),
                 MenuItem::action("sys_network", i18n::tr("Network")).with_mark(check(cfg.show_network)),
                 MenuItem::action("sys_layout", i18n::tr("Input Indicator")).with_mark(check(cfg.show_layout)),
-                MenuItem::action("sys_ac", i18n::tr("Action Center"))
-                    .with_mark(check(cfg.show_actioncenter)),
             ];
             if has_battery {
                 sys_rows.push(
@@ -878,7 +867,6 @@ fn build_clock_menu(cfg: &TaskbarConfig) -> Vec<MenuItem> {
     vec![
         MenuItem::action("clock_adjust_datetime", i18n::tr("Adjust date/time"))
             .with_icon("vemakuia-settings-control"),
-        MenuItem::action("clock_open_app", i18n::tr("Open Clock")).with_icon("vemakuia-clock"),
         MenuItem::Separator,
         MenuItem::action("clock_mode_solar", i18n::tr("Solar clock")).with_mark(radio(cfg.use_solar_clock)),
         MenuItem::action("clock_mode_system", i18n::tr("System clock and calendar"))
@@ -7924,13 +7912,10 @@ impl TaskbarDaemon {
                 self.reload_config_and_theme();
             }
             "clock_adjust_datetime" => self.spawn_cmd("vemakuia-settings", &["--page", "dateandtime"]),
-            "clock_open_app" => self.spawn_cmd("vemakuia-clock", &[]),
+            "clock_open_app" => self.spawn_cmd("vemakuia-settings", &["--page", "dateandtime"]),
             "clock_calendars" => self.open_calendars_dialog(),
             "clock_refresh_calendars" => self.calendar.maybe_refresh(true),
             // Action Center context menu actions
-            "ac_open" => self.spawn_cmd("vemakuia-actioncenter", &["--show"]),
-            "ac_toggle_dnd" => self.spawn_cmd("vemakuia-actioncenter", &["--toggle-dnd"]),
-            "ac_settings" => self.spawn_cmd("vemakuia-settings", &["--page", "notifications"]),
             "arrange_cascade" => self.arrange_windows(ArrangeKind::Cascade),
             "arrange_stacked" => self.arrange_windows(ArrangeKind::Stacked),
             "arrange_side" => self.arrange_windows(ArrangeKind::SideBySide),
@@ -8488,14 +8473,10 @@ impl TaskbarDaemon {
             return;
         }
         if hit(self.layout.start) && button == 2 {
-            if let Some(tab) = self.clock_snapshot.middle_click_tab(
+            let _ = self.clock_snapshot.middle_click_tab(
                 self.cfg.logo_effects && self.logo_clock_cfg.enabled,
                 wall_secs_now(),
-            ) {
-                self.dismiss_popups();
-                self.spawn_cmd("vemakuia-clock", &["--tab", tab]);
-                return;
-            }
+            );
         }
         if let Some(sr) = self.layout.search {
             if hit(sr) && button == 1 {
@@ -11539,7 +11520,7 @@ impl TaskbarDaemon {
                                     }
                                     ClockFlyoutHit::OpenClockApp => {
                                         self.clock_popup.hide(&self.conn);
-                                        self.spawn_cmd("vemakuia-clock", &[]);
+                                        self.spawn_cmd("vemakuia-settings", &["--page", "dateandtime"]);
                                     }
                                     ClockFlyoutHit::OpenCalendars => {
                                         self.open_calendars_dialog();

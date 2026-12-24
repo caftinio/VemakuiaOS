@@ -4226,7 +4226,6 @@ fn build_drive_context_menu_raw(d: &DriveInfo, cfg: &ExplorerConfig, has_clip: b
     }
     items.push(MenuItem::Separator);
     if d.mapped_target.is_none() && d.mounted && d.mount_point.is_some() && !d.network {
-        items.push(MenuItem::action("disk_cleanup", i18n::tr("Disk Cleanup")));
     }
     if d.mapped_target.is_none() && !d.network && d.kind != "os" && !d.dev.is_empty() {
         items.push(MenuItem::action("format_drive", i18n::tr("Format...")));

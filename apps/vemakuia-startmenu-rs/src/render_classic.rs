@@ -1984,8 +1984,6 @@ pub fn paint_classic_with_glass(
         None,
         Some((right_item_display_label("Control Panel"), true, HitAction::ControlPanelMenu)),
         Some((right_item_display_label("Settings"), false, HitAction::RightItem("Settings".into()))),
-        Some((right_item_display_label("Uninstall a program"), false, HitAction::RightItem("Uninstall a program".into()))),
-        Some((right_item_display_label("Run..."), false, HitAction::RightItem("Run...".into()))),
     ];
 
     let n_rows = entries.iter().filter(|e| e.is_some()).count() as i32;

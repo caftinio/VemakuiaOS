@@ -1,8 +1,0 @@
-[Desktop Entry]
-Type=Application
-Name=Clock
-Comment=World clocks, alarms, timers, and stopwatch
-Exec=vemakuia-clock
-Icon=preferences-system-time
-Terminal=false
-Categories=Utility;

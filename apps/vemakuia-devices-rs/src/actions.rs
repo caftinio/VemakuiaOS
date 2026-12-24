@@ -53,12 +53,9 @@ pub fn action_label(action: &str) -> &str {
     }
 }
 
-pub fn devmgr_command(devpath: Option<&str>) -> Option<Vec<String>> {
-    if let Some(dp) = devpath {
-        find_peer_command("VEMAKUIA_DEVICES_DEVMGR_CMD", "vemakuia-devmgr", &["--device", dp])
-    } else {
-        find_peer_command("VEMAKUIA_DEVICES_DEVMGR_CMD", "vemakuia-devmgr", &[])
-    }
+pub fn devmgr_command(_devpath: Option<&str>) -> Option<Vec<String>> {
+    // Device Manager app removed from this system.
+    None
 }
 
 pub fn media_command(_action: &str, uri: &str) -> Option<Vec<String>> {

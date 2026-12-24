@@ -1289,20 +1289,6 @@ dependencies = [
 ]
 
 [[package]]
-name = "vemakuia-actioncenter-rs"
-version = "0.1.0"
-dependencies = [
- "libc",
- "png 0.17.16",
- "serde_json",
- "tiny-skia",
- "vemakuia-common-rs",
- "vemakuia-ui",
- "x11rb",
- "zbus",
-]
-
-[[package]]
 name = "vemakuia-alttab-rs"
 version = "0.1.0"
 dependencies = [
@@ -1384,36 +1370,12 @@ dependencies = [
 ]
 
 [[package]]
-name = "vemakuia-cad-rs"
-version = "0.1.0"
-dependencies = [
- "libc",
- "png 0.17.16",
- "serde_json",
- "vemakuia-common-rs",
- "x11rb",
- "zbus",
-]
-
-[[package]]
 name = "vemakuia-cap"
 version = "0.1.0"
 dependencies = [
  "libc",
  "serde",
  "serde_json",
-]
-
-[[package]]
-name = "vemakuia-cleanup-rs"
-version = "0.1.0"
-dependencies = [
- "libc",
- "serde",
- "serde_json",
- "vemakuia-common-rs",
- "x11rb",
- "zbus",
 ]
 
 [[package]]
@@ -1426,17 +1388,6 @@ dependencies = [
  "vemakuia-common-rs",
  "x11rb",
  "zbus",
-]
-
-[[package]]
-name = "vemakuia-clock-rs"
-version = "0.1.0"
-dependencies = [
- "libc",
- "serde_json",
- "vemakuia-common-rs",
- "vemakuia-ui",
- "x11rb",
 ]
 
 [[package]]
@@ -1476,18 +1427,6 @@ dependencies = [
 ]
 
 [[package]]
-name = "vemakuia-devmgr-rs"
-version = "0.1.0"
-dependencies = [
- "libc",
- "serde",
- "serde_json",
- "vemakuia-common-rs",
- "x11rb",
- "zbus",
-]
-
-[[package]]
 name = "vemakuia-diskmgmt-rs"
 version = "0.1.0"
 dependencies = [
@@ -1513,16 +1452,6 @@ dependencies = [
 
 [[package]]
 name = "vemakuia-edge-grab-rs"
-version = "0.1.0"
-dependencies = [
- "libc",
- "serde_json",
- "vemakuia-common-rs",
- "x11rb",
-]
-
-[[package]]
-name = "vemakuia-eventviewer-rs"
 version = "0.1.0"
 dependencies = [
  "libc",
@@ -1573,17 +1502,6 @@ dependencies = [
 ]
 
 [[package]]
-name = "vemakuia-fontmgr-rs"
-version = "0.1.0"
-dependencies = [
- "libc",
- "serde",
- "serde_json",
- "vemakuia-common-rs",
- "x11rb",
-]
-
-[[package]]
 name = "vemakuia-greeter-rs"
 version = "0.1.0"
 dependencies = [
@@ -1619,19 +1537,6 @@ dependencies = [
 ]
 
 [[package]]
-name = "vemakuia-keybinder-rs"
-version = "0.1.0"
-dependencies = [
- "libc",
- "serde",
- "serde_json",
- "vemakuia-common-rs",
- "vemakuia-session-rs",
- "x11rb",
- "zbus",
-]
-
-[[package]]
 name = "vemakuia-lockscreen-rs"
 version = "0.1.0"
 dependencies = [
@@ -1641,17 +1546,6 @@ dependencies = [
  "vemakuia-common-rs",
  "x11rb",
  "zbus",
-]
-
-[[package]]
-name = "vemakuia-msinfo-rs"
-version = "0.1.0"
-dependencies = [
- "libc",
- "serde",
- "serde_json",
- "vemakuia-common-rs",
- "x11rb",
 ]
 
 [[package]]
@@ -1721,39 +1615,6 @@ dependencies = [
 ]
 
 [[package]]
-name = "vemakuia-programs-rs"
-version = "0.1.0"
-dependencies = [
- "libc",
- "serde",
- "serde_json",
- "vemakuia-common-rs",
- "x11rb",
-]
-
-[[package]]
-name = "vemakuia-project-rs"
-version = "0.1.0"
-dependencies = [
- "libc",
- "png 0.17.16",
- "serde_json",
- "tiny-skia",
- "vemakuia-common-rs",
- "x11rb",
-]
-
-[[package]]
-name = "vemakuia-run-rs"
-version = "0.1.0"
-dependencies = [
- "libc",
- "serde_json",
- "vemakuia-common-rs",
- "x11rb",
-]
-
-[[package]]
 name = "vemakuia-search-ui-rs"
 version = "0.1.0"
 dependencies = [
@@ -1774,17 +1635,6 @@ dependencies = [
  "serde",
  "serde_json",
  "vemakuia-common-rs",
-]
-
-[[package]]
-name = "vemakuia-security-rs"
-version = "0.1.0"
-dependencies = [
- "libc",
- "serde",
- "serde_json",
- "vemakuia-common-rs",
- "x11rb",
 ]
 
 [[package]]
@@ -1843,50 +1693,34 @@ version = "0.1.0"
 dependencies = [
  "libc",
  "vemakuia-accounts-rs",
- "vemakuia-actioncenter-rs",
  "vemakuia-alttab-rs",
  "vemakuia-archive-rs",
  "vemakuia-arcworker-rs",
- "vemakuia-cad-rs",
- "vemakuia-cleanup-rs",
  "vemakuia-clipboard-rs",
- "vemakuia-clock-rs",
  "vemakuia-common-rs",
  "vemakuia-desktop-rs",
  "vemakuia-devices-rs",
- "vemakuia-devmgr-rs",
  "vemakuia-diskmgmt-rs",
  "vemakuia-edge-grab-rs",
- "vemakuia-eventviewer-rs",
  "vemakuia-explorer-rs",
  "vemakuia-filedialog-rs",
  "vemakuia-firewall-rs",
- "vemakuia-fontmgr-rs",
  "vemakuia-greeter-rs",
  "vemakuia-hwsetup-rs",
- "vemakuia-keybinder-rs",
  "vemakuia-lockscreen-rs",
- "vemakuia-msinfo-rs",
  "vemakuia-network-agent-rs",
  "vemakuia-network-rs",
  "vemakuia-osd-rs",
  "vemakuia-polkit-agent-rs",
  "vemakuia-power-rs",
- "vemakuia-programs-rs",
- "vemakuia-project-rs",
- "vemakuia-run-rs",
  "vemakuia-search-ui-rs",
  "vemakuia-searchd-rs",
- "vemakuia-security-rs",
  "vemakuia-services-rs",
  "vemakuia-settings-rs",
  "vemakuia-shell-rs",
  "vemakuia-snip-rs",
  "vemakuia-sound-rs",
  "vemakuia-startmenu-rs",
- "vemakuia-startup-rs",
- "vemakuia-studio-rs",
- "vemakuia-syscheck-rs",
  "vemakuia-sysprop-rs",
  "vemakuia-taskbar-rs",
  "vemakuia-taskmgr-rs",
@@ -1948,42 +1782,6 @@ dependencies = [
  "tiny-skia",
  "vemakuia-common-rs",
  "x11rb",
-]
-
-[[package]]
-name = "vemakuia-startup-rs"
-version = "0.1.0"
-dependencies = [
- "libc",
- "serde",
- "serde_json",
- "vemakuia-common-rs",
- "x11rb",
- "zbus",
-]
-
-[[package]]
-name = "vemakuia-studio-rs"
-version = "0.1.0"
-dependencies = [
- "libc",
- "serde",
- "serde_json",
- "vemakuia-common-rs",
- "x11rb",
-]
-
-[[package]]
-name = "vemakuia-syscheck-rs"
-version = "0.1.0"
-dependencies = [
- "libc",
- "serde",
- "serde_json",
- "vemakuia-cap",
- "vemakuia-common-rs",
- "x11rb",
- "zbus",
 ]
 
 [[package]]

@@ -8,7 +8,7 @@ use std::env;
 use std::fs;
 use std::path::{Path, PathBuf};
 
-pub const DEFAULT_ACCENT: &str = "#000000";
+pub const DEFAULT_ACCENT: &str = "#0078D4";
 
 /// Read `window_shadows` boolean from an explicit `theme.json` path (default: `false`).
 ///
@@ -386,7 +386,7 @@ pub fn read_theme_from(path: &Path) -> (ThemeMode, ThemeMode, String) {
         .get("apps")
         .and_then(Value::as_str)
         .and_then(ThemeMode::from_str_opt)
-        .unwrap_or(ThemeMode::Dark);
+        .unwrap_or(ThemeMode::Light);
     let shell = map
         .get("shell")
         .and_then(Value::as_str)

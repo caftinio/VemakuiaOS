@@ -26,13 +26,7 @@ path = "src/bin/vemakuia-lockscreend-rs.rs"
 name = "vemakuia-devicesd-rs"
 path = "src/bin/vemakuia-devicesd-rs.rs"
 
-[[bin]]
-name = "vemakuia-evtwatch-rs"
-path = "src/bin/vemakuia-evtwatch-rs.rs"
 
-[[bin]]
-name = "vemakuia-input-guard-rs"
-path = "src/bin/vemakuia-input-guard-rs.rs"
 
 [dependencies]
 vemakuia-common-rs = { path = "../../crates/vemakuia-common-rs" }

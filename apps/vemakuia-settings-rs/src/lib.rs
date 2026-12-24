@@ -3960,7 +3960,7 @@ fn handle_click(
         return true;
     }
     if id == "accent_reset" {
-        st.accent_hex = "#0078d7".into();
+        st.accent_hex = "#0078D4".into();
         st.apply_theme_write();
         return true;
     }

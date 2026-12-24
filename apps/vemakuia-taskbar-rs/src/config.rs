@@ -530,7 +530,6 @@ pub fn default_items() -> Vec<String> {
         "volume".into(),
         "layout".into(),
         "clock".into(),
-        "actioncenter".into(),
         "peek".into(),
     ]
 }
@@ -1011,7 +1010,7 @@ impl TaskbarConfig {
             search_box_width: get_i32("search.box_width", 220).clamp(120, 600),
             search_box_text: get_str("search.box_text", "Type here to search"),
             search_icon_w: default_search_w,
-            taskview_shown: get_bool("taskview.shown", true),
+            taskview_shown: false,
             taskview_w: default_search_w,
             task_btn_w: default_btn_w,
             task_icon_size: default_ico,
@@ -1079,7 +1078,7 @@ impl TaskbarConfig {
             show_network: get_bool("system_icons.network", true),
             show_layout: get_bool("system_icons.layout", true),
             layout_labels,
-            show_actioncenter: get_bool("system_icons.actioncenter", true),
+            show_actioncenter: false,
             show_battery: get_bool("system_icons.battery", true),
             battery_show_percent: get_bool("battery.show_percent", false),
         }

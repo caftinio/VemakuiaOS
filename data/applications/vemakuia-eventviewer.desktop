@@ -1,8 +1,0 @@
-[Desktop Entry]
-Type=Application
-Name=Event Viewer
-Comment=Browse system and application journal logs
-Exec=vemakuia-eventviewer
-Icon=utilities-log-viewer
-Terminal=false
-Categories=System;Monitor;X-VEMAKUIA-AdministrativeTools;

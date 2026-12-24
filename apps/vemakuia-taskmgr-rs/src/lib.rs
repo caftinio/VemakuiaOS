@@ -1063,7 +1063,6 @@ fn shell_restart_name(proc_name: &str, cmdline: &str) -> Option<&'static str> {
         ("vemakuia-taskbar", "taskbar"),
         ("vemakuia-desktop", "desktop"),
         ("vemakuia-startmenu", "startmenu"),
-        ("vemakuia-actioncenter", "actioncenter"),
         ("vemakuia-osd", "osd"),
         ("vemakuia-tray", "tray"),
         ("vemakuia-alttab", "alttab"),

@@ -26,7 +26,6 @@ const RESIDENT_VEMAKUIA_APPS: &[&str] = &[
     "vemakuia-explorer",
     "vemakuia-taskmgr",
     "vemakuia-settings",
-    "vemakuia-actioncenter",
     "vemakuia-startmenu",
     "vemakuia-search",
     "vemakuia-search-ui",
@@ -772,7 +771,7 @@ mod tests {
     fn resident_daemons_never_go_on_the_wall() {
         for app in [
             "vemakuia-snip", "vemakuia-clipboard", "vemakuia-taskmgr", "vemakuia-search-ui", "vemakuia-filedialog",
-            "vemakuia-project", "vemakuia-startmenu", "vemakuia-actioncenter", "vemakuia-alttab",
+            "vemakuia-startmenu", "vemakuia-actioncenter", "vemakuia-alttab",
             "vemakuia-cad", "vemakuia-osd",
         ] {
             assert!(is_resident_shell_daemon(0, app), "{app} by window class");

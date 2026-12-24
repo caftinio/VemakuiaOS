@@ -28,7 +28,6 @@ pub const PAGES: &[&str] = &[
     "ethernet",
     "wifi",
     "airplane",
-    "hotspot",
     "vpn",
     "proxy",
     "adapters",
@@ -40,7 +39,6 @@ pub const NAV_PAGES: &[(&str, &str, &str)] = &[
     ("ethernet", "Ethernet", "network.nav-ethernet"),
     ("wifi", "Wi-Fi", "network.nav-wifi"),
     ("airplane", "Airplane mode", "network.nav-airplane"),
-    ("hotspot", "Mobile hotspot", "network.nav-hotspot"),
     ("vpn", "VPN", "network.nav-vpn"),
     ("proxy", "Proxy", "network.nav-proxy"),
 ];

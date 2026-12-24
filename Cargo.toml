@@ -25,7 +25,6 @@ members = [
     "apps/vemakuia-desktop-rs",
     "apps/vemakuia-taskbar-rs",
     "apps/vemakuia-startmenu-rs",
-    "apps/vemakuia-actioncenter-rs",
     "apps/vemakuia-search-ui-rs",
     "apps/vemakuia-searchd-rs",
     "apps/vemakuia-alttab-rs",
@@ -35,7 +34,6 @@ members = [
     "apps/vemakuia-edge-grab-rs",
     "apps/vemakuia-window-memory-rs",
     "apps/vemakuia-watchers-rs",
-    "apps/vemakuia-cad-rs",
     "apps/vemakuia-polkit-agent-rs",
     "apps/vemakuia-network-agent-rs",
 
@@ -47,9 +45,6 @@ members = [
     "apps/vemakuia-devices-rs",
     "apps/vemakuia-accounts-rs",
     "apps/vemakuia-hwsetup-rs",
-    "apps/vemakuia-startup-rs",
-    "apps/vemakuia-keybinder-rs",
-    "apps/vemakuia-fontmgr-rs",
 
     # User apps & file tools
     "apps/vemakuia-explorer-rs",
@@ -58,26 +53,15 @@ members = [
     "apps/vemakuia-arcworker-rs",
     "apps/vemakuia-terminal-rs",
     "apps/vemakuia-snip-rs",
-    "apps/vemakuia-clock-rs",
-    "apps/vemakuia-run-rs",
-    "apps/vemakuia-studio-rs",
 
     # Admin tools, security, root helper & installer
     "apps/vemakuia-helperd-rs",
     "apps/vemakuia-setup-rs",
     "apps/vemakuia-taskmgr-rs",
-    "apps/vemakuia-devmgr-rs",
     "apps/vemakuia-diskmgmt-rs",
     "apps/vemakuia-services-rs",
-    "apps/vemakuia-eventviewer-rs",
     "apps/vemakuia-firewall-rs",
-    "apps/vemakuia-security-rs",
-    "apps/vemakuia-cleanup-rs",
-    "apps/vemakuia-programs-rs",
     "apps/vemakuia-sysprop-rs",
-    "apps/vemakuia-msinfo-rs",
-    "apps/vemakuia-syscheck-rs",
-    "apps/vemakuia-project-rs",
 ]
 
 [workspace.package]

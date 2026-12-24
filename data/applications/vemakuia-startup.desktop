@@ -1,8 +1,0 @@
-[Desktop Entry]
-Type=Application
-Name=Startup Apps
-Comment=Manage applications and helpers started at sign-in
-Exec=vemakuia-startup
-Icon=system-run
-Terminal=false
-Categories=Settings;

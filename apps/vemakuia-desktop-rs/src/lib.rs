@@ -764,15 +764,23 @@ fn load_config() -> DesktopConfig {
         }
     }
 
-    let wp_color_hex = get_str("wallpaper.color", "#000000");
-    let wp_mode = get_str("wallpaper.mode", "");
-    let live_mode = get_str("wallpaper.live", "off");
-    let mut wp_image = get_str("wallpaper.image", "");
-    if wp_mode.is_empty() && wp_image.is_empty() && (live_mode.is_empty() || live_mode == "off") {
-        if let Some(def) = default_system_wallpaper() {
-            wp_image = def;
-        }
-    }
+    let wp_color_hex = get_str("wallpaper.color", "#0078D4");
+    let raw_wp_mode = get_str("wallpaper.mode", "color");
+    let wp_mode = if raw_wp_mode.is_empty()
+        || raw_wp_mode == "live"
+        || raw_wp_mode == "slideshow"
+    {
+        "color".to_string()
+    } else {
+        raw_wp_mode
+    };
+    // Live wallpapers are not part of this system: never start an animated scene.
+    let live_mode = "off".to_string();
+    let wp_image = if wp_mode == "picture" {
+        get_str("wallpaper.image", "")
+    } else {
+        String::new()
+    };
 
     DesktopConfig {
         desktop_dir,
@@ -797,7 +805,7 @@ fn load_config() -> DesktopConfig {
         slide_folder: get_str("wallpaper.slideshow.folder", ""),
         slide_interval_min: get_i32("wallpaper.slideshow.interval_min", 30).clamp(1, 1440) as u32,
         slide_shuffle: get_bool("wallpaper.slideshow.shuffle", false),
-        hue_shift: get_str("wallpaper_hue_shift", "off"),
+        hue_shift: "off".into(),
         live_mode,
         live_fps: clamp_live_fps(get_i32("wallpaper.live_fps", default_live_fps()) as i64) as u32,
         live_speed: sanitize_live_speed(get_f64("wallpaper.live_speed", DEFAULT_LIVE_SPEED)),
@@ -805,8 +813,8 @@ fn load_config() -> DesktopConfig {
         pause_on_covered: get_bool("wallpaper.pause_on_covered", true),
         pause_on_battery: get_bool("wallpaper.pause_on_battery", true),
         pause_in_games: get_bool("wallpaper.pause_in_games", true),
-        solar_orbits: get_bool("wallpaper.solar_orbits", true),
-        solar_asteroids: get_bool("wallpaper.solar_asteroids", true),
+        solar_orbits: false,
+        solar_asteroids: false,
         screensaver_minutes: get_i32("screensaver.minutes", 0).clamp(0, 1440) as u32,
         screensaver_scene: {
             let s = get_str("screensaver.scene", "same");

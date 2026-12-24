@@ -19,15 +19,6 @@ keyboard-configuration
 systemd-timesyncd
 
 # Full real-hardware Wi-Fi, LAN, GPU & laptop audio firmware
-firmware-linux
-firmware-iwlwifi
-firmware-realtek
-firmware-atheros
-firmware-brcm80211
-firmware-mediatek
-firmware-libertas
-firmware-misc-nonfree
-firmware-sof-signed
 
 # UEFI bootloader & Ext4/LUKS installer dependencies
 grub-efi-amd64
@@ -64,7 +55,6 @@ wpasupplicant
 iw
 rfkill
 wireless-regdb
-dnsmasq-base
 pipewire
 pipewire-pulse
 pipewire-alsa
@@ -90,9 +80,7 @@ fonts-noto-mono
 hicolor-icon-theme
 gtk-update-icon-cache
 mesa-vulkan-drivers
-mesa-utils
 nftables
 ufw
-unzip
 zstd
 xdg-utils

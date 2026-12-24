@@ -2,7 +2,7 @@
 //! idle exit that D-Bus activation expects.
 
 use super::{
-    accounts, chargelimit, cleanup, devmgr, diskmgmt, firewall, gpu, hwsetup, install, locale, memory, restore,
+    accounts, chargelimit, diskmgmt, firewall, gpu, hwsetup, install, locale, memory, restore,
     sysprop, Access, Bus, Event, Info, Reply, Service,
 };
 use crate::error::{HelperError, Kind};
@@ -34,12 +34,10 @@ const PROBE_WINDOW: Duration = Duration::from_secs(10);
 pub const SERVICES: &[&Info] = &[
     &firewall::INFO,
     &sysprop::INFO,
-    &devmgr::INFO,
     &install::INFO,
     &restore::INFO,
     &accounts::INFO,
     &diskmgmt::INFO,
-    &cleanup::INFO,
     &hwsetup::INFO,
     &gpu::INFO,
     &chargelimit::INFO,
@@ -57,10 +55,8 @@ pub fn create(which: &str, cfg: &Config, runner: Arc<dyn Runner>) -> Option<Vec<
             Some(match i.key {
                 "firewall" => Arc::new(firewall::Firewall::new(c, r)) as Arc<dyn Service>,
                 "sysprop" => Arc::new(sysprop::SysProp::new(c, r)),
-                "devmgr" => Arc::new(devmgr::DevMgr::new(c, r)),
                 "accounts" => Arc::new(accounts::Accounts::new(c, r)),
                 "restore" => Arc::new(restore::Restore::new(c, r)),
-                "cleanup" => Arc::new(cleanup::Cleanup::new(c, r)),
                 "install" => Arc::new(install::Install::new(c, r)),
                 "diskmgmt" => Arc::new(diskmgmt::DiskMgmt::new(c, r)),
                 "hwsetup" => Arc::new(hwsetup::HwSetup::new(c, r)),
@@ -1006,7 +1002,7 @@ mod tests {
     fn all(r: &crate::testing::TempRoot, idle_runner: Arc<MockRunner>) -> Arc<Dispatcher> {
         let cfg = r.config();
         let services = create("all", &cfg, idle_runner).unwrap();
-        assert_eq!(services.len(), 13);
+        assert_eq!(services.len(), 11);
         let auth = Arc::new(MockAuthority::answering(Ok(Verdict::Authorized)));
         Arc::new(Dispatcher::new(&cfg, services, auth, Arc::new(OpenGate)))
     }
@@ -1068,11 +1064,11 @@ mod tests {
 
     #[test]
     fn introspection_matches_the_tables() {
-        let x = introspect(SERVICES.iter().copied(), devmgr::INFO.path).unwrap();
+        let x = introspect(SERVICES.iter().copied(), sysprop::INFO.path).unwrap();
         assert!(x.contains("<method name=\"KeepChange\"><arg type=\"s\" name=\"token\" direction=\"in\"/></method>"));
         assert!(x.contains("<signal name=\"Changed\">"));
         let x = introspect(SERVICES.iter().copied(), "/io/github/vemakuiaos").unwrap();
-        assert!(x.contains("<node name=\"DevMgr1\"/>") && x.contains("<node name=\"SysProp1\"/>"));
+        assert!(x.contains("<node name=\"SysProp1\"/>"));
         // Each service announces exactly the signals and properties of its old contract.
         let x = introspect(SERVICES.iter().copied(), accounts::INFO.path).unwrap();
         assert!(x.contains("<property name=\"Version\" type=\"s\" access=\"read\"/>"));
@@ -1081,7 +1077,6 @@ mod tests {
         let x = introspect(SERVICES.iter().copied(), restore::INFO.path).unwrap();
         assert!(x.contains("<signal name=\"Progress\"><arg type=\"s\" name=\"token\"/><arg type=\"s\" name=\"phase\"/><arg type=\"d\" name=\"percent\"/><arg type=\"s\" name=\"text\"/></signal>"));
         assert!(!x.contains("Changed"));
-        assert!(!introspect(SERVICES.iter().copied(), cleanup::INFO.path).unwrap().contains("<signal"));
         let x = introspect(SERVICES.iter().copied(), install::INFO.path).unwrap();
         for signal in ["Question", "Progress", "Output", "Step"] {
             assert!(x.contains(&format!("<signal name=\"{signal}\">")), "{signal}");
@@ -1108,7 +1103,7 @@ mod tests {
         assert!(get(msg(accounts::INFO.path, P, "Get", &(i, "Other"))).unwrap_err().ends_with(".UnknownProperty"));
         assert!(get(msg(accounts::INFO.path, P, "Get", &("io.example.X", "Version"))).is_err());
         assert!(get(msg(accounts::INFO.path, P, "Set", &(i, "Version", ZValue::from("2")))).is_err());
-        assert!(get(msg(devmgr::INFO.path, P, "Get", &(devmgr::INFO.iface, "Version"))).is_err());
+        assert!(get(msg(sysprop::INFO.path, P, "Get", &(sysprop::INFO.iface, "Version"))).is_err());
     }
 
     #[test]
@@ -1131,7 +1126,7 @@ mod tests {
     struct Ready(Mutex<std::sync::mpsc::Sender<()>>);
     impl Service for Ready {
         fn info(&self) -> &'static Info {
-            &devmgr::INFO
+            &sysprop::INFO
         }
         fn prepare(self: Arc<Self>, m: &str, _: &zbus::message::Body) -> crate::error::Result<super::super::Prepared> {
             Err(super::super::not_supported(m))
