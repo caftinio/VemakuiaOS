@@ -1572,7 +1572,7 @@ impl PersonalizeState {
                 .unwrap_or(def)
         };
 
-        let mut wp_image = get_s(&dmap, "wallpaper.image", "");
+        let wp_image = get_s(&dmap, "wallpaper.image", "");
         let wp_color = theme::parse_hex(&get_s(&dmap, "wallpaper.color", "#000000"))
             .unwrap_or_else(|| "#000000".into());
         let wp_style = get_s(&dmap, "wallpaper.style", "fill");
@@ -3553,54 +3553,38 @@ impl ThemeCreatorState {
         self.is_error = false;
     }
 
-    pub fn set_wallpaper_mode(&mut self, mode: &str) {
-        match mode {
-            "live" => {
-                self.theme.wallpaper_mode = "live".to_string();
-                self.theme.wallpaper_scene = Some(self.saved_live_scene.clone());
-                self.theme.wallpaper_color = Some(self.saved_live_color.clone());
-            }
-            "static" => {
-                self.theme.wallpaper_mode = "static".to_string();
-                self.theme.wallpaper_scene = Some(self.saved_static_asset.clone());
-                self.theme.wallpaper_color = None;
-            }
-            _ => {
-                self.theme.wallpaper_mode = "color".to_string();
-                self.theme.wallpaper_scene = None;
-                self.theme.wallpaper_color = Some(self.saved_solid_hex.clone());
-            }
-        }
+    pub fn set_wallpaper_mode(&mut self, _mode: &str) {
+        // Live wallpapers and bundled pictures are removed; custom themes use a solid color.
+        self.theme.wallpaper_mode = "color".to_string();
+        self.theme.wallpaper_scene = None;
+        self.theme.wallpaper_color = Some(self.saved_solid_hex.clone());
         self.sync_derived();
         self.status_msg.clear();
         self.is_error = false;
     }
 
     pub fn set_live_scene(&mut self, _scene: &str) {
-        self.live_mode = "off".to_string();
-        self.wp_mode = "color".to_string();
         self.theme.wallpaper_mode = "color".to_string();
         self.theme.wallpaper_scene = None;
+        self.theme.wallpaper_color = Some(self.saved_solid_hex.clone());
         self.sync_derived();
         self.status_msg.clear();
         self.is_error = false;
     }
 
-    pub fn set_live_color(&mut self, color_key: &str) {
-        self.saved_live_color = color_key.to_string();
-        if self.theme.wallpaper_mode == "live" {
-            self.theme.wallpaper_color = Some(self.saved_live_color.clone());
-            self.sync_derived();
-        }
+    pub fn set_live_color(&mut self, _color_key: &str) {
+        self.theme.wallpaper_mode = "color".to_string();
+        self.theme.wallpaper_scene = None;
+        self.theme.wallpaper_color = Some(self.saved_solid_hex.clone());
+        self.sync_derived();
         self.status_msg.clear();
         self.is_error = false;
     }
 
-    pub fn set_static_asset(&mut self, asset: &str) {
-        self.saved_static_asset = asset.to_string();
-        self.theme.wallpaper_mode = "static".to_string();
-        self.theme.wallpaper_scene = Some(self.saved_static_asset.clone());
-        self.theme.wallpaper_color = None;
+    pub fn set_static_asset(&mut self, _asset: &str) {
+        self.theme.wallpaper_mode = "color".to_string();
+        self.theme.wallpaper_scene = None;
+        self.theme.wallpaper_color = Some(self.saved_solid_hex.clone());
         self.sync_derived();
         self.status_msg.clear();
         self.is_error = false;
