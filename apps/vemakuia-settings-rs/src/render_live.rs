@@ -4582,10 +4582,10 @@ fn draw_language_picker(
     y += s(6);
     let (la, _, llh) = text.line_metrics(15.0, scale, FontRole::UiRegular);
     if vis(y, llh) {
-        let cnt_lbl = format!("{total} / {}", lang_picker::all_locales().len());
+        let cnt_lbl = format!("{total} / {}", lang_picker::dropdown_options().len());
         let cnt_w = text.measure_width(&cnt_lbl, 12.5, scale, FontRole::Mono);
         let title_el = text.elide_right(
-            crate::l10n::tr_for(loc, "Browse & search all 111 languages"),
+            crate::l10n::tr_for(loc, "Browse & search languages"),
             (w - cnt_w - s(16)).max(s(80)),
             15.0,
             scale,

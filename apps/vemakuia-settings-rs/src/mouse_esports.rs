@@ -1425,7 +1425,6 @@ pub(super) fn render_tab_esports(
     // fit on one row (long translations, narrow windows), the proof tool goes on its own row under
     // Reset instead of being cut; `esports_geom` keeps the verdict badge under both rows.
     let reset_lbl = crate::l10n::tr_for(loc, "Reset Test");
-    let probe_lbl = crate::l10n::tr_for(loc, "Full proof tool...");
     let r = geom.reset;
     draw_button(
         surf,
@@ -1443,26 +1442,6 @@ pub(super) fn render_tab_esports(
         st.hover_id.as_deref() == Some("btn:esp_reset"),
         scale,
     );
-    // Proof tool: kernel µs stamps, delivery latency, VBlank proof.
-    if let Some(p) = geom.probe {
-        draw_button(
-            surf,
-            text,
-            &mut lay.hits,
-            pal,
-            PROBE_BTN,
-            probe_lbl,
-            p.x,
-            p.y,
-            p.w,
-            p.h,
-            true,
-            false,
-            st.hover_id.as_deref() == Some(PROBE_BTN),
-            scale,
-        );
-    }
-
     let verdict = fl.verdict(profile_flat, speed);
     let badge_c = match verdict {
         FlatVerdict::Collecting { .. } => pal.dim,
@@ -1657,19 +1636,10 @@ pub const USB_PORTS_BTN: &str = "btn:esp_usb";
 /// What the USB Ports button runs.
 pub const USB_PORTS_ARGS: &[&str] = &["--page", "usb"];
 
-/// `[ Full checkup tool... ]` next to Reset Test: opens `vemakuia-syscheck` on Checkup.
-pub const PROBE_BTN: &str = "btn:esp_probe";
-/// What the checkup tool button runs.
-pub const PROBE_ARGS: &[&str] = &["--tab", "checkup"];
 
 /// Hit ids handled by this tab; returns `(repaint, close)` when the id was ours.
 pub(super) fn activate(st: &mut MpUiState, id: &str) -> Option<(bool, bool)> {
     match id {
-        PROBE_BTN => {
-            st.message = crate::backends::spawn_external("vemakuia-syscheck", PROBE_ARGS);
-            st.message_err = false;
-            Some((true, false))
-        }
         USB_PORTS_BTN => {
             st.message = crate::backends::spawn_external("vemakuia-settings", USB_PORTS_ARGS);
             st.message_err = false;

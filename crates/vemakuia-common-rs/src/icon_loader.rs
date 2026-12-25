@@ -539,8 +539,6 @@ fn icon_aliases(name: &str) -> &'static [&'static str] {
 
 const FALLBACK_THEMES: &[&str] = &[
     "hicolor",
-    "Fluent-dark",
-    "Fluent",
     "breeze-dark",
     "breeze",
     "Papirus-Dark",

@@ -119,7 +119,7 @@ installed() {
           if (p != "" && s ~ / installed$/) print p }' "$root/var/lib/dpkg/status" 2>/dev/null | sort -u
 }
 # NVIDIA driver package names (the gate's rule, vemakuia_iso/gate.py NVIDIA_PACKAGE)
-nvidia_rx='^(nvidia-|libnvidia-|linux-modules-nvidia-|linux-objects-nvidia-|linux-signatures-nvidia-|xserver-xorg-video-nvidia|vemakuia-os-nvidia$)'
+nvidia_rx='^(nvidia-|libnvidia-|linux-modules-nvidia-|linux-objects-nvidia-|linux-signatures-nvidia-|xserver-xorg-video-nvidia)'
 # the PCI ids the image's NVIDIA driver supports, one modalias pattern a line: the Modaliases field
 # of the installed NVIDIA driver package in the target's dpkg status, nvidia(pci:v000010DEd....sv*sd*
 # bc03sc*i*, ...); only letters, digits, ':' and '*' pass (the patterns go to `case`)

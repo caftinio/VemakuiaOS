@@ -2542,7 +2542,8 @@ impl StartMenuDaemon {
 
         match self.cfg.layout {
             MenuLayout::Classic => {
-                let (pinned, recent) = self.ordered_home_apps();
+                let (pinned, _recent) = self.ordered_home_apps();
+                let recent: Vec<DesktopApp> = Vec::new();
                 let active_fly = self.open_flyout.as_ref().map(|f| &f.kind);
                 let pressed_idx = self.pointer.pressed_idx();
                 let drag_vis = self.pointer.classic_drag_visual();

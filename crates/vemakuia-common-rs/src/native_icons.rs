@@ -13,7 +13,7 @@
 /// swatches (the colour picker) along the bottom of the screen.
 pub const PERSONALIZE_SVG: &str = r##"<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
 <rect x="4" y="8" width="56" height="40" fill="#1b2230"/>
-<rect x="7" y="11" width="50" height="34" fill="#000000"/>
+<rect x="7" y="11" width="50" height="34" fill="#0078d7"/>
 <polygon points="7,45 7,33 24,21 38,33 57,19 57,45" fill="#00a2ff"/>
 <polygon points="7,45 7,39 30,29 57,41 57,45" fill="#7fd0ff"/>
 <rect x="40" y="13" width="14" height="6" fill="#ffffff"/>

@@ -8073,11 +8073,8 @@ impl TaskbarDaemon {
                 }
             }
             // Win+X & System App Launchers
-            "apps_features" => self.spawn_cmd("vemakuia-programs", &[]),
             "power_options" => self.spawn_cmd("vemakuia-power", &[]),
-            "event_viewer" => self.spawn_cmd("vemakuia-eventviewer", &[]),
             "system" => self.spawn_cmd("vemakuia-settings", &["--system"]),
-            "device_mgr" => self.spawn_cmd("vemakuia-devmgr", &[]),
             "network_conn" => self.spawn_cmd("vemakuia-network", &[]),
             "disk_mgmt" => self.spawn_cmd("vemakuia-diskmgmt", &[]),
             "terminal" => self.spawn_cmd("vemakuia-terminal", &[]),

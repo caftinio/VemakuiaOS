@@ -194,7 +194,7 @@ pub fn resolve_icon_png(name: &str, size: u32) -> Option<PathBuf> {
     };
 
     for base in &dirs {
-        for theme in &["hicolor", "Fluent-dark", "Fluent", "Adwaita", "Papirus", "breeze"] {
+        for theme in &["hicolor", "Adwaita", "Papirus", "breeze"] {
             for sz in &size_order {
                 for cat in &["apps", "status", "devices", "actions"] {
                     let cand = base.join(theme).join(sz).join(cat).join(format!("{trimmed}.png"));

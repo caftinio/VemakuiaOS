@@ -122,9 +122,9 @@ pub struct InstalledPkg {
 /// Available NVIDIA driver branch discovered from APT.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct AvailableBranch {
-    /// Package name (`nvidia-driver-620-open`, `nvidia-driver-580`, `vemakuia-os-nvidia`).
+    /// Package name (`nvidia-driver-620-open`, `nvidia-driver-580`).
     pub package: String,
-    /// Short branch tag (`620-open`, `595-open`, `580`, `vemakuia-os-nvidia`).
+    /// Short branch tag (`620-open`, `595-open`, `580`).
     pub branch: String,
     pub major: u32,
     pub open_kernel: bool,
@@ -251,11 +251,7 @@ pub fn resolve_selected_branch<'a>(
 
 /// Compact label shown inside the branch selector button (`580 (nvidia-driver-580)`).
 pub fn branch_combo_label(br: &AvailableBranch) -> String {
-    if br.package == "vemakuia-os-nvidia" {
-        br.package.clone()
-    } else {
-        format!("{} ({})", br.branch, br.package)
-    }
+    format!("{} ({})", br.branch, br.package)
 }
 
 /// Canonical English status key (`Active` / `Available` / `Not in APT Cache` / `Incompatible`)
@@ -302,8 +298,7 @@ pub fn is_driver_swap_package(name: &str) -> bool {
     if matches!(base, "nvidia-prime" | "nvidia-settings") {
         return false;
     }
-    base == "vemakuia-os-nvidia"
-        || base.starts_with("nvidia-driver-")
+    base.starts_with("nvidia-driver-")
         || base.starts_with("nvidia-dkms-")
         || base.starts_with("nvidia-kernel-")
         || base.starts_with("nvidia-utils-")
@@ -409,7 +404,6 @@ impl GpuDriverBackend for SystemDriverBackend {
                 "libnvidia-*",
                 "xserver-xorg-video-nvidia*",
                 "linux-modules-nvidia-*",
-                "vemakuia-os-nvidia*",
             ],
         ) else {
             return Vec::new();
@@ -420,7 +414,7 @@ impl GpuDriverBackend for SystemDriverBackend {
     fn available_nvidia_branches(&self) -> Vec<AvailableBranch> {
         let mut lines = String::new();
         if let Some((0, stdout, _)) =
-            run_capture("apt-cache", &["search", "^(nvidia-driver-|vemakuia-os-nvidia)"])
+            run_capture("apt-cache", &["search", "^(nvidia-driver-)"])
         {
             lines = stdout;
         }
@@ -690,7 +684,7 @@ pub fn parse_dpkg_query_lines(raw: &str) -> Vec<InstalledPkg> {
     out
 }
 
-/// Parse `apt-cache search` output for `nvidia-driver-*` and `vemakuia-os-nvidia` branches.
+/// Parse `apt-cache search` output for `nvidia-driver-*` branches.
 pub fn parse_apt_search_branches(raw: &str) -> Vec<AvailableBranch> {
     let mut seen = BTreeSet::new();
     let mut out = Vec::new();
@@ -700,19 +694,6 @@ pub fn parse_apt_search_branches(raw: &str) -> Vec<AvailableBranch> {
         };
         let pkg = pkg_part.trim();
         let summary = summary_part.trim().to_string();
-        if pkg == "vemakuia-os-nvidia" {
-            if seen.insert(pkg.to_string()) {
-                out.push(AvailableBranch {
-                    package: pkg.to_string(),
-                    branch: "vemakuia-os-nvidia".to_string(),
-                    major: 9999,
-                    open_kernel: true,
-                    summary,
-                    in_apt_cache: true,
-                });
-            }
-            continue;
-        }
         let Some(rest) = pkg.strip_prefix("nvidia-driver-") else {
             continue;
         };
@@ -813,11 +794,8 @@ fn fallback_boot_tracks(sys_root: &Path) -> BootTracksState {
     }
 }
 
-/// Detect the primary active branch string from installed packages (`nvidia-driver-*` / `vemakuia-os-nvidia`).
+/// Detect the primary active branch string from installed packages (`nvidia-driver-*`).
 pub fn detect_installed_branch(pkgs: &[InstalledPkg]) -> Option<String> {
-    if pkgs.iter().any(|p| p.name == "vemakuia-os-nvidia") {
-        return Some("vemakuia-os-nvidia".into());
-    }
     for p in pkgs {
         if let Some(rest) = p.name.strip_prefix("nvidia-driver-") {
             return Some(rest.to_string());
@@ -858,13 +836,9 @@ pub fn load_state_with(backend: &dyn GpuDriverBackend) -> GpuDriversState {
 
     // Ensure at least the installed branch appears if APT cache was empty offline.
     if let Some(inst) = &installed_branch {
-        let pkg = if inst == "vemakuia-os-nvidia" {
-            inst.clone()
-        } else {
-            format!("nvidia-driver-{inst}")
-        };
+        let pkg = format!("nvidia-driver-{inst}");
         if !all_branches.iter().any(|b| b.package == pkg) {
-            let open_kernel = inst == "vemakuia-os-nvidia" || inst.ends_with("-open");
+            let open_kernel = inst.ends_with("-open");
             let major = inst
                 .trim_end_matches("-open")
                 .parse::<u32>()
@@ -909,12 +883,8 @@ pub fn load_state_with(backend: &dyn GpuDriverBackend) -> GpuDriversState {
         }
     }
 
-    // Order open branches: `vemakuia-os-nvidia` first if present, then newest version first.
-    open_branches.sort_by(|a, b| {
-        (b.package == "vemakuia-os-nvidia")
-            .cmp(&(a.package == "vemakuia-os-nvidia"))
-            .then_with(|| b.major.cmp(&a.major))
-    });
+    // Order open branches: newest version first.
+    open_branches.sort_by(|a, b| b.major.cmp(&a.major));
     proprietary_branches.sort_by_key(|a| std::cmp::Reverse(a.major));
 
     let has_turing_plus_nvidia = adapters
@@ -957,7 +927,7 @@ pub struct SwitchOutcome {
     pub job: Option<JobResult>,
 }
 
-/// Switch to an APT NVIDIA branch (`nvidia-driver-*` or `vemakuia-os-nvidia`) atomically via
+/// Switch to an APT NVIDIA branch (`nvidia-driver-*`) atomically via
 /// `io.github.vemakuiaos.Install1` `"change"` and record undo metadata.
 pub fn switch_apt_branch_with(
     backend: &dyn GpuDriverBackend,

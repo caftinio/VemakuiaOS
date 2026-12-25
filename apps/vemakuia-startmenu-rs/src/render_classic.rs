@@ -1979,7 +1979,6 @@ pub fn paint_classic_with_glass(
         Some((right_item_display_label("Videos"), false, HitAction::RightItem("Videos".into()))),
         Some((right_item_display_label("Downloads"), false, HitAction::RightItem("Downloads".into()))),
         None,
-        Some((right_item_display_label("Recent Items"), true, HitAction::RecentItemsMenu)),
         Some((right_item_display_label("My PC"), false, HitAction::RightItem("My PC".into()))),
         None,
         Some((right_item_display_label("Control Panel"), true, HitAction::ControlPanelMenu)),

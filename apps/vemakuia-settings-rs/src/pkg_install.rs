@@ -126,8 +126,7 @@ pub struct JobResult {
 /// during a driver branch switch or Mesa cleanup (never Mesa, Xorg core, kernels, or VEMAKUIA apps).
 pub fn is_safe_driver_removal(pkg: &str) -> bool {
     let base = pkg.split(':').next().unwrap_or(pkg);
-    base == "vemakuia-os-nvidia"
-        || base.starts_with("nvidia-")
+    base.starts_with("nvidia-")
         || base.starts_with("libnvidia-")
         || base.starts_with("xserver-xorg-video-nvidia")
         || base.starts_with("linux-modules-nvidia-")

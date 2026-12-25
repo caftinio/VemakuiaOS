@@ -1061,7 +1061,6 @@ pub struct MousePropsCapabilities {
     /// The wheel helper is running and scaling the wheel right now.
     pub scroll_active: bool,
     pub scroll_status: String,
-    pub devmgr_available: bool,
 }
 
 impl Default for MousePropsCapabilities {
@@ -1074,7 +1073,6 @@ impl Default for MousePropsCapabilities {
             scroll_ok: false,
             scroll_active: false,
             scroll_status: "Wheel helper (vemakuia-scroll-watch) is not installed".into(),
-            devmgr_available: false,
         }
     }
 }
@@ -1185,7 +1183,6 @@ impl MousePropsModel {
             scroll_ok: ms.scroll_available,
             scroll_active: ms.scroll_active,
             scroll_status: ms.scroll_status,
-            devmgr_available: sys_backends::has_tool("vemakuia-devmgr"),
         };
 
         let sizes = available_sizes_for(&dirs, &cursor_theme, cursor_size);
@@ -1225,8 +1222,7 @@ impl MousePropsModel {
                 scroll_ok: true,
                 scroll_active: true,
                 scroll_status: "Helper running · 3 lines/notch · driver patched".into(),
-                devmgr_available: false,
-            },
+                },
             themes,
             sizes,
             roles,
@@ -4280,27 +4276,7 @@ fn render_tab_hardware(
         py = next_y + sc(4, scale);
     }
 
-    let prop_lbl = crate::l10n::tr_for(loc, "Properties...");
-    let prop_btn_w = (text.measure_width(prop_lbl, 12.0, scale, FontRole::UiRegular) + sc(20, scale))
-        .max(sc(96, scale))
-        .min(w);
-    let prop_btn_y = y + h - btn_h;
-    draw_button(
-        surf,
-        text,
-        &mut lay.hits,
-        pal,
-        "btn:dev_props",
-        prop_lbl,
-        x + w - prop_btn_w,
-        prop_btn_y,
-        prop_btn_w,
-        btn_h,
-        sel.is_some() && st.model.caps.devmgr_available,
-        false,
-        st.hover_id.as_deref() == Some("btn:dev_props"),
-        scale,
-    );
+    let _ = (btn_h, sel);
 }
 
 /// Rows a dropdown list shows before it scrolls.
@@ -4701,13 +4677,6 @@ fn activate_button(st: &mut MpUiState, id: &str) -> (bool, bool) {
             st.model.use_default_pointers();
             st.message = "Reset pointer scheme to default (click Apply or OK to save).".into();
             st.message_err = false;
-            (true, false)
-        }
-        "btn:dev_props" => {
-            if let Some(dev) = st.model.devices.get(st.selected_device) {
-                st.message = backends::spawn_external("vemakuia-devmgr", &["--device", &dev.name]);
-                st.message_err = false;
-            }
             (true, false)
         }
         "btn:apply" => {

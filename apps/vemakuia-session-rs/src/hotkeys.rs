@@ -437,7 +437,7 @@ pub fn allowed_while_locked(argv: &[String]) -> bool {
     let args: Vec<&str> = argv[1..].iter().map(String::as_str).collect();
     matches!(
         (base, args.as_slice()),
-        ("vemakuia-cad", ["--show"]) | ("vemakuia-lockscreen", ["--lock"]) | ("loginctl", ["lock-session"])
+        ("vemakuia-lockscreen", ["--lock"]) | ("loginctl", ["lock-session"])
     )
 }
 

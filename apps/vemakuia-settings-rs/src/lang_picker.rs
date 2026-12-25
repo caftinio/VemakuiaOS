@@ -325,10 +325,16 @@ pub fn format_locale_label(meta: &LocaleMeta) -> String {
     }
 }
 
-/// Dropdown options across all 111 global languages.
+/// `true` when `code` is English or a language pack ships with the system.
+fn shipped_locale(code: &str) -> bool {
+    code == "en" || i18n::has_external_pack(code)
+}
+
+/// Dropdown options: only languages that this system ships.
 pub fn dropdown_options() -> Vec<(String, String)> {
     LOCALES
         .iter()
+        .filter(|m| shipped_locale(m.code))
         .map(|m| (m.code.to_string(), format_locale_label(m)))
         .collect()
 }
@@ -338,13 +344,14 @@ pub fn dropdown_options() -> Vec<(String, String)> {
 pub fn filter_locales(query: &str) -> Vec<&'static LocaleMeta> {
     let q = query.trim().to_lowercase();
     if q.is_empty() {
-        return LOCALES.iter().collect();
+        return LOCALES.iter().filter(|m| shipped_locale(m.code)).collect();
     }
     if i18n::is_blocked_locale_tag(&q) || q.contains("russian") || q.contains("рус") {
         return Vec::new();
     }
     let mut ranked: Vec<(u8, usize, &'static LocaleMeta)> = LOCALES
         .iter()
+        .filter(|meta| shipped_locale(meta.code))
         .enumerate()
         .filter_map(|(idx, meta)| {
             let code = meta.code.to_lowercase();

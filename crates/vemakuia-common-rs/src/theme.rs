@@ -386,7 +386,7 @@ pub fn read_theme_from(path: &Path) -> (ThemeMode, ThemeMode, String) {
         .get("apps")
         .and_then(Value::as_str)
         .and_then(ThemeMode::from_str_opt)
-        .unwrap_or(ThemeMode::Light);
+        .unwrap_or(ThemeMode::Dark);
     let shell = map
         .get("shell")
         .and_then(Value::as_str)

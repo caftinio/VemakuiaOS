@@ -46,7 +46,7 @@ const CRITICAL: &[&str] = &[
     "vemakuia-shell-rs", "vemakuia-shell", "vemakuia-shell-bin", "vemakuia-dm", "vemakuia-dm-rs", "vemakuia-greeter",
     "vemakuia-greeter-rs", "vemakuia-wm", "vemakuia-wm-rs", "vemakuia-sessiond", "vemakuia-session-rs", "vemakuia-helperd",
     "vemakuia-helperd-rs", "vemakuia-sched", "vemakuia-sched-rs", "vemakuia-lockscreen", "vemakuia-desktop",
-    "vemakuia-release", "vemakuia-keyring", "btrfs-progs", "cryptsetup", "cryptsetup-initramfs",
+    "vemakuia-release", "btrfs-progs", "cryptsetup", "cryptsetup-initramfs",
     "initramfs-tools", "shim-signed", "grub-efi-amd64-signed", "grub-efi-amd64-bin", "grub-pc", "grub-pc-bin",
     "grub2-common",
 ];
@@ -1376,7 +1376,7 @@ W: careful
         for pkg in [
             "vemakuia-shell-rs", "vemakuia-shell", "vemakuia-shell-bin", "vemakuia-dm", "vemakuia-wm", "vemakuia-sessiond",
             "vemakuia-helperd", "vemakuia-greeter", "vemakuia-sched", "vemakuia-lockscreen", "vemakuia-desktop",
-            "vemakuia-release", "vemakuia-keyring", "btrfs-progs", "cryptsetup",
+            "vemakuia-release", "btrfs-progs", "cryptsetup",
             "cryptsetup-initramfs", "initramfs-tools", "shim-signed", "grub-efi-amd64-signed",
             "grub-efi-amd64-bin", "grub-pc", "grub-pc-bin", "grub2-common",
         ] {

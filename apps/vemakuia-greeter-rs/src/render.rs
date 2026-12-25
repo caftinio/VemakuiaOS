@@ -549,11 +549,13 @@ impl GreeterModel {
 
     pub fn filtered_locales(&self) -> Vec<&'static LocaleMeta> {
         let q = self.lang_filter.trim().to_ascii_lowercase();
+        let shipped = |m: &LocaleMeta| m.code == "en" || i18n::has_external_pack(m.code);
         if q.is_empty() {
-            return LOCALES.iter().collect();
+            return LOCALES.iter().filter(|m| shipped(m)).collect();
         }
         LOCALES
             .iter()
+            .filter(|m| shipped(m))
             .filter(|m| {
                 m.code.to_ascii_lowercase().contains(&q)
                     || m.english_name.to_ascii_lowercase().contains(&q)

@@ -885,6 +885,7 @@ impl Wizard {
         let q = self.lang_filter.text.trim().to_lowercase();
         Self::i18n_languages()
             .iter()
+            .filter(|m| m.code == "en" || vemakuia_common_rs::i18n::has_external_pack(m.code))
             .filter(|m| {
                 q.is_empty()
                     || m.native_name.to_lowercase().contains(&q)

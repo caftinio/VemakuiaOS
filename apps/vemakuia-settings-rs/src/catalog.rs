@@ -1061,15 +1061,6 @@ pub fn build_page_items(page_id: &str, hw: &crate::sysdata::HardwareInfo) -> Vec
             PageItem::base("start.hdr", "Look", ItemKind::Header { desc: "The menu updates immediately on change." }),
             PageItem::base("start.layout", "Start menu layout", ItemKind::Custom { kind: CustomKind::StartLayout })
                 .kw("start menu layout classic 2-column modern grid full-grid"),
-            PageItem::base(
-                "start.modern_show_recent",
-                "Show Recent row in Modern grid",
-                ItemKind::Toggle {
-                    binding: SettingBinding::hook("startmenu", "config.json", "modern_show_recent", "vemakuia-startmenu", json!(true)),
-                },
-            )
-            .desc("Applies in Modern grid layout. Turn off for full-grid mode (Pinned apps fill 100% of the card).")
-            .stored("vemakuia-startmenu --set modern_show_recent", "at once"),
             PageItem::base("start.size_preset", "Start menu size", ItemKind::Custom { kind: CustomKind::StartSize })
                 .kw("start menu size preset compact normal large"),
             PageItem::base(

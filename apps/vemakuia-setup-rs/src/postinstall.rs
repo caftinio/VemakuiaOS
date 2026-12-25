@@ -975,7 +975,6 @@ pub fn is_nvidia_package(p: &str) -> bool {
     ["nvidia-", "libnvidia-", "linux-modules-nvidia-", "linux-objects-nvidia-", "linux-signatures-nvidia-", "xserver-xorg-video-nvidia"]
         .iter()
         .any(|pre| p.starts_with(pre))
-        || p == "vemakuia-os-nvidia"
 }
 
 /// The PCI modalias patterns the installed NVIDIA driver supports (its `Modaliases:` field).

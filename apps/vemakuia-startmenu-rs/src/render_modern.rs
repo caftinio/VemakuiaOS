@@ -613,27 +613,14 @@ pub fn paint_modern_with_glass(
             let all_w = all_tw + p(28);
             let all_x = w - pad - all_w;
 
-            let fg_lbl = if cfg.modern_show_recent {
-                i18n::tr("Full grid")
-            } else {
-                i18n::tr("Show recent")
-            };
-            let fg_tw = engine
-                .as_mut()
-                .map(|e| e.measure_width(fg_lbl, spec.font_px as f32, scale, FontRole::UiRegular))
-                .unwrap_or(p(60));
-            let g_ico = p(14);
-            let fg_w = fg_tw + g_ico + p(24);
-            let fg_x = all_x - p(8) - fg_w;
-
-            // Section header: `Pinned` + [⊞ Full grid / Show recent] + [All apps ▸]
+            // Section header: `Pinned` + [All apps ▸]
             draw_text_centered_v(
                 surface,
                 engine,
                 pad + p(2),
                 mid_top,
                 hdr_h,
-                (fg_x - p(8)).max(pad + p(40)),
+                (all_x - p(8)).max(pad + p(40)),
                 i18n::t(MsgKey::Pinned),
                 spec.header_px as f32,
                 scale,
@@ -687,55 +674,6 @@ pub fn paint_modern_with_glass(
                 all_w,
                 hdr_h,
                 HitAction::ToggleAllPrograms,
-                HitCursor::Pointer,
-            ));
-
-            // `⊞ Full grid` / `⊞ Show recent` button left of `All apps ▸`
-            let fg_idx = hit_boxes.len();
-            let fg_bg = if pressed_idx == Some(fg_idx) && hover_idx == Some(fg_idx) {
-                pal.tile_sel
-            } else if hover_idx == Some(fg_idx) {
-                pal.btn_hover
-            } else {
-                pal.btn_bg
-            };
-            draw_rounded_rect(
-                surface,
-                fg_x,
-                mid_top,
-                fg_w,
-                hdr_h,
-                pill_r_px,
-                fg_bg,
-                Some((pal.btn_border, bw)),
-            );
-            draw_modern_glyph(
-                surface,
-                fg_x + p(9),
-                mid_top + (hdr_h - g_ico) / 2,
-                g_ico,
-                ModernGlyph::Grid,
-                pal.text,
-            );
-            draw_text_centered_v(
-                surface,
-                engine,
-                fg_x + p(9) + g_ico + p(5),
-                mid_top,
-                hdr_h,
-                fg_x + fg_w - p(6),
-                fg_lbl,
-                spec.font_px as f32,
-                scale,
-                FontRole::UiRegular,
-                pal.text,
-            );
-            hit_boxes.push(HitBox::new(
-                fg_x,
-                mid_top,
-                fg_w,
-                hdr_h,
-                HitAction::ToggleFullGrid,
                 HitCursor::Pointer,
             ));
 
@@ -1686,9 +1624,6 @@ pub fn paint_modern_with_glass(
     let btn_gap = p(6);
     let glyph_px = p(18);
     let footer_btns = [
-        (ModernGlyph::Pc, i18n::tr("My PC"), HitAction::RightItem("My PC".into())),
-        (ModernGlyph::Downloads, i18n::t(MsgKey::Downloads), HitAction::RightItem("Downloads".into())),
-        (ModernGlyph::Documents, i18n::t(MsgKey::Documents), HitAction::RightItem("Documents".into())),
         (ModernGlyph::Settings, i18n::t(MsgKey::Settings), HitAction::RightItem("Settings".into())),
         (ModernGlyph::Power, i18n::t(MsgKey::Power), HitAction::PowerMenu),
     ];

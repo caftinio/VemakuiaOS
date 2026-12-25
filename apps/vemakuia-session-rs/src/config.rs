@@ -57,8 +57,8 @@ pub fn key_table() -> KeyTable {
     t.insert("gtk_theme_light", KeySpec::text("Adwaita", 120, false, "widget theme in light mode"));
     t.insert("gtk_theme_dark", KeySpec::text("Adwaita-dark", 120, false, "widget theme in dark mode"));
     t.insert("icon_theme", KeySpec::text("", 120, true, "icon theme; empty = follow theme.json"));
-    t.insert("icon_theme_light", KeySpec::text("Fluent", 120, false, "icon theme in light mode"));
-    t.insert("icon_theme_dark", KeySpec::text("Fluent-dark", 120, false, "icon theme in dark mode"));
+    t.insert("icon_theme_light", KeySpec::text("hicolor", 120, false, "icon theme in light mode"));
+    t.insert("icon_theme_dark", KeySpec::text("hicolor", 120, false, "icon theme in dark mode"));
     t.insert("cursor_theme", KeySpec::text("VEMAKUIA-Cursors", 120, false, "mouse pointer theme"));
     t.insert("cursor_size", KeySpec::int(0, 0, 256, "pointer size in pixels; 0 = 32 x scale"));
     t.insert("font_name", KeySpec::text("", 120, true, "UI font with size; empty = the shell's UI font role at 10"));

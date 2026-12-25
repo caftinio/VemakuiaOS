@@ -3928,10 +3928,6 @@ fn handle_click(
         }
     }
     if let Some(pal_s) = id.strip_prefix("modern_palette:") {
-        if pal_s == "studio" {
-            st.status_banner = backends::spawn_external("vemakuia-studio", &["--page", "presets"]);
-            return true;
-        }
         if let Some(palette) = ModernPaletteId::from_str_opt(pal_s) {
             st.apply_modern_palette(palette);
             st.status_banner = format!("Modern Color Palette set to {}.", palette.display_name());
@@ -4198,20 +4194,8 @@ fn handle_click(
             return true;
         }
     }
-    if id == "update:install" {
-        st.status_banner = backends::spawn_external("vemakuia-programs", &[]);
-        return true;
-    }
     if id == "update:toggle_history" {
         st.show_update_history = !st.show_update_history;
-        return true;
-    }
-    if id == "update:clean" {
-        st.status_banner = backends::spawn_external("vemakuia-cleanup", &[]);
-        return true;
-    }
-    if id == "update:open_app" {
-        st.status_banner = backends::spawn_external("vemakuia-programs", &[]);
         return true;
     }
     if let Some(key) = id.strip_prefix("toggle:") {
@@ -4310,13 +4294,10 @@ fn handle_click(
     }
     if let Some(ck) = id.strip_prefix("classic:") {
         match ck {
-            "device" => st.status_banner = backends::spawn_external("vemakuia-devmgr", &[]),
             "remote" => st.status_banner = backends::spawn_external("vemakuia-sysprop", &["--tab", "remote"]),
             "protection" => st.status_banner = backends::spawn_external("vemakuia-sysprop", &["--tab", "protection"]),
             "advanced" => st.status_banner = backends::spawn_external("vemakuia-sysprop", &["--tab", "advanced"]),
             "change" => st.status_banner = backends::spawn_external("vemakuia-sysprop", &["--tab", "name"]),
-            "security" => st.navigate_to(ViewMode::Page("security"), true),
-            "syscheck" => st.status_banner = backends::spawn_external("vemakuia-syscheck", &[]),
             _ => {}
         }
         return true;
@@ -8630,6 +8611,8 @@ pub fn resolve_initial_mode(args: &[String]) -> Result<ViewMode, String> {
             Ok(ViewMode::Home)
         } else if pa.eq_ignore_ascii_case("main.cpl") {
             Ok(ViewMode::MouseProperties(mouseprops::MouseTab::Buttons))
+        } else if pa.eq_ignore_ascii_case("firewall.cpl") {
+            Ok(ViewMode::Page("network"))
         } else if catalog::is_classic_system_arg(pa) {
             Ok(ViewMode::ClassicSystem)
         } else if let Some(p) = catalog::find_page(pa) {
@@ -8710,10 +8693,6 @@ fn __vemakuia_orig_main() {
     if args.iter().any(|a| a == "--apply-display-mode") {
         let dry_run = args.iter().any(|a| a == "--dry-run");
         println!("{}", display_layout::apply_saved(dry_run));
-        return;
-    }
-    if args.iter().any(|a| a == "--project") {
-        let _ = backends::spawn_external("vemakuia-project", &[]);
         return;
     }
     if args.iter().any(|a| a == "--bench-update" || a == "--updates-json") {
@@ -9529,7 +9508,7 @@ mod audit_tests {
         assert_eq!(resolve_initial_mode(&s(&["--page", "nusrmgr.cpl"])).unwrap(), ViewMode::Page("yourinfo"));
         assert_eq!(resolve_initial_mode(&s(&["--page", "netplwiz"])).unwrap(), ViewMode::Page("otherusers"));
         assert_eq!(resolve_initial_mode(&s(&["--page", "ncpa.cpl"])).unwrap(), ViewMode::Page("network"));
-        assert_eq!(resolve_initial_mode(&s(&["--page", "firewall.cpl"])).unwrap(), ViewMode::Page("security"));
+        assert_eq!(resolve_initial_mode(&s(&["--page", "firewall.cpl"])).unwrap(), ViewMode::Page("network"));
     }
 
     #[test]

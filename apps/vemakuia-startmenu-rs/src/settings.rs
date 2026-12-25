@@ -1026,18 +1026,8 @@ impl MenuSettings {
             _ => SizePreset::Normal,
         };
 
-        // Respect canonical `modern_show_recent`, falling back to alias `show_recent`
-        let modern_show_recent = if raw.contains_key("modern_show_recent") {
-            eff.get("modern_show_recent")
-                .and_then(|v| v.as_bool())
-                .unwrap_or(true)
-        } else if raw.contains_key("show_recent") {
-            eff.get("show_recent")
-                .and_then(|v| v.as_bool())
-                .unwrap_or(true)
-        } else {
-            true
-        };
+        // The Recent row is not part of this system: never show it.
+        let modern_show_recent = false;
 
         let cp = classic_preset_spec(size);
         let width = if raw.contains_key("width") {

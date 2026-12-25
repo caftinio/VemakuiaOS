@@ -2816,7 +2816,6 @@ fn show_tab_context_menu(
                 MenuItem::action("svc_restart", i18n::tr("Restart")),
                 MenuItem::Separator,
                 MenuItem::action("open_services", i18n::tr("Open Services")),
-                MenuItem::action("open_eventviewer", i18n::tr("Open log in Event Viewer")),
                 MenuItem::action("go_details", i18n::tr("Go to details")).with_enabled(svc.pid.is_some_and(|p| p > 0)),
                 MenuItem::action("search_online", i18n::tr("Search online")),
                 MenuItem::action("copy_name", i18n::tr("Copy name")),
@@ -2858,20 +2857,6 @@ fn show_tab_context_menu(
                         }
                     }
                     "open_services" => spawn_detached("vemakuia-services"),
-                    "open_eventviewer" => {
-                        if env::var("VEMAKUIA_TASKMGR_AUTOMATION").is_err() {
-                            let unit = if svc.name.ends_with(".service") {
-                                svc.name.clone()
-                            } else {
-                                format!("{}.service", svc.name)
-                            };
-                            let _ = paths::spawn_reaped(Command::new("vemakuia-eventviewer")
-                                .args(["--unit", &unit])
-                                .stdin(std::process::Stdio::null())
-                                .stdout(std::process::Stdio::null())
-                                .stderr(std::process::Stdio::null()));
-                        }
-                    }
                     "go_details" => {
                         if let Some(pid) = svc.pid {
                             ui.tab = MainTab::Details;
@@ -2933,7 +2918,6 @@ fn show_tab_context_menu(
                 MenuItem::action("toggle", if st.enabled { i18n::tr("Disable") } else { i18n::tr("Enable") }),
                 MenuItem::Separator,
                 MenuItem::action("open_loc", i18n::tr("Open file location")),
-                MenuItem::action("open_vemakuia_startup", i18n::tr("Open VEMAKUIA Startup")),
                 MenuItem::action("search_online", i18n::tr("Search online")),
                 MenuItem::action("props", t(MsgKey::Properties)),
             ];
@@ -2941,7 +2925,6 @@ fn show_tab_context_menu(
                 match act.as_str() {
                     "toggle" => { tel.toggle_startup(idx); }
                     "open_loc" => open_file_location(&st.path.to_string_lossy()),
-                    "open_vemakuia_startup" => spawn_detached("vemakuia-startup"),
                     "search_online" => search_online(&st.name),
                     "props" => {
                         let conn = &xui.conn;

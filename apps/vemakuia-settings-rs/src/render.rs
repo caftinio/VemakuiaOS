@@ -3265,59 +3265,6 @@ fn render_custom_widget(
 
             y += rows * card_h + (rows - 1).max(0) * card_gap + s(12);
 
-            // Prominent action button opening VEMAKUIA Studio (pill in Modern, sharp 90° in Classic)
-            let btn_lbl = crate::l10n::tr_for(loc, "Customize palette colors in VEMAKUIA Studio →");
-            let (pa, _, plh) = text.line_metrics(13.5, scale, FontRole::UiBold);
-            let pill_w = (text.measure_width(btn_lbl, 13.5, scale, FontRole::UiBold) + s(36)).min(w);
-            let pill_h = s(36);
-            if vis(y, pill_h) {
-                let hov = view.hover_id == Some("modern_palette:studio");
-                let pressed = hov && view.armed_id == Some("modern_palette:studio");
-                let is_modern = view.ui_style == theme::UiStyle::Modern;
-                let pill_bg = if pressed {
-                    darken_rgb(pal.accent, 0.80)
-                } else if hov {
-                    pal.accent
-                } else {
-                    blend_rgb(pal.accent, pal.card, if pal.light { 0.12 } else { 0.24 })
-                };
-                let pill_ink = if hov {
-                    theme::contrast_ink(pill_bg)
-                } else {
-                    pal.text
-                };
-                if is_modern {
-                    let pill_r = (pill_h as f32) * 0.5;
-                    fill_round_rect(surf, x, y, pill_w, pill_h, pill_r, pill_bg, 255);
-                    stroke_round_rect(surf, x, y, pill_w, pill_h, pill_r, (1.5 * scale).max(1.5), pal.accent);
-                } else {
-                    surf.fill_rect(x, y, pill_w, pill_h, pill_bg);
-                    surf.stroke_rect(x, y, pill_w, pill_h, s(1).max(1), pal.accent);
-                }
-                let el_btn = text.elide_right(btn_lbl, (pill_w - s(24)).max(s(40)), 13.5, scale, FontRole::UiBold);
-                let tw_btn = text.measure_width(&el_btn, 13.5, scale, FontRole::UiBold);
-                surf.draw_text(
-                    text,
-                    x + (pill_w - tw_btn) / 2,
-                    y + (pill_h - plh) / 2 + pa,
-                    x + pill_w - s(10),
-                    &el_btn,
-                    13.5,
-                    scale,
-                    FontRole::UiBold,
-                    pill_ink,
-                );
-                hits.push(HitRect {
-                    id: "modern_palette:studio".into(),
-                    x,
-                    y,
-                    w: pill_w,
-                    h: pill_h,
-                    cursor: CursorKind::Pointer,
-                });
-            }
-            y += pill_h + s(6);
-
             if view.show_details {
                 y = draw_wrapped_dim(
                     surf,
@@ -3666,18 +3613,10 @@ fn render_custom_widget(
             let bh = s(32);
             let check_lbl = crate::l10n::tr_for(loc, "Check for updates");
             let check_w = (text.measure_width(check_lbl, 14.0, scale, FontRole::UiRegular) + s(28)).max(s(168)).min(w);
-            let inst_lbl = crate::l10n::tr_for(loc, "Install now");
-            let inst_w = (text.measure_width(inst_lbl, 14.0, scale, FontRole::UiRegular) + s(28)).max(s(120)).min(w);
-            let has_pending = view.updates.is_some_and(|u| u.pending_updates > 0);
-            let wrap_inst = has_pending && check_w + s(8) + inst_w > w;
-            if vis(y, bh + if wrap_inst { bh + s(6) } else { 0 }) {
+            if vis(y, bh) {
                 draw_flat_btn(surf, text, hits, pal, "update:check", check_lbl, x, y, check_w, bh, false, view.hover_id, view.armed_id, scale);
-                if has_pending {
-                    let (ix, iy) = if wrap_inst { (x, y + bh + s(6)) } else { (x + check_w + s(8), y) };
-                    draw_flat_btn(surf, text, hits, pal, "update:install", inst_lbl, ix, iy, inst_w, bh, true, view.hover_id, view.armed_id, scale);
-                }
             }
-            y += bh + if wrap_inst { bh + s(6) } else { 0 } + s(16);
+            y += bh + s(16);
 
             // Channels (VemakuiaOS + Ubuntu)
             if !ch_vemakuia.is_empty() {
@@ -3706,8 +3645,6 @@ fn render_custom_widget(
             let (la, _, llh) = text.line_metrics(14.5, scale, FontRole::UiRegular);
             for (hid, lbl_en) in [
                 ("update:toggle_history", "View update history"),
-                ("update:clean", "Remove old updates"),
-                ("update:open_app", "Programs and Features"),
             ] {
                 let lbl = crate::l10n::tr_for(loc, lbl_en);
                 let hov = view.hover_id == Some(hid);
@@ -4319,7 +4256,6 @@ fn render_classic_system(
     sy += llh + s(17);
 
     for (id, lbl) in [
-        ("classic:device", crate::l10n::tr_for(loc, "Device Manager")),
         ("classic:remote", crate::l10n::tr_for(loc, "Remote settings")),
         ("classic:protection", crate::l10n::tr_for(loc, "System protection")),
         ("classic:advanced", crate::l10n::tr_for(loc, "Advanced system settings")),
@@ -4333,9 +4269,7 @@ fn render_classic_system(
     surf.draw_text(text, s(16), by + la, sb_w - s(8), crate::l10n::tr_for(loc, "See also"), 12.0, scale, FontRole::UiRegular, dim);
     by += llh + s(8);
     for (id, lbl) in [
-        ("classic:security", crate::l10n::tr_for(loc, "Security and Maintenance")),
         ("classic:perfinfo", crate::l10n::tr_for(loc, "Performance Information and Tools")),
-        ("classic:syscheck", crate::l10n::tr_for(loc, "System Check")),
     ] {
         draw_cp_link(surf, text, assets, &mut hits, id, lbl, s(16), by, sb_w - s(6), false);
         by += llh + s(8);

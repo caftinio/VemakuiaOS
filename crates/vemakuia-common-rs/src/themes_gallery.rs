@@ -843,9 +843,9 @@ pub fn fresh_install_theme_json_map() -> Map<String, Value> {
     let obs = find_theme("vemakuia-obsidian").unwrap_or(&BUILTIN_THEMES[0]);
     let mut m = Map::new();
     m.insert("active_preset".into(), json!("vemakuia-obsidian"));
-    m.insert("apps".into(), json!("light"));
+    m.insert("apps".into(), json!("dark"));
     m.insert("shell".into(), json!("dark"));
-    m.insert("mode".into(), json!("light"));
+    m.insert("mode".into(), json!("dark"));
     m.insert("accent".into(), json!("#0078D4"));
     m.insert("ui_style".into(), json!("classic"));
     m.insert("modern_palette".into(), json!("oled_obsidian"));
