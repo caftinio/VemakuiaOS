@@ -1729,7 +1729,7 @@ mod tests {
         assert_eq!(tb["alignment"], "center");
         assert_eq!(tb["size"], "normal");
         assert_eq!(tb["tasks"]["indicator"], "classic");
-        assert_eq!(tb["colors"]["background"], "#101826");
+        assert_eq!(tb["colors"]["background"], "#000000");
         assert_eq!(tb["colors"]["text"], "#f0f4fa");
 
         assert_eq!(passwd_ids("root:x:0:0::/root:/bin/bash\nanna:x:1000:1001:Anna:/home/anna:/bin/bash\n", "anna"), Some((1000, 1001)));

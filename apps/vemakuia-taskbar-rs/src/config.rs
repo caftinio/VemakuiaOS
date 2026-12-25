@@ -1640,7 +1640,7 @@ mod default_pins_tests {
         assert_eq!(cfg.alignment, BarAlign::Center);
         assert_eq!(cfg.size, BarSize::Normal);
         assert!(!cfg.indicator_modern, "tasks.indicator must be classic");
-        assert_eq!(cfg.colors.background, Some((0x10, 0x18, 0x26)));
+        assert_eq!(cfg.colors.background, Some((0x00, 0x00, 0x00)));
         assert_eq!(cfg.colors.text, Some((0xf0, 0xf4, 0xfa)));
     }
 }

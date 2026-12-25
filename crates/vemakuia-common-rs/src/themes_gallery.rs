@@ -884,7 +884,7 @@ pub fn fresh_install_desktop_json_map() -> Map<String, Value> {
 }
 
 /// Default fresh-install `taskbar/config.json` map (Modern / Center / Large / Classic indicator +
-/// VEMAKUIA Obsidian surface colours).
+/// black taskbar surface and soft white ink).
 pub fn fresh_install_taskbar_json_map() -> Map<String, Value> {
     let mut m = Map::new();
     m.insert("style".into(), json!("classic"));
@@ -895,7 +895,7 @@ pub fn fresh_install_taskbar_json_map() -> Map<String, Value> {
     m.insert(
         "colors".into(),
         json!({
-            "background": "#101826",
+            "background": "#000000",
             "text": "#f0f4fa",
         }),
     );
@@ -3170,7 +3170,7 @@ mod tests {
         assert_eq!(tb.get("alignment"), Some(&json!("center")));
         assert_eq!(tb.get("size"), Some(&json!("normal")));
         assert_eq!(config::get_in(&tb, "tasks.indicator"), Some(&json!("classic")));
-        assert_eq!(config::get_in(&tb, "colors.background"), Some(&json!("#101826")));
+        assert_eq!(config::get_in(&tb, "colors.background"), Some(&json!("#000000")));
         assert_eq!(config::get_in(&tb, "colors.text"), Some(&json!("#f0f4fa")));
 
         // 2. Upgrade safety: pre-existing legacy configs (without glass_enabled) stay byte-for-byte intact!
