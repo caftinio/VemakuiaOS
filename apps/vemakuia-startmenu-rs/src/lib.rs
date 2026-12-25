@@ -3649,6 +3649,47 @@ impl StartMenuDaemon {
         None
     }
 
+    fn open_file_context_menu(&mut self, path_str: &str, root_x: i32, root_y: i32) {
+        let p = PathBuf::from(path_str);
+        // Probe without touching a share.
+        let is_dir = mounts::probe(&p).is_dir();
+        let mut items = vec![MenuItem::action("open", i18n::t(MsgKey::Open))];
+        if !is_dir {
+            items.push(MenuItem::action("open_loc", i18n::tr("Open file location")));
+        }
+        items.push(MenuItem::Separator);
+        items.push(MenuItem::action("copy_path", i18n::tr("Copy path")));
+        let light = Some(self.menu_light_flag());
+        match self.popup_menu_at(&items, root_x, root_y, light).as_deref() {
+            Some("open") => {
+                if is_dir {
+                    self.open_dir_external(p);
+                } else {
+                    self.open_path_external(path_str);
+                }
+            }
+            Some("open_loc") => {
+                self.last_action = format!("open_loc:{path_str}");
+                self.hide();
+                if !is_dryrun() {
+                    if !matches!(mounts::probe(&p), mounts::Probe::Missing) {
+                        let _ = paths::spawn_reaped(
+                            Command::new("vemakuia-explorer").arg("--select").arg(&p),
+                        );
+                    } else if let Some(parent) = p.parent().filter(|d| mounts::probe(d).is_dir()) {
+                        let _ = paths::spawn_reaped(Command::new("vemakuia-explorer").arg(parent));
+                    }
+                }
+            }
+            Some("copy_path") => {
+                if let (Some(win), Some(ref mut clip)) = (self.win, self.clipboard.as_mut()) {
+                    clip.set_text(&self.conn, win, path_str.to_string());
+                }
+            }
+            _ => {}
+        }
+    }
+
     fn open_search_hit_context_menu(&mut self, hit: &SearchHit, root_x: i32, root_y: i32) {
         match hit.kind.as_str() {
             "app" => {

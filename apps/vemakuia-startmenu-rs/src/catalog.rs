@@ -11,7 +11,7 @@ use std::path::{Path, PathBuf};
 use std::process::Command;
 use std::time::Duration;
 
-use vemakuia_common_rs::i18n::{self, MsgKey};
+use vemakuia_common_rs::i18n;
 use vemakuia_common_rs::icon_loader::{self, IconLoader, IconPixmap};
 use vemakuia_common_rs::paths::{self, XdgKind};
 use serde_json::{json, Value};
