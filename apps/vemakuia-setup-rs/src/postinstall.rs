@@ -258,7 +258,7 @@ pub fn xkb_settings(r: &RegionConfig) -> (String, String, String) {
 }
 
 /// Accent of a fresh VemakuiaOS account.
-pub const DEFAULT_ACCENT: &str = "#000000";
+pub const DEFAULT_ACCENT: &str = "#0063b1";
 
 /// `~/.config/vemakuia/session/keyboard.json` of the new user (read by `vemakuia-sessiond`): the layouts,
 /// their variants and the switch.

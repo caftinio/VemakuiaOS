@@ -973,8 +973,6 @@ pub struct EspMetrics {
     pub row_lh: i32,
     /// Whole `Reset Test` label plus button padding.
     pub reset_need: i32,
-    /// Whole `Full proof tool...` label plus button padding.
-    pub probe_need: i32,
 }
 
 impl EspMetrics {
@@ -982,11 +980,9 @@ impl EspMetrics {
         let (_, _, row_lh) = text.line_metrics(11.5, scale, FontRole::UiRegular);
         let pad = sc(16, scale);
         let reset_lbl = crate::l10n::tr_for(loc, "Reset Test");
-        let probe_lbl = crate::l10n::tr_for(loc, "Full proof tool...");
         Self {
             row_lh,
             reset_need: text.measure_width(reset_lbl, 12.0, scale, FontRole::UiRegular) + pad,
-            probe_need: text.measure_width(probe_lbl, 12.0, scale, FontRole::UiRegular) + pad,
         }
     }
 }
@@ -1006,17 +1002,12 @@ pub struct EspGeom {
     /// The readout column right of the pad (its rows start at `readouts.y`).
     pub readouts: EspRect,
     pub reset: EspRect,
-    /// `None` when even its own row is too narrow for the button.
-    pub probe: Option<EspRect>,
     pub verdict: EspRect,
-    /// Reset and the proof tool share one row (else the proof tool sits under Reset).
-    pub one_row: bool,
 }
 
 /// Lay out the tab in the content box `(x, y, w, h)`. The verifier box fills the height left
 /// by the other two boxes, and grows (pushing the spotter down) when the readouts and the
-/// `[ Reset Test ] [ Full proof tool... ]` buttons need more: the verdict badge always sits
-/// under both the pad and the buttons.
+/// `[ Reset Test ]` button need more: the verdict badge always sits under the pad and the button.
 pub fn esports_geom(x: i32, y: i32, w: i32, h: i32, scale: f32, m: EspMetrics) -> EspGeom {
     let gap = sc(6, scale);
     let a_h = sc(104, scale);
@@ -1034,16 +1025,9 @@ pub fn esports_geom(x: i32, y: i32, w: i32, h: i32, scale: f32, m: EspMetrics) -
     let rx = pad_x + pad_w + sc(10, scale);
     let rmax = x + w - sc(10, scale);
     let btn_h = sc(22, scale);
-    let btn_gap = sc(6, scale);
-    let row_gap = sc(4, scale);
     let avail = (rmax - rx).max(0);
-    let one_row = m.reset_need + btn_gap + m.probe_need <= avail;
-    let (reset_w, probe_w) = if one_row {
-        (m.reset_need.max(sc(96, scale)).min(avail - btn_gap - m.probe_need), m.probe_need)
-    } else {
-        (m.reset_need.max(sc(96, scale)).min(avail), m.probe_need.min(avail))
-    };
-    let rows_h = if one_row { btn_h } else { 2 * btn_h + row_gap };
+    let reset_w = m.reset_need.max(sc(96, scale)).min(avail);
+    let rows_h = btn_h;
     let readouts_h = ESP_READOUT_ROWS * m.row_lh;
     let column_h = readouts_h + sc(4, scale) + rows_h;
 
@@ -1056,15 +1040,8 @@ pub fn esports_geom(x: i32, y: i32, w: i32, h: i32, scale: f32, m: EspMetrics) -
 
     let btn_y = pad_y + pad_h - rows_h;
     let reset = EspRect { x: rx, y: btn_y, w: reset_w, h: btn_h };
-    let probe = (probe_w >= sc(60, scale)).then(|| {
-        let (px, py) = if one_row { (rx + reset_w + btn_gap, btn_y) } else { (rx, btn_y + btn_h + row_gap) };
-        EspRect { x: px, y: py, w: probe_w, h: btn_h }
-    });
 
-    let stack_bottom = pad
-        .bottom()
-        .max(reset.bottom())
-        .max(probe.map(|p| p.bottom()).unwrap_or(0));
+    let stack_bottom = pad.bottom().max(reset.bottom());
     let verdict = EspRect { x: pad_x, y: stack_bottom + verdict_gap, w: w - sc(20, scale), h: badge_h };
     let b_h = b_fill.max(verdict.bottom() + foot - by);
     let cy = by + b_h + gap;
@@ -1077,9 +1054,7 @@ pub fn esports_geom(x: i32, y: i32, w: i32, h: i32, scale: f32, m: EspMetrics) -
         pad,
         readouts: EspRect { x: rx, y: pad_y, w: (rmax - rx).max(0), h: readouts_h },
         reset,
-        probe,
         verdict,
-        one_row,
     }
 }
 
@@ -1421,9 +1396,7 @@ pub(super) fn render_tab_esports(
         text_at(surf, text, rx + lbl_w, yy, rmax, value, 11.5, FontRole::UiRegular, pal.text, scale);
         yy += row_lh;
     }
-    // `[ Reset Test ] [ Full proof tool... ]` at the foot of the pad. When both whole labels do not
-    // fit on one row (long translations, narrow windows), the proof tool goes on its own row under
-    // Reset instead of being cut; `esports_geom` keeps the verdict badge under both rows.
+    // `[ Reset Test ]` at the foot of the pad. `esports_geom` keeps the verdict badge under it.
     let reset_lbl = crate::l10n::tr_for(loc, "Reset Test");
     let r = geom.reset;
     draw_button(
@@ -1959,25 +1932,18 @@ mod tests {
     fn assert_verifier_geom(g: &EspGeom, scale: f32, tag: &str) {
         let gap = sc(6, scale);
         let vb = g.verifier_box;
-        let probe = g.probe.unwrap_or_else(|| panic!("{tag}: Full proof tool hidden"));
         let v = g.verdict;
-        // The verdict sits strictly under the pad and both buttons, a gap below the lowest one.
-        let stack = g.pad.bottom().max(g.reset.bottom()).max(probe.bottom());
+        // The verdict sits strictly under the pad and the Reset button, a gap below the lowest one.
+        let stack = g.pad.bottom().max(g.reset.bottom());
         assert!(v.y >= stack + gap, "{tag}: verdict {v:?} not below the stack (bottom {stack})");
-        for (name, r) in [("Reset Test", g.reset), ("Full proof tool", probe), ("pad", g.pad)] {
+        for (name, r) in [("Reset Test", g.reset), ("pad", g.pad)] {
             assert!(!v.overlaps(&r), "{tag}: verdict {v:?} overlaps {name} {r:?}");
         }
-        assert!(!g.reset.overlaps(&probe), "{tag}: buttons overlap {:?} {probe:?}", g.reset);
-        if g.one_row {
-            assert!(probe.y == g.reset.y && probe.x >= g.reset.right(), "{tag}: one row {:?} {probe:?}", g.reset);
-        } else {
-            assert!(probe.x == g.reset.x && probe.y >= g.reset.bottom(), "{tag}: stacked {:?} {probe:?}", g.reset);
-        }
-        // Readouts end above the buttons; the buttons stay right of the pad.
-        assert!(g.readouts.bottom() <= g.reset.y, "{tag}: readouts {:?} reach the buttons {:?}", g.readouts, g.reset);
+        // Readouts end above the button; the button stays right of the pad.
+        assert!(g.readouts.bottom() <= g.reset.y, "{tag}: readouts {:?} reach the button {:?}", g.readouts, g.reset);
         assert!(g.reset.x >= g.pad.right(), "{tag}: Reset {:?} on the pad {:?}", g.reset, g.pad);
         // Everything lives inside the group box, under its title.
-        for (name, r) in [("pad", g.pad), ("Reset Test", g.reset), ("Full proof tool", probe), ("verdict", v)] {
+        for (name, r) in [("pad", g.pad), ("Reset Test", g.reset), ("verdict", v)] {
             assert!(vb.contains(&r), "{tag}: {name} {r:?} outside the verifier box {vb:?}");
         }
         assert!(g.pad.y >= vb.y + sc(18, scale), "{tag}: pad under the group title");
@@ -1993,17 +1959,13 @@ mod tests {
     }
 
     #[test]
-    fn verifier_verdict_never_covers_the_reset_and_proof_buttons() {
+    fn verifier_verdict_never_covers_the_reset_button() {
         let Some(mut text) = TextEngine::new(None) else {
             return;
         };
         for loc in ["en", "uk"] {
-            let (mut one_row, mut stacked) = (0, 0);
             for scale in [1.0_f32, 1.25, 1.5, 1.75, 2.0] {
                 let m = EspMetrics::measure(&mut text, loc, scale);
-                if loc == "uk" {
-                    assert_ne!(crate::l10n::tr_for(loc, "Full proof tool..."), "Full proof tool...");
-                }
                 // Content widths from narrower than the smallest window up to a wide one, and
                 // heights from cramped to tall (logical pixels).
                 for lw in [300, 340, 384, 404, 444, 520, 640, 900] {
@@ -2012,11 +1974,6 @@ mod tests {
                         let g = esports_geom(x, y, sc(lw, scale), sc(lh, scale), scale, m);
                         let tag = format!("{loc} {scale}x {lw}x{lh}");
                         assert_verifier_geom(&g, scale, &tag);
-                        if g.one_row {
-                            one_row += 1;
-                        } else {
-                            stacked += 1;
-                        }
                         // Tall enough: the three boxes fill the content box exactly.
                         let need = g.verdict.bottom() + sc(10, scale) - g.verifier_box.y;
                         if sc(lh, scale) - g.poll_box.h - g.spotter_box.h - 2 * sc(6, scale) >= need {
@@ -2025,26 +1982,6 @@ mod tests {
                     }
                 }
             }
-            assert!(one_row > 0 && stacked > 0, "{loc}: one-row {one_row}, stacked {stacked}");
         }
-    }
-
-    #[test]
-    fn verifier_geom_grows_the_box_for_stacked_buttons() {
-        let scale = 2.0;
-        let m = EspMetrics { row_lh: sc(14, scale), reset_need: sc(90, scale), probe_need: sc(150, scale) };
-        let (w, h) = (sc(384, scale), sc(410, scale));
-        let g = esports_geom(0, 0, w, h, scale, m);
-        assert!(!g.one_row, "labels this long stack");
-        assert_verifier_geom(&g, scale, "stacked 2x");
-        // The same box with short labels fits on one row and keeps the old height.
-        let short = EspMetrics { reset_need: sc(70, scale), probe_need: sc(80, scale), ..m };
-        let g1 = esports_geom(0, 0, w, h, scale, short);
-        assert!(g1.one_row);
-        assert_verifier_geom(&g1, scale, "one row 2x");
-        assert_eq!(g1.verifier_box.h, h - sc(104, scale) - sc(126, scale) - 2 * sc(6, scale));
-        // Stacking pushes the spotter down by exactly the extra the verifier box needed.
-        assert_eq!(g.spotter_box.y - g1.spotter_box.y, g.verifier_box.h - g1.verifier_box.h);
-        assert!(g.verifier_box.h >= g1.verifier_box.h);
     }
 }

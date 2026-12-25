@@ -804,7 +804,6 @@ fn same_hit_action(a: &HitAction, b: &HitAction) -> bool {
         }
         (HitAction::OpenRecentFile(x), HitAction::OpenRecentFile(y)) => x == y,
         (HitAction::ToggleAllPrograms, HitAction::ToggleAllPrograms) => true,
-        (HitAction::ToggleFullGrid, HitAction::ToggleFullGrid) => true,
         (HitAction::ToggleCategory(x), HitAction::ToggleCategory(y)) => x == y,
         (HitAction::OpenLink(x), HitAction::OpenLink(y)) => x == y,
         (HitAction::OpenFolder(x), HitAction::OpenFolder(y)) => x == y,
@@ -893,7 +892,6 @@ fn modern_nav_candidates(hit_boxes: &[HitBox], page: PageMode, open_folder: bool
                 HitAction::Scrollbar
                     | HitAction::FocusSearch
                     | HitAction::ToggleAllPrograms
-                    | HitAction::ToggleFullGrid
             ) {
                 return false;
             }
@@ -1719,7 +1717,6 @@ struct StartMenuDaemon {
     glass_cache: PopupGlassCache,
     blur_reader: WallpaperBlurReader,
     glass_coalescer: LiveGlassCoalescer,
-    pending_recent_save: Option<Instant>,
     last_open_ms: f64,
     last_action: String,
     power_confirm: PowerConfirmGuard,
@@ -1907,7 +1904,6 @@ impl StartMenuDaemon {
             glass_cache: PopupGlassCache::new(),
             blur_reader: WallpaperBlurReader::new(),
             glass_coalescer: LiveGlassCoalescer::new(glass::current_config()),
-            pending_recent_save: None,
             last_open_ms: 0.0,
             last_action: String::new(),
             power_confirm: PowerConfirmGuard::default(),
@@ -2155,11 +2151,6 @@ impl StartMenuDaemon {
             &self.usage,
             self.cfg.home_max,
         )
-    }
-
-    fn local_recent_apps(&self, limit: usize) -> Vec<DesktopApp> {
-        let (_, rec) = self.ordered_home_apps();
-        rec.into_iter().take(limit).collect()
     }
 
     fn compute_rect(&self) -> [i32; 4] {
@@ -2435,7 +2426,6 @@ impl StartMenuDaemon {
         // Release SHM buffer & idle sleep/search workers immediately to keep hidden RSS low!
         self.sleep_lock = None;
         self.search_worker = None;
-        self.flush_pending_recent_save();
         self.glass_coalescer.reset_on_hide();
         self.glass_cache.clear();
         self.card_surface = None;
@@ -2476,15 +2466,6 @@ impl StartMenuDaemon {
             let _ = self.conn.destroy_window(w);
         }
         let _ = self.conn.flush();
-    }
-
-    fn flush_pending_recent_save(&mut self) {
-        if self.pending_recent_save.take().is_some() {
-            let mut patch = Map::new();
-            patch.insert("modern_show_recent".into(), json!(self.cfg.modern_show_recent));
-            patch.insert("show_recent".into(), json!(self.cfg.modern_show_recent));
-            let _ = config::merge_write(&config_path(), &patch, &[], false);
-        }
     }
 
     fn reposition_and_paint(&mut self) {
@@ -2589,7 +2570,6 @@ impl StartMenuDaemon {
                 );
             }
             MenuLayout::Modern => {
-                let recent_apps = self.local_recent_apps(6);
                 let pressed_idx = self.pointer.pressed_idx().or_else(|| {
                     self.grid_drag
                         .as_ref()
@@ -2644,8 +2624,6 @@ impl StartMenuDaemon {
                     self.search_box.selection_range(),
                     &self.search_hits,
                     &self.modern_tiles,
-                    &self.recent_files,
-                    &recent_apps,
                     &self.modern_apps,
                     self.expanded_category.as_deref(),
                     self.open_folder_id.as_deref(),
@@ -4033,16 +4011,6 @@ impl StartMenuDaemon {
                 self.open_folder_id = None;
                 self.paint();
             }
-            HitAction::ToggleFullGrid => {
-                self.close_flyout();
-                self.cfg.modern_show_recent = !self.cfg.modern_show_recent;
-                self.raw_cfg
-                    .insert("modern_show_recent".into(), json!(self.cfg.modern_show_recent));
-                self.scroll_offset = 0;
-                self.last_action = format!("modern_show_recent:{}", self.cfg.modern_show_recent);
-                self.pending_recent_save = Some(Instant::now() + Duration::from_millis(250));
-                self.paint();
-            }
             HitAction::ToggleCategory(cat) => {
                 self.close_flyout();
                 if self.expanded_category.as_deref() == Some(cat.as_str()) {
@@ -4946,8 +4914,6 @@ impl StartMenuDaemon {
         m.insert("layout".into(), json!(self.cfg.layout.as_str()));
         m.insert("size_preset".into(), json!(self.cfg.size.as_str()));
         m.insert("size".into(), json!(self.cfg.size.as_str()));
-        m.insert("modern_show_recent".into(), json!(self.cfg.modern_show_recent));
-        m.insert("show_recent".into(), json!(self.cfg.modern_show_recent));
         m.insert("corner_radius".into(), json!(self.cfg.corner_radius));
         m.insert("hover_ms".into(), json!(self.cfg.hover_ms));
         m.insert(
@@ -5025,9 +4991,6 @@ impl StartMenuDaemon {
                     patch.insert("icon_size".into(), json!(cp.icon_size));
                     patch.insert("font_px".into(), json!(cp.font_px));
                 }
-            } else if k == "modern_show_recent" || k == "show_recent" {
-                patch.insert("modern_show_recent".into(), v.clone());
-                patch.insert("show_recent".into(), v.clone());
             } else {
                 patch.insert(k, v);
             }
@@ -6040,13 +6003,6 @@ impl StartMenuDaemon {
                     poll_timeout_ms = merge_poll_timeout(poll_timeout_ms, gt);
                 }
             }
-            if let Some(due) = self.pending_recent_save {
-                let rem = due
-                    .saturating_duration_since(Instant::now())
-                    .as_millis()
-                    .clamp(1, 500) as libc::c_int;
-                poll_timeout_ms = merge_poll_timeout(poll_timeout_ms, rem);
-            }
             let rc = poll_until_signal(&mut fds, poll_timeout_ms);
             if rc < 0 {
                 continue;
@@ -6105,12 +6061,6 @@ impl StartMenuDaemon {
                 self.glass_coalescer.cfg,
             ) {
                 self.paint();
-            }
-            if self
-                .pending_recent_save
-                .is_some_and(|due| Instant::now() >= due)
-            {
-                self.flush_pending_recent_save();
             }
             self.process_due_hover_timers();
 
@@ -6759,7 +6709,6 @@ fn __vemakuia_orig_main() {
             let mut m = Map::new();
             m.insert("open".into(), json!(false));
             m.insert("layout".into(), json!(eff.layout.as_str()));
-            m.insert("modern_show_recent".into(), json!(eff.modern_show_recent));
             m.insert("size_preset".into(), json!(eff.size.as_str()));
             m.insert("config_present".into(), json!(cfg_path.is_file()));
             m
@@ -7070,10 +7019,8 @@ mod tests {
         assert_eq!(large.icon_size, 30);
 
         raw.insert("layout".into(), json!("modern"));
-        raw.insert("modern_show_recent".into(), json!(false));
         let modern = MenuSettings::from_raw(&raw, &table);
         assert_eq!(modern.layout, MenuLayout::Modern);
-        assert!(!modern.modern_show_recent);
         assert_eq!(modern.window_logical_size(None, None), (700, 720));
 
         assert!(VEMAKUIA_OS_LINKS.is_empty());
@@ -7350,7 +7297,7 @@ mod tests {
         let mut sb = None;
         crate::render_modern::paint_modern(
             &mut surf, &mut eng, &mut icons, &cfg, ThemeMode::Dark, UiStyle::Modern,
-            (0x00, 0x78, 0xd7), scale, PageMode::Home, "", 0, None, &[], &[], &[], &[], &[],
+            (0x00, 0x78, 0xd7), scale, PageMode::Home, "", 0, None, &[], &[], &[], &[],
             None, None, false, "", 0, None, None, None, true, Some((0, "Power")),
             &crate::render_modern::ModernDragVisual::default(), false, &mut hbs, &mut metrics,
             &mut sb,
@@ -7420,7 +7367,7 @@ mod tests {
             let mut sb = None;
             crate::render_modern::paint_modern(
                 &mut surf, &mut eng, &mut icons, &cfg, ThemeMode::Dark, UiStyle::Modern,
-                (0x00, 0x78, 0xd7), scale, PageMode::Home, "", 0, None, &[], &[], &[], &[], &[],
+                (0x00, 0x78, 0xd7), scale, PageMode::Home, "", 0, None, &[], &[], &[], &[],
                 None, None, false, "", 0, None, None, None, true, tip,
                 &crate::render_modern::ModernDragVisual::default(), false, &mut hbs,
                 &mut metrics, &mut sb,
@@ -9242,8 +9189,6 @@ mod tests {
             it,
             MenuItem::Action { id, label, .. } if id == "pin_start" && label == "Закріпити в меню «Пуск»"
         )));
-        assert_eq!(i18n::tr("Full grid"), "Повна сітка");
-        assert_eq!(i18n::tr("Show recent"), "Показати останні");
         assert_eq!(i18n::tr("Ungroup"), "Розгрупувати");
     }
 
@@ -9464,7 +9409,7 @@ mod tests {
             hbs.clear();
             paint_modern_with_tokens(
                 &mut msurf, &mut eng, &mut icons, &cfg_modern, shell_mode, ui_style, accent,
-                Some(&tok), 1.0, PageMode::Home, "", 0, None, &[], &[], &[], &[], &[], None, None,
+                Some(&tok), 1.0, PageMode::Home, "", 0, None, &[], &[], &[], &[], None, None,
                 false, "", 0, None, None, None, false, None, &ModernDragVisual::default(), false,
                 &mut hbs, &mut metrics, &mut sb,
             );
@@ -9705,7 +9650,6 @@ mod tests {
             &[],
             &[],
             &[],
-            &[],
             None,
             None,
             false,
@@ -9781,21 +9725,20 @@ mod tests {
         assert!(coalescer.take_due_refresh(true, true, false, t0 + Duration::from_millis(33)));
         assert_eq!(coalescer.poll_timeout_ms(true, true, t0 + Duration::from_millis(33)), None);
 
-        // Interleaved ToggleAllPrograms / ToggleFullGrid pointer clicks activate immediately without starvation.
-        let hbs = vec![
-            HitBox::new(360, 80, 96, 28, HitAction::ToggleAllPrograms, HitCursor::Pointer),
-            HitBox::new(360, 420, 96, 28, HitAction::ToggleFullGrid, HitCursor::Pointer),
-        ];
+        // ToggleAllPrograms pointer clicks activate immediately without starvation.
+        let hbs = vec![HitBox::new(
+            360,
+            80,
+            96,
+            28,
+            HitAction::ToggleAllPrograms,
+            HitCursor::Pointer,
+        )];
         let mut ptr = PointerInteraction::default();
         ptr.press(MenuLayout::Modern, PageMode::Home, &hbs, 0, 400, 90);
         assert!(matches!(
             ptr.release(&hbs, [0, 0, 500, 600], 1.0, 400, 90),
             PointerReleaseOutcome::Activate(HitAction::ToggleAllPrograms)
-        ));
-        ptr.press(MenuLayout::Modern, PageMode::Home, &hbs, 1, 400, 430);
-        assert!(matches!(
-            ptr.release(&hbs, [0, 0, 500, 600], 1.0, 400, 430),
-            PointerReleaseOutcome::Activate(HitAction::ToggleFullGrid)
         ));
     }
 }

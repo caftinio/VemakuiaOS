@@ -43,7 +43,6 @@ pub enum HitAction {
     LaunchSearch(SearchHit),
     OpenRecentFile(String),
     ToggleAllPrograms,
-    ToggleFullGrid,
     ToggleCategory(String),
     OpenLink(&'static str),
     OpenFolder(String),

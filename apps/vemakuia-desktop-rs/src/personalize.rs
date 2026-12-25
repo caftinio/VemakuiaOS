@@ -12768,7 +12768,7 @@ mod tests {
         w("vemakuia/taskbar/config.json", json!({"style": "modern", "alignment": "left", "accent": false, "tasks": {"pinned": ["a"]}}));
         w("vemakuia/frames/config.json", json!({"corner_radius": 12, "button_side": "left", "button_style": "dots"}));
         w("vemakuia/shell/theme.json", json!({"apps": "dark", "shell": "dark", "accent": "#3898ff", "ui_style": "modern"}));
-        w("vemakuia/startmenu/config.json", json!({"layout": "modern", "width": 500, "modern_show_recent": false}));
+        w("vemakuia/startmenu/config.json", json!({"layout": "modern", "width": 500}));
     }
 
     fn layout_files(root: &Path) -> [Map<String, Value>; 4] {

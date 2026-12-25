@@ -8,7 +8,7 @@ use std::env;
 use std::fs;
 use std::path::{Path, PathBuf};
 
-pub const DEFAULT_ACCENT: &str = "#0078D4";
+pub const DEFAULT_ACCENT: &str = "#0063b1";
 
 /// Read `window_shadows` boolean from an explicit `theme.json` path (default: `false`).
 ///

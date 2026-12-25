@@ -1727,7 +1727,7 @@ struct MpPalette {
 
 impl MpPalette {
     fn for_theme(light: bool, accent_hex: &str) -> Self {
-        let raw_accent = theme::hex_to_rgb(accent_hex).unwrap_or((0x00, 0x78, 0xd7));
+        let raw_accent = theme::hex_to_rgb(accent_hex).unwrap_or((0x00, 0x63, 0xb1));
         if light {
             let pane_bg = (0xf9, 0xf9, 0xf9);
             let accent = theme::ensure_visible_on_bg(raw_accent, pane_bg, 3.2);
@@ -6122,53 +6122,13 @@ mod tests {
         }
     }
 
+    /// The verdict badge never lands on `[ Reset Test ]`, even in the narrow window.
     #[test]
-    fn test_esports_full_proof_button_sits_beside_reset() {
+    fn test_esports_verdict_below_button_at_every_window_size() {
         let Some(mut text) = TextEngine::new(None) else {
             return;
         };
         for loc in ["en", "uk"] {
-            for scale in [1.0_f32, 1.25, 1.5, 1.75, 2.0] {
-                let mut surf = ShmSurface::new_offscreen(
-                    (MP_WIN_W as f32 * scale) as u32,
-                    (MP_WIN_H as f32 * scale) as u32,
-                );
-                let mut st = esports_state(false);
-                st.tab = MouseTab::Esports;
-                st.active_locale = loc.into();
-                let lay = render_mouseprops(&mut surf, &mut text, &mut st, scale);
-                let tag = format!("{loc} {scale}x");
-                let reset = lay.hits.iter().find(|h| h.id == "btn:esp_reset").expect("Reset Test");
-                let probe = lay.hits.iter().find(|h| h.id == mouse_esports::PROBE_BTN).unwrap_or_else(|| panic!("Full proof tool {tag}"));
-                let same_row = probe.y == reset.y && probe.x >= reset.x + reset.w;
-                let stacked = probe.x == reset.x && probe.y >= reset.y + reset.h;
-                assert!(same_row || stacked, "beside or under Reset, no overlap at {tag}: {reset:?} {probe:?}");
-                assert!(probe.x + probe.w <= surf.width() as i32, "inside the window at {tag}");
-                let (_, pad_y, _, pad_h) = st.esp.live.lock().unwrap().pad.expect("pad rect");
-                assert!(probe.y + probe.h <= pad_y + pad_h, "above the verdict badge at {tag}: {probe:?} {reset:?} pad {pad_y}+{pad_h}");
-                // Both labels are whole: the buttons are as wide as their text plus padding.
-                for (hit, en) in [(reset, "Reset Test"), (probe, "Full proof tool...")] {
-                    let lbl = crate::l10n::tr_for(loc, en);
-                    if loc == "uk" {
-                        assert_ne!(lbl, en, "{en:?} has no Ukrainian");
-                    }
-                    let need = text.measure_width(lbl, 12.0, scale, FontRole::UiRegular) + sc(16, scale);
-                    assert!(hit.w >= need, "{tag}: {lbl:?} needs {need} px, button is {} px", hit.w);
-                }
-            }
-        }
-        assert_eq!(mouse_esports::PROBE_ARGS, &["--tab", "checkup"]);
-    }
-
-    /// The verdict badge never lands on `[ Reset Test ]` / `[ Full proof tool... ]`, even when the
-    /// two buttons stack (narrow windows, long labels); the spotter box moves down and still fits.
-    #[test]
-    fn test_esports_verdict_below_stacked_buttons_at_every_window_size() {
-        let Some(mut text) = TextEngine::new(None) else {
-            return;
-        };
-        for loc in ["en", "uk"] {
-            let mut stacked = 0;
             for scale in [1.0_f32, 1.25, 1.5, 1.75, 2.0] {
                 // Smallest window the dialog allows, the default one, and a wide one.
                 let min_w = sc(420, scale).max(380);
@@ -6191,21 +6151,16 @@ mod tests {
                         mouse_esports::EspRect { x: h.x, y: h.y, w: h.w, h: h.h }
                     };
                     let reset = hit("btn:esp_reset");
-                    let probe = hit(mouse_esports::PROBE_BTN);
                     assert_eq!(reset, g.reset, "{tag}: Reset drawn where laid out");
-                    assert_eq!(Some(probe), g.probe, "{tag}: proof tool drawn where laid out");
-                    if !g.one_row {
-                        stacked += 1;
-                    }
                     let gap = sc(6, scale);
                     let v = g.verdict;
                     assert!(
-                        v.y >= g.pad.bottom().max(reset.bottom()).max(probe.bottom()) + gap,
-                        "{tag}: verdict {v:?} under the buttons {reset:?} {probe:?}"
+                        v.y >= g.pad.bottom().max(reset.bottom()) + gap,
+                        "{tag}: verdict {v:?} under the button {reset:?}"
                     );
-                    assert!(!v.overlaps(&reset) && !v.overlaps(&probe), "{tag}: verdict {v:?} covers a button");
+                    assert!(!v.overlaps(&reset), "{tag}: verdict {v:?} covers the button");
                     let vb = g.verifier_box;
-                    for r in [reset, probe, v, g.pad] {
+                    for r in [reset, v, g.pad] {
                         assert!(vb.contains(&r), "{tag}: {r:?} outside the verifier box {vb:?}");
                     }
                     assert!(vb.bottom() + gap <= g.spotter_box.y, "{tag}: verifier {vb:?} into spotter {:?}", g.spotter_box);
@@ -6224,9 +6179,6 @@ mod tests {
                         let _ = surf.save_png(&PathBuf::from(dir).join(format!("esports-{loc}-{scale}x-{pw}x{ph}.png")));
                     }
                 }
-            }
-            if loc == "uk" {
-                assert!(stacked > 0, "the long Ukrainian labels stack in the narrow window");
             }
         }
     }

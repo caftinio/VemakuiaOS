@@ -302,21 +302,6 @@ pub fn key_table() -> KeyTable {
         ),
     );
     t.insert(
-        "modern_show_recent",
-        KeySpec::bool(
-            true,
-            "Modern layout: show local Recent row (off = full-grid mode, Pinned fills 100% of card)",
-        ),
-    );
-    // Compatibility alias for earlier Rust scripts/tests
-    t.insert(
-        "show_recent",
-        KeySpec::bool(
-            true,
-            "Alias for modern_show_recent: show local Recent row in modern layout",
-        ),
-    );
-    t.insert(
         "left_theme",
         KeySpec::word(
             "follow",
@@ -970,7 +955,6 @@ pub fn reorder_tile(
 pub struct MenuSettings {
     pub layout: MenuLayout,
     pub size: SizePreset,
-    pub modern_show_recent: bool,
     pub left_theme: String,
     pub category_icons: String,
     pub hover_ms: i32,
@@ -1025,9 +1009,6 @@ impl MenuSettings {
             "large" => SizePreset::Large,
             _ => SizePreset::Normal,
         };
-
-        // The Recent row is not part of this system: never show it.
-        let modern_show_recent = false;
 
         let cp = classic_preset_spec(size);
         let width = if raw.contains_key("width") {
@@ -1124,7 +1105,6 @@ impl MenuSettings {
         Self {
             layout,
             size,
-            modern_show_recent,
             left_theme: get_str("left_theme", "follow"),
             category_icons: get_str("category_icons", "multi"),
             hover_ms: get_i32("hover_ms", 50).clamp(0, 1000),

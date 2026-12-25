@@ -20,7 +20,7 @@ use serde_json::{Map, Value};
 use crate::config::{read_nested, BarStyle};
 use crate::glyphs::Rgb;
 
-pub const DEFAULT_ACCENT: Rgb = (0x00, 0x00, 0x00);
+pub const DEFAULT_ACCENT: Rgb = (0x00, 0x63, 0xb1);
 
 const TEXT_MIN: f64 = 4.5;
 const ACTIVE_MIN: f64 = 4.5;

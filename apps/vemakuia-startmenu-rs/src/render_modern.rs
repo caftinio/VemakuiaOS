@@ -16,8 +16,8 @@ use vemakuia_common_rs::theme::{self, ThemeMode, UiStyle};
 use serde_json::{Map, Value};
 
 use crate::catalog::{
-    ordered_all_categories, ordered_folder_apps, DesktopApp, IconCache, VemakuiaOsLink, RecentFile,
-    Rgb, SearchHit, VEMAKUIA_OS_LINKS,
+    ordered_all_categories, ordered_folder_apps, DesktopApp, IconCache, VemakuiaOsLink, Rgb, SearchHit,
+    VEMAKUIA_OS_LINKS,
 };
 use crate::gfx::{
     blend_rgb, draw_app_icon, draw_category_icon, draw_folder_preview_2x2, draw_link_icon,
@@ -289,8 +289,6 @@ pub fn paint_modern(
     search_sel: Option<(usize, usize)>,
     search_hits: &[SearchHit],
     tiles: &[ModernTileEntry],
-    recent_files: &[RecentFile],
-    recent_apps: &[DesktopApp],
     all_apps: &[DesktopApp],
     expanded_category: Option<&str>,
     open_folder_id: Option<&str>,
@@ -324,8 +322,6 @@ pub fn paint_modern(
         search_sel,
         search_hits,
         tiles,
-        recent_files,
-        recent_apps,
         all_apps,
         expanded_category,
         open_folder_id,
@@ -363,8 +359,6 @@ pub fn paint_modern_with_tokens(
     search_sel: Option<(usize, usize)>,
     search_hits: &[SearchHit],
     tiles: &[ModernTileEntry],
-    recent_files: &[RecentFile],
-    recent_apps: &[DesktopApp],
     all_apps: &[DesktopApp],
     expanded_category: Option<&str>,
     open_folder_id: Option<&str>,
@@ -398,8 +392,6 @@ pub fn paint_modern_with_tokens(
         search_sel,
         search_hits,
         tiles,
-        recent_files,
-        recent_apps,
         all_apps,
         expanded_category,
         open_folder_id,
@@ -437,8 +429,6 @@ pub fn paint_modern_with_glass(
     search_sel: Option<(usize, usize)>,
     search_hits: &[SearchHit],
     tiles: &[ModernTileEntry],
-    recent_files: &[RecentFile],
-    recent_apps: &[DesktopApp],
     all_apps: &[DesktopApp],
     expanded_category: Option<&str>,
     open_folder_id: Option<&str>,
@@ -677,19 +667,8 @@ pub fn paint_modern_with_glass(
                 HitCursor::Pointer,
             ));
 
-            // Compute Recent section height (if shown) so Pinned gets exact remaining height
-            let recent_block_h = if cfg.modern_show_recent {
-                let r_rows = spec.recent_rows as i32;
-                let r_row_h = p(spec.recent_row_h);
-                // sep(1) + top_pad(12) + header(22) + gap(6) + rows
-                1 + p(12) + p(22) + p(6) + r_rows * r_row_h + (r_rows - 1).max(0) * p(2)
-            } else {
-                0
-            };
-
             let grid_top = mid_top + hdr_h + p(8);
-            let grid_bottom = (mid_bottom - recent_block_h - if cfg.modern_show_recent { p(8) } else { 0 })
-                .max(grid_top + p(spec.tile_h));
+            let grid_bottom = mid_bottom.max(grid_top + p(spec.tile_h));
 
             // Pinned Grid (Apps + 2x2 Pinned Folders)
             let cols = spec.cols;
@@ -900,183 +879,6 @@ pub fn paint_modern_with_glass(
                 }
             }
 
-            // 4. Local Recent Section (when modern_show_recent == true)
-            if cfg.modern_show_recent {
-                let sep_y = grid_bottom + p(8);
-                surface.fill_rect(pad, sep_y, w - pad * 2, 1, pal.sep);
-
-                let rec_hdr_y = sep_y + p(10);
-                draw_text_centered_v(
-                    surface,
-                    engine,
-                    pad + p(2),
-                    rec_hdr_y,
-                    p(22),
-                    w - pad,
-                    i18n::t(MsgKey::Recent),
-                    spec.header_px as f32,
-                    scale,
-                    FontRole::UiBold,
-                    pal.text,
-                );
-
-                let rec_grid_y = rec_hdr_y + p(26);
-                let r_cols = spec.recent_cols;
-                let r_rows = spec.recent_rows;
-                let limit = r_cols * r_rows;
-                let r_gap_x = p(8);
-                let r_gap_y = p(2);
-                let r_col_w = (w - pad * 2 - r_gap_x * (r_cols as i32 - 1)) / r_cols as i32;
-                let r_row_h = p(spec.recent_row_h);
-
-                enum RecEntry<'a> {
-                    File(&'a RecentFile),
-                    App(&'a DesktopApp),
-                }
-                let mut entries: Vec<RecEntry<'_>> = Vec::with_capacity(limit);
-                for f in recent_files.iter().take(limit) {
-                    entries.push(RecEntry::File(f));
-                }
-                for a in recent_apps {
-                    if entries.len() >= limit {
-                        break;
-                    }
-                    entries.push(RecEntry::App(a));
-                }
-
-                if entries.is_empty() {
-                    draw_text_centered_v(
-                        surface,
-                        engine,
-                        pad + p(4),
-                        rec_grid_y,
-                        p(28),
-                        w - pad,
-                        i18n::tr("No recent local items yet"),
-                        spec.font_px as f32,
-                        scale,
-                        FontRole::UiRegular,
-                        pal.dim,
-                    );
-                } else {
-                    let ic_sz = p(22).min(r_row_h - p(14)).max(p(16));
-                    let f1 = (spec.font_px - 1).max(11) as f32;
-                    let f2 = (spec.font_px - 2).max(10) as f32;
-
-                    for (idx, ent) in entries.iter().enumerate() {
-                        let r = idx / r_cols;
-                        let c = idx % r_cols;
-                        let rx = pad + (c as i32) * (r_col_w + r_gap_x);
-                        let ry = rec_grid_y + (r as i32) * (r_row_h + r_gap_y);
-                        if ry + r_row_h > body_bottom {
-                            break;
-                        }
-                        let hb_idx = hit_boxes.len();
-                        let is_rec_sel = selected_idx == Some(hb_idx) && open_folder_id.is_none();
-                        if ((pressed_idx == Some(hb_idx) && hover_idx == Some(hb_idx)) || is_rec_sel)
-                            && open_folder_id.is_none()
-                        {
-                            draw_rounded_rect(
-                                surface,
-                                rx + 1,
-                                ry + 1,
-                                r_col_w - 2,
-                                r_row_h - 2,
-                                btn_r_px,
-                                pal.tile_sel,
-                                Some((pal.tile_sel_border, bw)),
-                            );
-                        } else if hover_idx == Some(hb_idx) && open_folder_id.is_none() {
-                            draw_rounded_rect(
-                                surface,
-                                rx + 1,
-                                ry + 1,
-                                r_col_w - 2,
-                                r_row_h - 2,
-                                btn_r_px,
-                                pal.tile_hover,
-                                None,
-                            );
-                        }
-                        let (icon_name, title, subtitle, tip, action) = match ent {
-                            RecEntry::File(f) => {
-                                let p_str = f.path.to_string_lossy().to_string();
-                                (
-                                    f.kind.icon_name(),
-                                    f.title.as_str(),
-                                    f.subtitle.as_str(),
-                                    p_str.clone(),
-                                    HitAction::OpenRecentFile(p_str),
-                                )
-                            }
-                            RecEntry::App(a) => (
-                                a.icon.as_str(),
-                                a.name.as_str(),
-                                if a.generic.is_empty() {
-                                    i18n::tr("Recently used")
-                                } else {
-                                    a.generic.as_str()
-                                },
-                                a.name.clone(),
-                                HitAction::LaunchApp(a.id.clone()),
-                            ),
-                        };
-                        let iy = ry + (r_row_h - ic_sz) / 2;
-                        draw_app_icon(surface, icons, engine, icon_name, title, rx + p(8), iy, ic_sz, scale);
-                        let tx = rx + p(8) + ic_sz + p(10);
-                        let max_x = rx + r_col_w - p(8);
-                        if subtitle.is_empty() {
-                            draw_text_centered_v(
-                                surface,
-                                engine,
-                                tx,
-                                ry,
-                                r_row_h,
-                                max_x,
-                                title,
-                                f1,
-                                scale,
-                                FontRole::UiRegular,
-                                pal.text,
-                            );
-                        } else {
-                            let h1 = p(16);
-                            let h2 = p(14);
-                            let ty0 = ry + (r_row_h - (h1 + h2)) / 2;
-                            draw_text_centered_v(
-                                surface,
-                                engine,
-                                tx,
-                                ty0,
-                                h1,
-                                max_x,
-                                title,
-                                f1,
-                                scale,
-                                FontRole::UiRegular,
-                                pal.text,
-                            );
-                            draw_text_centered_v(
-                                surface,
-                                engine,
-                                tx,
-                                ty0 + h1,
-                                h2,
-                                max_x,
-                                subtitle,
-                                f2,
-                                scale,
-                                FontRole::UiRegular,
-                                pal.dim,
-                            );
-                        }
-                        hit_boxes.push(
-                            HitBox::new(rx, ry, r_col_w, r_row_h, action, HitCursor::Pointer)
-                                .with_tooltip(tip),
-                        );
-                    }
-                }
-            }
         }
         PageMode::AllPrograms => {
             // Header: `All apps` + [◂ Back]
@@ -1947,7 +1749,7 @@ pub fn paint_modern_with_glass(
         }
     }
 
-    // 6b. Crisp Hover Tooltip Pill for Modern tiles / footer buttons / recent items
+    // 6b. Crisp Hover Tooltip Pill for Modern tiles / footer buttons
     // Never draw a tooltip pill under an open Power popup (it peeked out past the popup edge).
     let active_tooltip = if power_flyout_open { None } else { active_tooltip };
     if let Some((tip_idx, tip_text)) = active_tooltip {
