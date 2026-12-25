@@ -846,7 +846,7 @@ pub fn fresh_install_theme_json_map() -> Map<String, Value> {
     m.insert("apps".into(), json!("dark"));
     m.insert("shell".into(), json!("dark"));
     m.insert("mode".into(), json!("dark"));
-    m.insert("accent".into(), json!("#0063b1"));
+    m.insert("accent".into(), json!(theme::DEFAULT_ACCENT));
     m.insert("ui_style".into(), json!("classic"));
     m.insert("modern_palette".into(), json!("oled_obsidian"));
     m.insert(
@@ -873,7 +873,7 @@ pub fn fresh_install_desktop_json_map() -> Map<String, Value> {
         "wallpaper".into(),
         json!({
             "mode": "color",
-            "color": "#0078D4",
+            "color": theme::DEFAULT_ACCENT,
             "image": "",
             "style": "fill",
             "live": "off",

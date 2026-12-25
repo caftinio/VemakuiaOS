@@ -7,13 +7,7 @@ use serde_json::{json, Value};
 use crate::backends::SettingBinding;
 
 /// Exact 37 accent colour swatches matching `vemakuia-settings/iconlook.py` (9x4 + Pure Black).
-pub const ACCENT_SWATCHES: [&str; 37] = [
-    "#0078d7", "#0063b1", "#8e8cd8", "#6b69d6", "#8764b8", "#744da9", "#b146c2", "#881798", "#e3008c",
-    "#bf0077", "#c30052", "#e81123", "#ea005e", "#d13438", "#ca5010", "#da3b01", "#ef6950", "#ff8c00",
-    "#f7630c", "#ffb900", "#10893e", "#107c10", "#00cc6a", "#00b294", "#018574", "#038387", "#00b7c3",
-    "#0099bc", "#2d7d9a", "#567c73", "#486860", "#498205", "#69797e", "#515c6b", "#4c4a48", "#7a7574",
-    "#000000",
-];
+pub use vemakuia_common_rs::theme::COLOR_SWATCHES as ACCENT_SWATCHES;
 
 /// Esports Pro tab of Mouse Properties, linked from Devices > Mouse and Gaming > Performance & Latency.
 pub const ESPORTS_LAB_TITLE: &str = "Esports Pro Mouse Lab (Polling Rate, Flatness & Accel Spotter)";

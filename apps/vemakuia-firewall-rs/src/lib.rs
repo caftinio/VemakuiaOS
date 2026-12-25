@@ -159,7 +159,7 @@ use vemakuia_common_rs::ipc::{self, AskResult, InstanceLock, LineServer};
 use vemakuia_common_rs::monitor_scale::WindowScale;
 use vemakuia_common_rs::shm_surface::{self, PhysicalKeys, ShmSurface};
 use vemakuia_common_rs::text::{TextEngine, TextMode};
-use vemakuia_common_rs::theme::{self as shell_theme, ThemeMode, ThemeTarget};
+use vemakuia_common_rs::theme::{self as shell_theme, ThemeTarget};
 use vemakuia_common_rs::wheel::WheelCoalescer;
 use vemakuia_common_rs::window_geom::{self, SavedGeom, WindowGeomStore, ZeroFlickerWindow};
 use vemakuia_common_rs::xcursor::{CursorKind, CursorManager};
@@ -174,12 +174,14 @@ use x11rb::wrapper::ConnectionExt as WrapperConnectionExt;
 
 use crate::icons::FirewallIcons;
 use crate::model::{
-    allowed_apps, change_gate, export_rows_text, fallback_state, group_list, in_harness,
+    allowed_apps, change_gate, export_rows_text, group_list, in_harness,
     listeners, log_change, network_info, parse_allow_port, read_state, result_message,
     rows_for_direction, scan_json, settings_path, stand_in_bus, summary_json, turn_on_plan,
     AllowPortSpec, FirewallState, FwClient, FwRule, ListeningSocket, LiveStatus, NetInfo, Settings,
     APP_NAME, FILES_APP,
 };
+#[cfg(test)]
+use crate::model::fallback_state;
 use crate::theme::{px, Palette};
 use crate::ui_adv::{AdvCursor, AdvHit, AdvNode, AdvView, ADV_TITLE, COLUMNS};
 use crate::ui_cpl::{CplCursor, CplHit, CplPage, CplView};
@@ -4022,8 +4024,6 @@ fn __vemakuia_orig_main() -> ExitCode {
         }
     }
 
-    // Touch fallback_state / ThemeMode only so no unused-import warnings
-    let _ = (fallback_state, ThemeMode::Dark);
     app.cleanup();
     ExitCode::from(0)
 }

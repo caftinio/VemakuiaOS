@@ -41,7 +41,6 @@ pub enum HitCursor {
 pub enum HitAction {
     LaunchApp(String),
     LaunchSearch(SearchHit),
-    OpenRecentFile(String),
     ToggleAllPrograms,
     ToggleCategory(String),
     OpenLink(&'static str),
@@ -50,7 +49,6 @@ pub enum HitAction {
     UngroupFolder(String),
     FocusFolderRename,
     RightItem(String),
-    RecentItemsMenu,
     ControlPanelMenu,
     PowerMain,
     PowerMenu,
@@ -63,8 +61,6 @@ pub enum HitAction {
 pub enum ListRowKind {
     /// Classic Home pinned app row (0-based index among visible pinned apps)
     PinnedApp(usize),
-    /// Classic Home recent (unpinned) app row
-    RecentApp,
     /// Classic All Programs movable category row (0-based index in ordered categories)
     AllCategory(usize),
 }
@@ -101,7 +97,7 @@ pub struct HitBox {
     pub list_row: Option<ListRowKind>,
     /// Optional folder id when inside FolderOverlay
     pub folder_id: Option<String>,
-    /// Optional hover tooltip text (Modern tiles, footer icons, recent files)
+    /// Optional hover tooltip text (Modern tiles, footer icons)
     pub tooltip: Option<String>,
 }
 
@@ -890,7 +886,6 @@ pub fn paint_classic(
     search_sel: Option<(usize, usize)>,
     search_hits: &[SearchHit],
     pinned_apps: &[DesktopApp],
-    recent_apps: &[DesktopApp],
     all_apps: &[DesktopApp],
     expanded_category: Option<&str>,
     scroll_offset: usize,
@@ -919,7 +914,6 @@ pub fn paint_classic(
         search_sel,
         search_hits,
         pinned_apps,
-        recent_apps,
         all_apps,
         expanded_category,
         scroll_offset,
@@ -953,7 +947,6 @@ pub fn paint_classic_with_tokens(
     search_sel: Option<(usize, usize)>,
     search_hits: &[SearchHit],
     pinned_apps: &[DesktopApp],
-    recent_apps: &[DesktopApp],
     all_apps: &[DesktopApp],
     expanded_category: Option<&str>,
     scroll_offset: usize,
@@ -984,7 +977,6 @@ pub fn paint_classic_with_tokens(
         search_sel,
         search_hits,
         pinned_apps,
-        recent_apps,
         all_apps,
         expanded_category,
         scroll_offset,
@@ -1019,7 +1011,6 @@ pub fn paint_classic_with_glass(
     search_sel: Option<(usize, usize)>,
     search_hits: &[SearchHit],
     pinned_apps: &[DesktopApp],
-    recent_apps: &[DesktopApp],
     all_apps: &[DesktopApp],
     expanded_category: Option<&str>,
     scroll_offset: usize,
@@ -1249,79 +1240,6 @@ pub fn paint_classic_with_glass(
                 hb.list_row = Some(ListRowKind::PinnedApp(pin_vis_idx));
                 hit_boxes.push(hb);
                 pinned_rects.push((cy, row_h));
-                cy += row_h;
-            }
-
-            if !pinned_apps.is_empty() && !recent_apps.is_empty() && cy + p(3) < list_bottom {
-                if modern_soft {
-                    if use_glass {
-                        glass::blend_rect_rgba(surface, lay.rail_x0, cy + p(1), lay.rail_w, 1, soft_sep_left);
-                    } else {
-                        surface.fill_rect(lay.rail_x0, cy + p(1), lay.rail_w, 1, pal.left_line);
-                    }
-                } else {
-                    surface.fill_rect(lay.rail_x0, cy + p(1), lay.rail_w, 1, pal.left_line);
-                }
-                cy += p(3);
-            }
-
-            for app in recent_apps {
-                if cy + row_h > list_bottom {
-                    break;
-                }
-                let idx = hit_boxes.len();
-                let is_drag_src = drag_vis.dragging_app_id.as_deref() == Some(app.id.as_str());
-                let is_pressed = !is_dragging && pressed_idx == Some(idx) && hover_idx == Some(idx);
-                let is_fly_owner = active_flyout == Some(&FlyoutKind::AppJumpList(app.id.clone()));
-                let hot = !is_dragging && (hover_idx == Some(idx) || selected_idx == Some(idx) || is_fly_owner);
-                let rw = row_box_w(list_w);
-                if is_drag_src {
-                    draw_left_drag_source(surface, [row_box_x, cy, rw, row_h], &pal, scale, modern_soft);
-                } else if is_pressed {
-                    draw_left_row_state(surface, row_box_x, cy, rw, row_h, &pal, scale, true, modern_soft, use_glass);
-                } else if hot {
-                    draw_left_row_state(surface, row_box_x, cy, rw, row_h, &pal, scale, false, modern_soft, use_glass);
-                }
-                let ix = list_x + lay.icon_inset_from_pill;
-                let iy = cy + (row_h - ico) / 2;
-                draw_app_icon(surface, icons, engine, &app.icon, &app.name, ix, iy, ico, scale);
-                let has_sub = app_has_sub(app, all_apps);
-                let tx_max = list_x + list_w - if has_sub { sub_pad } else { right_pad };
-                let text_col = if is_drag_src { pal.left_dim } else { pal.left_text };
-                draw_text_centered_v(
-                    surface,
-                    engine,
-                    ix + ico + label_gap,
-                    cy,
-                    row_h,
-                    tx_max,
-                    &app.name,
-                    f_lpx,
-                    scale,
-                    FontRole::UiRegular,
-                    text_col,
-                );
-                if has_sub {
-                    let tri_cy = cap_center_y(engine, cy, row_h, f_lpx, scale);
-                    draw_triangle(
-                        surface,
-                        (list_x + list_w - sub_arrow_off) as f32,
-                        tri_cy,
-                        true,
-                        4.0 * scale,
-                        pal.left_arrow,
-                    );
-                }
-                let mut hb = HitBox::new(
-                    list_x,
-                    cy,
-                    list_w,
-                    row_h,
-                    HitAction::LaunchApp(app.id.clone()),
-                    HitCursor::Arrow,
-                );
-                hb.list_row = Some(ListRowKind::RecentApp);
-                hit_boxes.push(hb);
                 cy += row_h;
             }
 
@@ -2624,7 +2542,6 @@ mod tests {
         let cfg = sample_cfg("normal");
         let apps = sample_apps();
         let pinned = apps[..6].to_vec();
-        let recent = apps[6..10].to_vec();
         let scale = 2.0f32;
         let card_w = (cfg.width as f32 * scale).round() as u32;
         let card_h = (cfg.height as f32 * scale).round() as u32;
@@ -2698,7 +2615,6 @@ mod tests {
                 None,
                 &[],
                 &pinned,
-                &recent,
                 &apps,
                 None,
                 0,
@@ -2733,7 +2649,6 @@ mod tests {
                 None,
                 &[],
                 &pinned,
-                &recent,
                 &apps,
                 None,
                 0,

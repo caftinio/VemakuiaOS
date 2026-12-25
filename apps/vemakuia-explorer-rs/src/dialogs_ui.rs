@@ -8335,7 +8335,7 @@ mod tests {
         assert!((sample_speed_smooth(&[100.0, 200.0], 0.5) - 150.0).abs() < 1e-6);
         assert!((sample_speed_smooth(&[100.0, 200.0], 1.0) - 200.0).abs() < 1e-6);
 
-        let pal = ExplorerPalette::for_mode(false, "#0078d7");
+        let pal = ExplorerPalette::for_mode(false, vemakuia_common_rs::theme::DEFAULT_ACCENT);
         let mut surf = ShmSurface::new_offscreen(240, 120);
         surf.clear(pal.dialog);
         let mut text = TextEngine::new(None).unwrap();

@@ -7207,8 +7207,7 @@ fn __vemakuia_orig_main() {
                                         let items = build_sidebar_special_menu(kind, &cfg, tabs[active_tab].loc.as_dir());
                                         pending_ctx_menu = Some(PendingCtxMenu::plain(items, rx, ry));
                                     }
-                                } else if let Some((px2, py2, pw2, ph2)) = layout.pane2_content_rect.filter(|&(x, y, w, h)| mx >= x && mx < x + w && my >= y && my < y + h) {
-                                    let _ = (px2, py2, pw2, ph2);
+                                } else if layout.pane2_content_rect.is_some_and(|(x, y, w, h)| mx >= x && mx < x + w && my >= y && my < y + h) {
                                     active_pane = 1;
                                     if let Some(ref mut tab2) = secondary_tab {
                                         tab2.selected.clear();
@@ -15796,7 +15795,7 @@ mod tests {
         let (conn, screen_num) = RustConnection::connect(Some(&xvfb.display)).expect("connect Xvfb");
         let mut text = TextEngine::new(None).expect("TextEngine");
         let mut icons = ExplorerIcons::new("classic");
-        let pal = ExplorerPalette::for_mode(false, "#0078d7");
+        let pal = ExplorerPalette::for_mode(false, vemakuia_common_rs::theme::DEFAULT_ACCENT);
         let frames = theme_pal::FramesSettings::default();
 
         // 1. Verify sidebar scroll reaches Network, Recycle Bin, and all Network Locations
@@ -16257,7 +16256,7 @@ mod tests {
             let (conn, _) = RustConnection::connect(Some(&xvfb.display)).expect("connect Xvfb");
             let mut text = TextEngine::new(None).expect("TextEngine");
             let mut icons = ExplorerIcons::new("classic");
-            let pal = ExplorerPalette::for_mode(false, "#0078d7");
+            let pal = ExplorerPalette::for_mode(false, vemakuia_common_rs::theme::DEFAULT_ACCENT);
             let frames = theme_pal::FramesSettings::default();
             let tabs = vec![ExplorerTab::new(
                 Location::Dir(folder.clone()),
@@ -17205,18 +17204,18 @@ mod tests {
     #[test]
     fn test_modern_palette_titanium_neon_and_classic_untouched() {
         use vemakuia_common_rs::theme::UiStyle;
-        let c = ExplorerPalette::for_style(false, "#0078d7", UiStyle::Classic);
-        let classic = ExplorerPalette::for_mode(false, "#0078d7");
+        let c = ExplorerPalette::for_style(false, vemakuia_common_rs::theme::DEFAULT_ACCENT, UiStyle::Classic);
+        let classic = ExplorerPalette::for_mode(false, vemakuia_common_rs::theme::DEFAULT_ACCENT);
         assert!(!c.modern);
         assert_eq!((c.bg, c.chrome, c.nav, c.status), (classic.bg, classic.chrome, classic.nav, classic.status));
-        let m = ExplorerPalette::for_style(false, "#0078d7", UiStyle::Modern);
+        let m = ExplorerPalette::for_style(false, vemakuia_common_rs::theme::DEFAULT_ACCENT, UiStyle::Modern);
         assert!(m.modern);
         assert_eq!(m.bg, (0x10, 0x18, 0x26));
         assert_eq!(m.chrome, (0x14, 0x1f, 0x30));
         assert_eq!(m.status, (0x0b, 0x10, 0x18));
         assert_eq!(m.border, (0x24, 0x35, 0x4d));
         assert_eq!(m.text, (0xee, 0xf4, 0xff));
-        let ml = ExplorerPalette::for_style(true, "#0078d7", UiStyle::Modern);
+        let ml = ExplorerPalette::for_style(true, vemakuia_common_rs::theme::DEFAULT_ACCENT, UiStyle::Modern);
         assert_eq!(ml.status, (0xf2, 0xf6, 0xfc));
         assert_eq!(ml.border, (0xc5, 0xd4, 0xe8));
         for col in [m.bg, m.chrome, m.nav, m.status, m.tabrow, m.hover, m.ftab, m.dialog, m.button, m.scroll_track] {
@@ -17230,8 +17229,8 @@ mod tests {
     fn test_render_modern_rounded_fields_and_no_classic_grey() {
         let _i18n_guard = test_locale_guard("en");
         use vemakuia_common_rs::theme::UiStyle;
-        let classic = ExplorerPalette::for_style(false, "#0078d7", UiStyle::Classic);
-        let modern = ExplorerPalette::for_style(false, "#0078d7", UiStyle::Modern);
+        let classic = ExplorerPalette::for_style(false, vemakuia_common_rs::theme::DEFAULT_ACCENT, UiStyle::Classic);
+        let modern = ExplorerPalette::for_style(false, vemakuia_common_rs::theme::DEFAULT_ACCENT, UiStyle::Modern);
         let Some((cs, cout)) = render_frame_px(&classic) else {
             return;
         };
@@ -17263,7 +17262,7 @@ mod tests {
 
     #[test]
     fn test_palette_keeps_extreme_accents_readable() {
-        for (light, accent) in [(false, "#000000"), (true, "#ffffff"), (false, "#0078d7"), (true, "#00b7c3")] {
+        for (light, accent) in [(false, "#000000"), (true, "#ffffff"), (false, vemakuia_common_rs::theme::DEFAULT_ACCENT), (true, "#00b7c3")] {
             let pal = ExplorerPalette::for_mode(light, accent);
             assert!(theme::contrast_ratio_rgb(pal.accent, pal.dialog) >= 3.5, "{accent} light={light}");
             assert_eq!(pal.on_accent, theme::contrast_ink(pal.accent));
@@ -17374,12 +17373,12 @@ mod tests {
 
     #[test]
     fn test_inline_rename_dark_palette_and_grid_box_sizing() {
-        let dark = ExplorerPalette::for_mode(false, "#0078d7");
+        let dark = ExplorerPalette::for_mode(false, vemakuia_common_rs::theme::DEFAULT_ACCENT);
         assert_eq!(dark.edit_bg, (0x20, 0x20, 0x20));
         assert_eq!(dark.edit_text, (0xf5, 0xf5, 0xf5));
         assert_eq!(dark.on_accent, theme::contrast_ink(dark.accent));
 
-        let light = ExplorerPalette::for_mode(true, "#0078d7");
+        let light = ExplorerPalette::for_mode(true, vemakuia_common_rs::theme::DEFAULT_ACCENT);
         assert_eq!(light.edit_bg, (0xff, 0xff, 0xff));
         assert_eq!(light.edit_text, (0x00, 0x00, 0x00));
 
@@ -17429,7 +17428,7 @@ mod tests {
         let (conn, _) = RustConnection::connect(Some(&xvfb.display)).expect("connect Xvfb");
         let mut text = TextEngine::new(None).expect("TextEngine");
         let mut icons = ExplorerIcons::new("classic");
-        let pal = ExplorerPalette::for_mode(false, "#0078d7");
+        let pal = ExplorerPalette::for_mode(false, vemakuia_common_rs::theme::DEFAULT_ACCENT);
         let frames = theme_pal::FramesSettings::default();
         let root = PathBuf::from(format!("/tmp/vemakuia-explorer-test-gridren-{}", std::process::id()));
         let _ = fs::remove_dir_all(&root);
@@ -18171,7 +18170,7 @@ mod tests {
 
         // 6. Full offscreen Explorer render with Quick-Look overlay open
         let mut text = TextEngine::new(None).expect("TextEngine");
-        let pal = ExplorerPalette::for_style(false, "#0078d7", vemakuia_common_rs::theme::UiStyle::Modern);
+        let pal = ExplorerPalette::for_style(false, vemakuia_common_rs::theme::DEFAULT_ACCENT, vemakuia_common_rs::theme::UiStyle::Modern);
         let frames = theme_pal::FramesSettings::default();
         let groups = HashSet::new();
         let cut = HashSet::new();
@@ -18287,7 +18286,7 @@ mod tests {
 
         let mut text = TextEngine::new(None).expect("TextEngine");
         let mut icons = ExplorerIcons::new("classic");
-        let pal = ExplorerPalette::for_mode(false, "#0078d7");
+        let pal = ExplorerPalette::for_mode(false, vemakuia_common_rs::theme::DEFAULT_ACCENT);
         let frames = theme_pal::FramesSettings::default();
         let tab = ExplorerTab::new(Location::Dir(dir.clone()), false, ViewMode::Details, SortBy::Name, false, true);
         let tabs = vec![tab];
@@ -18439,7 +18438,7 @@ mod tests {
 
         let mut text = TextEngine::new(None).expect("TextEngine");
         let mut icons = ExplorerIcons::new("classic");
-        let pal = ExplorerPalette::for_mode(false, "#0078d7");
+        let pal = ExplorerPalette::for_mode(false, vemakuia_common_rs::theme::DEFAULT_ACCENT);
         let frames = theme_pal::FramesSettings::default();
         let mut tab = ExplorerTab::new(Location::Dir(dir.clone()), false, ViewMode::Details, SortBy::Name, false, true);
         let collapsed = HashSet::new();
@@ -19230,7 +19229,7 @@ mod tests {
     #[test]
     fn autoscroll_anchor_badge_renders_crisply_in_light_and_dark_themes() {
         for is_light in [true, false] {
-            let pal = ExplorerPalette::for_mode(is_light, "#0078d7");
+            let pal = ExplorerPalette::for_mode(is_light, vemakuia_common_rs::theme::DEFAULT_ACCENT);
             let mut surf = ShmSurface::new_offscreen(80, 80);
             surf.fill_rect(0, 0, 80, 80, pal.bg);
             render::draw_autoscroll_anchor(&mut surf, &pal, 40, 40, (0, 0, 80, 80), 2.0);
@@ -19681,7 +19680,7 @@ mod tests {
 
         let mut text = TextEngine::new(None).expect("TextEngine");
         let mut icons = ExplorerIcons::new("classic");
-        let pal = ExplorerPalette::for_mode(false, "#0078d7");
+        let pal = ExplorerPalette::for_mode(false, vemakuia_common_rs::theme::DEFAULT_ACCENT);
         let frames = theme_pal::FramesSettings::default();
         let tabs = vec![tab];
         let collapsed = HashSet::new();
@@ -19875,7 +19874,7 @@ mod tests {
         let _i18n_guard = test_locale_guard("en");
         let mut text = TextEngine::new(None).expect("TextEngine");
         let mut icons = ExplorerIcons::new("classic");
-        let pal = ExplorerPalette::for_mode(false, "#0078d7");
+        let pal = ExplorerPalette::for_mode(false, vemakuia_common_rs::theme::DEFAULT_ACCENT);
         let frames = theme_pal::FramesSettings::default();
         let collapsed = HashSet::new();
         let cut = HashSet::new();
@@ -19995,7 +19994,7 @@ mod tests {
         let tabs = vec![tab];
         let mut text = TextEngine::new(None).expect("TextEngine");
         let mut icons = ExplorerIcons::new("default");
-        let pal = ExplorerPalette::for_mode(false, "#0078d7");
+        let pal = ExplorerPalette::for_mode(false, vemakuia_common_rs::theme::DEFAULT_ACCENT);
         let frames = theme_pal::FramesSettings::default();
         let cut_paths = HashSet::new();
         let collapsed_groups = HashSet::new();
@@ -20141,7 +20140,7 @@ mod tests {
         let mut surf = ShmSurface::new_offscreen(1600, 1000);
         let mut text = vemakuia_common_rs::text::TextEngine::new(None).unwrap();
         let mut icons = ExplorerIcons::new("classic");
-        let pal = ExplorerPalette::for_style(false, "#0078D7", vemakuia_common_rs::theme::UiStyle::Modern);
+        let pal = ExplorerPalette::for_style(false, vemakuia_common_rs::theme::DEFAULT_ACCENT, vemakuia_common_rs::theme::UiStyle::Modern);
         let frames = theme_pal::FramesSettings::default();
         let addr_edit = LineEditState::default();
         let search_edit = LineEditState::default();

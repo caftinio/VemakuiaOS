@@ -62,9 +62,8 @@ use crate::sys_backends::{self, MOUSE_NOTCHES, PROFILE_PROP, SPEED_PROP};
 
 pub const MP_APP_ID: &str = "vemakuia-mouseprops";
 pub const MP_WIN_W: i32 = 480;
-/// Tall enough for the Esports Pro tab at the narrowest window (420 px), where `[ Reset Test ]`
-/// and `[ Full proof tool... ]` stack on two rows and the verifier box grows to keep its verdict
-/// badge under them (the tab then needs 553 px; a few px of headroom for font metrics).
+/// Tall enough for the Esports Pro tab at the narrowest window (420 px; a few px of headroom
+/// for font metrics).
 pub const MP_WIN_H: i32 = 556;
 
 pub const DCLICK_MIN: i64 = 200;
@@ -1727,7 +1726,7 @@ struct MpPalette {
 
 impl MpPalette {
     fn for_theme(light: bool, accent_hex: &str) -> Self {
-        let raw_accent = theme::hex_to_rgb(accent_hex).unwrap_or((0x00, 0x63, 0xb1));
+        let raw_accent = theme::hex_to_rgb(accent_hex).unwrap_or(theme::DEFAULT_ACCENT_RGB);
         if light {
             let pane_bg = (0xf9, 0xf9, 0xf9);
             let accent = theme::ensure_visible_on_bg(raw_accent, pane_bg, 3.2);
@@ -4276,7 +4275,6 @@ fn render_tab_hardware(
         py = next_y + sc(4, scale);
     }
 
-    let _ = (btn_h, sel);
 }
 
 /// Rows a dropdown list shows before it scrolls.

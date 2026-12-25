@@ -20,7 +20,7 @@ use serde_json::{Map, Value};
 use crate::config::{read_nested, BarStyle};
 use crate::glyphs::Rgb;
 
-pub const DEFAULT_ACCENT: Rgb = (0x00, 0x63, 0xb1);
+pub use vemakuia_common_rs::theme::DEFAULT_ACCENT_RGB as DEFAULT_ACCENT;
 
 const TEXT_MIN: f64 = 4.5;
 const ACTIVE_MIN: f64 = 4.5;

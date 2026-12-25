@@ -1381,7 +1381,6 @@ fn extra_uk(en: &str) -> Option<&'static str> {
         // Mouse Properties + Esports Pro
         "Esports Pro" => "Кіберспорт Pro",
         "Open Esports Pro Tester..." => "Тестер Кіберспорт Pro...",
-        "Full proof tool..." => "Повний тест...",
         "Latency and frame-skip proof" => "Перевірка затримки та пропуску кадрів",
         "Shows on screen, in a form a camera can film, that every refresh is drawn, and measures your mouse's real report rate." => "Показує на екрані, так що це можна зняти камерою, що кожне оновлення відмальовано, і вимірює справжню частоту звітів миші.",
         "Wheel..." => "Коліщатко...",
@@ -5126,7 +5125,6 @@ mod tests {
             "Custom frame rate cap",
             "Any cap from 5 to 2000 FPS, for example your monitor's refresh rate. Same setting as Personalise.",
             "Latency and frame-skip proof",
-            "Full proof tool...",
             "Install Orca Screen Reader…",
             "Install Input & Fonts Pack...",
             "fps",

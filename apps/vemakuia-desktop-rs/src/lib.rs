@@ -764,7 +764,7 @@ fn load_config() -> DesktopConfig {
         }
     }
 
-    let wp_color_hex = get_str("wallpaper.color", "#0078D4");
+    let wp_color_hex = get_str("wallpaper.color", theme::DEFAULT_ACCENT);
     let raw_wp_mode = get_str("wallpaper.mode", "color");
     let wp_mode = if raw_wp_mode.is_empty()
         || raw_wp_mode == "live"

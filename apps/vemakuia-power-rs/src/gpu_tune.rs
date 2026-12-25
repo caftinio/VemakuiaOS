@@ -435,7 +435,11 @@ pub fn dispatch_for(plan: &str, src: PowerSource, wait: Option<Duration>) -> Out
 }
 
 struct DesiredJob {
+    /// Requested plan; read by the coalescing test to check which job wins.
+    #[allow(dead_code)]
     plan: String,
+    /// Requested power source; read by the coalescing test.
+    #[allow(dead_code)]
     src: PowerSource,
     nv: Option<PathBuf>,
     steps: Steps,
@@ -523,7 +527,6 @@ fn live_worker() -> &'static Arc<GpuWorker> {
     static WORKER: OnceLock<Arc<GpuWorker>> = OnceLock::new();
     WORKER.get_or_init(|| {
         GpuWorker::start(|job| {
-            let _ = (&job.plan, job.src);
             let deadline = Instant::now() + TIMEOUT;
             let mut notes = Vec::new();
             if let (Some(exe), Some(args)) = (job.nv, job.steps.nvidia_args.as_ref()) {

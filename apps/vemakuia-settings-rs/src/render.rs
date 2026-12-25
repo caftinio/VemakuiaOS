@@ -135,7 +135,7 @@ pub struct Palette {
 
 impl Palette {
     pub fn for_mode(light: bool, accent_hex: &str) -> Self {
-        let raw_accent = theme::hex_to_rgb(accent_hex).unwrap_or((0x00, 0x63, 0xb1));
+        let raw_accent = theme::hex_to_rgb(accent_hex).unwrap_or(theme::DEFAULT_ACCENT_RGB);
         if light {
             let bg = (0xff, 0xff, 0xff);
             let accent = theme::ensure_visible_on_bg(raw_accent, bg, 3.5);
@@ -147,7 +147,7 @@ impl Palette {
                 text: (0x00, 0x00, 0x00),
                 dim: (0x5c, 0x5c, 0x5c),
                 accent,
-                link: (0x00, 0x63, 0xb1),
+                link: theme::DEFAULT_ACCENT_RGB,
                 ok: (0x0f, 0x7b, 0x0f),
                 err: (0xc5, 0x0f, 0x1f),
                 warn: (0x8a, 0x5a, 0x00),
@@ -2139,7 +2139,7 @@ fn render_custom_widget(
                 let a_dim = if view.apps_light { (0x66, 0x66, 0x66) } else { (0xa0, 0xa0, 0xa0) };
                 let a_bdr = if view.apps_light { (0xcc, 0xcc, 0xcc) } else { (0x45, 0x45, 0x45) };
 
-                surf.fill_rect(x, y, pw_box, ph_box, (0x00, 0x63, 0xb1));
+                surf.fill_rect(x, y, pw_box, ph_box, theme::DEFAULT_ACCENT_RGB);
                 let bar = s(22);
                 surf.fill_rect(x, y + ph_box - bar, pw_box, bar, s_pane);
                 surf.fill_rect(x, y + ph_box - bar - s(96), s(120), s(96), s_win);
@@ -4055,7 +4055,7 @@ fn render_classic_system(
     let disabled = if light { (0xa0, 0xa0, 0xa0) } else { (0x6d, 0x6d, 0x6d) };
     let hover_bg = if light { (0xe5, 0xf1, 0xfb) } else { (0x33, 0x33, 0x33) };
     let link = if light { (0x00, 0x66, 0xcc) } else { (0x4c, 0xa6, 0xe8) };
-    let accent = theme::hex_to_rgb(view.accent_hex).unwrap_or((0x00, 0x63, 0xb1));
+    let accent = theme::hex_to_rgb(view.accent_hex).unwrap_or(theme::DEFAULT_ACCENT_RGB);
 
     surf.clear(c_page);
     let mut hits = Vec::new();
@@ -6132,7 +6132,7 @@ pub(crate) mod toast_tests {
             assert!(theme::contrast_ratio_rgb(ring, page) >= 3.0, "{page:?}");
         }
         assert!(swatch_outline((0x10, 0x18, 0x20), false, false, 2.0).is_some(), "near-black too");
-        assert!(swatch_outline((0x00, 0x63, 0xb1), false, false, 2.0).is_none(), "coloured swatches stay plain");
+        assert!(swatch_outline(theme::DEFAULT_ACCENT_RGB, false, false, 2.0).is_none(), "coloured swatches stay plain");
         assert!(swatch_outline(black, true, false, 2.0).is_none());
         let (light_ring, _) = swatch_outline((0xff, 0xff, 0xff), true, false, 2.0).unwrap();
         assert!(theme::contrast_ratio_rgb(light_ring, (0xff, 0xff, 0xff)) >= 3.0, "white on a light page");

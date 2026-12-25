@@ -6236,14 +6236,14 @@ mod tests {
     #[test]
     fn test_modern_palette_is_titanium_neon_and_classic_untouched() {
         use vemakuia_common_rs::theme::UiStyle;
-        let classic = TmPalette::for_style(false, UiStyle::Classic, "#0078d7");
+        let classic = TmPalette::for_style(false, UiStyle::Classic, vemakuia_common_rs::theme::DEFAULT_ACCENT);
         assert!(!classic.modern);
         assert_eq!(classic.bg, (0x20, 0x20, 0x20));
         assert_eq!(classic.panel, (0x2b, 0x2b, 0x2b));
         assert_eq!(classic.border, (0x53, 0x53, 0x53));
         assert_eq!(classic.heat(0.0), (0x2c, 0x2a, 0x21));
 
-        let m = TmPalette::for_style(false, UiStyle::Modern, "#0078d7");
+        let m = TmPalette::for_style(false, UiStyle::Modern, vemakuia_common_rs::theme::DEFAULT_ACCENT);
         assert!(m.modern);
         assert_eq!(m.canvas, (0x0b, 0x10, 0x18), "window canvas");
         assert_eq!(m.bg, (0x10, 0x18, 0x26), "table / page surface");
@@ -6259,12 +6259,12 @@ mod tests {
         // Graph series colours stay the semantic Classic ones.
         assert_eq!(m.cpu, classic.cpu);
 
-        let ml = TmPalette::for_style(true, UiStyle::Modern, "#0078d7");
+        let ml = TmPalette::for_style(true, UiStyle::Modern, vemakuia_common_rs::theme::DEFAULT_ACCENT);
         assert!(ml.light && ml.modern);
         assert_eq!(ml.canvas, (0xf2, 0xf6, 0xfc));
         assert_eq!(ml.bg, (0xff, 0xff, 0xff));
         assert_eq!(ml.border, (0xc5, 0xd4, 0xe8));
-        assert_eq!(TmPalette::for_style(true, UiStyle::Classic, "#0078d7").bg, (0xff, 0xff, 0xff));
+        assert_eq!(TmPalette::for_style(true, UiStyle::Classic, vemakuia_common_rs::theme::DEFAULT_ACCENT).bg, (0xff, 0xff, 0xff));
 
         // No flat warm-grey Classic remnants in any Modern surface slot.
         for c in [m.bg, m.canvas, m.nav, m.panel, m.hover, m.hover_soft, m.border, m.btn_bg, m.field_bg, m.graph_bg] {
@@ -6285,7 +6285,7 @@ mod tests {
         b.stroke_rect(10, 10, 50, 30, 1, classic.cpu);
         assert_eq!(a.pixels(), b.pixels());
 
-        let m = TmPalette::for_style(false, vemakuia_common_rs::theme::UiStyle::Modern, "#0078d7");
+        let m = TmPalette::for_style(false, vemakuia_common_rs::theme::UiStyle::Modern, vemakuia_common_rs::theme::DEFAULT_ACCENT);
         let mut c = ShmSurface::new_offscreen(80, 50);
         c.clear((1, 2, 3));
         c.fill_rect(10, 10, 50, 30, (9, 9, 9));
@@ -6316,8 +6316,8 @@ mod tests {
             (surf, hits)
         };
 
-        let classic = TmPalette::for_style(false, UiStyle::Classic, "#0078d7");
-        let modern = TmPalette::for_style(false, UiStyle::Modern, "#0078d7");
+        let classic = TmPalette::for_style(false, UiStyle::Classic, vemakuia_common_rs::theme::DEFAULT_ACCENT);
+        let modern = TmPalette::for_style(false, UiStyle::Modern, vemakuia_common_rs::theme::DEFAULT_ACCENT);
         let mut ui = UiState::default();
         let (cs, chits) = paint(&classic, &mut text, &mut icons, &mut ui);
         let mut ui = UiState::default();
@@ -6408,7 +6408,7 @@ mod tests {
         };
         let mut tel = Telemetry::new();
         tel.groups.push(mk_group_with_pid(1));
-        let modern = TmPalette::for_style(false, UiStyle::Modern, "#0078d7");
+        let modern = TmPalette::for_style(false, UiStyle::Modern, vemakuia_common_rs::theme::DEFAULT_ACCENT);
         let mut ui = UiState {
             selected_proc_key: Some("app:Dummy".into()),
             selected_pid: Some(1),

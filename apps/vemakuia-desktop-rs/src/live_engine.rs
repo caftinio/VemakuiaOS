@@ -181,7 +181,6 @@ impl LiveEngines {
         self.cozy_embers.set_pointer(x, y, active);
         self.bioluminescent.set_pointer(x, y, active);
         self.constellation.set_pointer(x, y, active);
-        self.solar_system.set_pointer(x, y, active);
     }
 
     /// Rotate the interactive 3D Solar System camera by `(dyaw, dpitch)` radians.

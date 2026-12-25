@@ -1381,7 +1381,7 @@ mod tests {
             return;
         };
         text.set_mode(TextMode::HardPixel);
-        let pal = ExplorerPalette::for_mode(true, "#0078d7");
+        let pal = ExplorerPalette::for_mode(true, vemakuia_common_rs::theme::DEFAULT_ACCENT);
         for s in SCALES {
             // Compress dialog with a password mismatch on screen.
             let labels = compress_labels();

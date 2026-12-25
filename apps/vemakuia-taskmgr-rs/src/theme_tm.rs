@@ -69,7 +69,7 @@ static STYLE_STATE: Mutex<Option<(ModernTokens, ModernTokens)>> = Mutex::new(Non
 
 fn classic_tokens(light: bool) -> ModernTokens {
     // Never painted in Classic; a fixed value keeps Classic free of theme.json reads.
-    neon::tokens_for(ModernPaletteId::TitaniumNeon, light, "#0078d7")
+    neon::tokens_for(ModernPaletteId::TitaniumNeon, light, theme::DEFAULT_ACCENT)
 }
 
 /// Resolve Modern design tokens for `palette`, `is_light`, `accent_hex`, and optional

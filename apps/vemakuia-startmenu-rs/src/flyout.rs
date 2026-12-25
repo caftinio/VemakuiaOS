@@ -15,8 +15,8 @@ use vemakuia_common_rs::text::{FontRole, TextEngine};
 use vemakuia_common_rs::theme::{ThemeMode, UiStyle};
 
 use crate::catalog::{
-    app_sub_entries, ordered_folder_apps, ControlPanelEntry, DesktopApp, IconCache, RecentFile,
-    Rgb, VEMAKUIA_OS_LINKS,
+    app_sub_entries, ordered_folder_apps, ControlPanelEntry, DesktopApp, IconCache, Rgb,
+    VEMAKUIA_OS_LINKS,
 };
 use crate::gfx::{
     blend_rgb, draw_app_icon, draw_link_icon, draw_rounded_rect, draw_text_centered_v,
@@ -101,7 +101,6 @@ impl PowerDef {
 /// Identifies which Start Menu trigger owns an open flyout popup window.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum FlyoutKind {
-    RecentItems,
     ControlPanel,
     Power { exclude_main: bool },
     AppJumpList(String),
@@ -111,7 +110,6 @@ pub enum FlyoutKind {
 impl FlyoutKind {
     pub fn key_name(&self) -> String {
         match self {
-            Self::RecentItems => "recent_items".into(),
             Self::ControlPanel => "control_panel".into(),
             Self::Power { .. } => "power".into(),
             Self::AppJumpList(id) => format!("app:{id}"),
@@ -125,7 +123,6 @@ impl FlyoutKind {
 
     pub fn matches_hit_action(&self, action: &HitAction, page: PageMode) -> bool {
         match (self, action) {
-            (Self::RecentItems, HitAction::RecentItemsMenu) => true,
             (Self::ControlPanel, HitAction::ControlPanelMenu) => true,
             (Self::Power { .. }, HitAction::PowerMenu) => true,
             (Self::AppJumpList(id), HitAction::LaunchApp(aid)) => {
@@ -151,7 +148,6 @@ pub enum HoverTrigger {
 pub enum FlyoutAction {
     LaunchApp(String),
     LaunchDesktopAction { app_id: String, action_idx: usize },
-    OpenRecentFile(String),
     RunControlPanel(String),
     PowerAction(String),
     OpenLink(&'static str),
@@ -750,37 +746,6 @@ impl HoverController {
 // Flyout Item Builders
 // ---------------------------------------------------------------------------
 
-pub fn build_recent_items_flyout(recent_files: &[RecentFile]) -> Vec<FlyoutItem> {
-    let mut items: Vec<FlyoutItem> = recent_files
-        .iter()
-        .take(15)
-        .map(|f| {
-            let mut label = f.title.clone();
-            if label.chars().count() > 52 {
-                let start: String = label.chars().take(30).collect();
-                let end: String = label
-                    .chars()
-                    .rev()
-                    .take(20)
-                    .collect::<Vec<_>>()
-                    .into_iter()
-                    .rev()
-                    .collect();
-                label = format!("{start}\u{2026}{end}");
-            }
-            FlyoutItem::action(
-                label,
-                FlyoutAction::OpenRecentFile(f.path.to_string_lossy().to_string()),
-            )
-            .with_icon(f.kind.icon_name())
-        })
-        .collect();
-    if items.is_empty() {
-        items.push(FlyoutItem::disabled(i18n::tr("(Empty)")));
-    }
-    items
-}
-
 pub fn build_control_panel_flyout(cp_items: &[ControlPanelEntry]) -> Vec<FlyoutItem> {
     let mut items: Vec<FlyoutItem> = cp_items
         .iter()
@@ -1113,7 +1078,7 @@ pub fn layout_flyout_styled(
             let y = pref_y.clamp(0, (work_bottom - fh).max(0));
             (x, y)
         }
-        FlyoutKind::RecentItems | FlyoutKind::ControlPanel => {
+        FlyoutKind::ControlPanel => {
             // Classic Right-column Places: flush to right edge of Start Menu, clamped above taskbar!
             let pref_x = win_rect[0] + win_rect[2];
             let x = if pref_x + fw <= scr_w {
@@ -1439,7 +1404,6 @@ mod tests {
             HitBox::new(10, 74, 500, 64, HitAction::LaunchApp("plain.desktop".into()), HitCursor::Arrow),
             HitBox::new(10, 790, 500, 64, HitAction::ToggleAllPrograms, HitCursor::Arrow),
             HitBox::new(520, 12, 290, 64, HitAction::RightItem("user".into()), HitCursor::Arrow),
-            HitBox::new(520, 300, 290, 64, HitAction::RecentItemsMenu, HitCursor::Arrow),
             HitBox::new(520, 364, 290, 64, HitAction::RightItem("My PC".into()), HitCursor::Arrow),
             HitBox::new(520, 436, 290, 64, HitAction::ControlPanelMenu, HitCursor::Arrow),
             HitBox::new(520, 500, 290, 64, HitAction::RightItem("Settings".into()), HitCursor::Arrow),
@@ -1451,7 +1415,6 @@ mod tests {
     fn classic_trigger(hb: &HitBox) -> Option<HoverTrigger> {
         match &hb.action {
             HitAction::ToggleAllPrograms => Some(HoverTrigger::ToggleAllPrograms),
-            HitAction::RecentItemsMenu => Some(HoverTrigger::Flyout(FlyoutKind::RecentItems)),
             HitAction::ControlPanelMenu => Some(HoverTrigger::Flyout(FlyoutKind::ControlPanel)),
             HitAction::PowerMenu => {
                 Some(HoverTrigger::Flyout(FlyoutKind::Power { exclude_main: true }))
@@ -1548,7 +1511,7 @@ mod tests {
     }
 
     #[test]
-    fn test_hover_timer_places_control_panel_recent_and_power_flyouts() {
+    fn test_hover_timer_places_control_panel_and_power_flyouts() {
         let mut hc = HoverController::new();
         let hbs = sample_classic_hitboxes();
         let win_rect = [0, 1000, 814, 980];
@@ -1578,30 +1541,8 @@ mod tests {
             })
         ));
 
-        // 2. Recent Items ▸ hover
+        // 2. Power ▸ split arrow hover
         let t1 = t0 + Duration::from_millis(80);
-        hc.on_pointer_motion(
-            600,
-            1320,
-            t1,
-            MenuLayout::Classic,
-            50,
-            win_rect,
-            &hbs,
-            &mut hover_idx,
-            &mut flyout,
-            classic_trigger,
-        );
-        let op2 = hc.take_due_op(t1 + Duration::from_millis(55));
-        assert!(matches!(
-            op2,
-            Some(PendingHoverOp::OpenFlyout {
-                kind: FlyoutKind::RecentItems,
-                ..
-            })
-        ));
-
-        // 3. Power ▸ split arrow hover
         let t2 = t1 + Duration::from_millis(80);
         hc.on_pointer_motion(
             710,
@@ -1630,7 +1571,7 @@ mod tests {
         let mut hc = HoverController::new();
         let hbs = sample_classic_hitboxes();
         let win_rect = [0, 1000, 814, 980];
-        let mut hover_idx = Some(6);
+        let mut hover_idx = Some(5);
         let items = build_control_panel_flyout(&sample_control_panel_entries());
         let mut no_eng = None;
         let open = layout_flyout(
@@ -1763,42 +1704,6 @@ mod tests {
     }
 
     #[test]
-    fn test_recent_items_and_jump_list_builders() {
-        let rf = vec![RecentFile::new(
-            PathBuf::from("/tmp/report.txt"),
-            "Documents".into(),
-            crate::catalog::FileKind::Document,
-        )];
-        let items = build_recent_items_flyout(&rf);
-        assert_eq!(items.len(), 1);
-        assert!(items[0].is_selectable());
-
-        let mk = |p: &str| {
-            let ext = p.rsplit('.').next().unwrap_or_default();
-            RecentFile::new(PathBuf::from(p), String::new(), crate::catalog::FileKind::from_extension(ext))
-        };
-        let mixed = build_recent_items_flyout(&[
-            mk("/tmp/Snip_20261205_230401_109.png"),
-            mk("/tmp/clip.mp4"),
-            mk("/tmp/report.txt"),
-        ]);
-        assert_eq!(mixed[0].icon.as_deref(), Some("image-x-generic"));
-        assert_eq!(mixed[1].icon.as_deref(), Some("video-x-generic"));
-        assert_eq!(mixed[2].icon.as_deref(), Some("text-x-generic"));
-
-        let _lock = crate::settings::I18N_TEST_LOCK
-            .lock()
-            .unwrap_or_else(|e| e.into_inner());
-        let prev_locale = i18n::active_locale();
-        let _ = i18n::set_active_locale("en");
-        let empty = build_recent_items_flyout(&[]);
-        assert_eq!(empty.len(), 1);
-        assert!(!empty[0].is_selectable());
-        assert_eq!(empty[0].label, "(Empty)");
-        let _ = i18n::set_active_locale(&prev_locale);
-    }
-
-    #[test]
     fn test_app_jump_list_and_all_programs_folder_flyouts() {
         use crate::catalog::{app_has_sub, DesktopAction};
         let apps = vec![
@@ -1881,10 +1786,10 @@ mod tests {
         let mut flyout = Some(cp_open);
         let t0 = Instant::now();
 
-        // Hover over Recent Items ▸ while Control Panel flyout is open
+        // Hover over the Power ▸ split arrow while the Control Panel flyout is open
         hc.on_pointer_motion(
-            600,
-            1320,
+            710,
+            1840,
             t0,
             MenuLayout::Classic,
             50,
@@ -1898,7 +1803,7 @@ mod tests {
         assert!(matches!(
             hc.take_due_op(t0 + Duration::from_millis(55)),
             Some(PendingHoverOp::OpenFlyout {
-                kind: FlyoutKind::RecentItems,
+                kind: FlyoutKind::Power { exclude_main: true },
                 ..
             })
         ));
@@ -2098,7 +2003,7 @@ mod tests {
             assert_eq!(hc.take_due_op(t + Duration::from_millis(500)), None);
             assert!(flyout.is_some());
         }
-        assert_eq!(hover_idx, Some(7), "the row under the pointer still highlights");
+        assert_eq!(hover_idx, Some(6), "the row under the pointer still highlights");
         // Arriving in the flyout hovers its row; nothing is ever due.
         t += Duration::from_millis(40);
         motion(&mut hc, &mut flyout, &mut hover_idx, target.0, target.1, t);
@@ -2124,20 +2029,6 @@ mod tests {
         assert!(!hc.in_safe_triangle((600, 1530), flyout.as_ref().unwrap()));
         assert_eq!(hc.take_due_op(t1 + Duration::from_millis(20)), None, "still within hover_ms");
         assert_eq!(hc.take_due_op(t1 + Duration::from_millis(55)), Some(PendingHoverOp::CloseFlyout));
-
-        // Straight up onto "Recent Items": outside the triangle -> switch to that flyout.
-        let mut hc = HoverController::new();
-        let mut hover_idx = None;
-        let mut flyout = Some(open_control_panel(win_rect));
-        hc.on_pointer_motion(600, 1460, t0, MenuLayout::Classic, 50, win_rect, &hbs, &mut hover_idx, &mut flyout, classic_trigger);
-        hc.on_pointer_motion(600, 1420, t1, MenuLayout::Classic, 50, win_rect, &hbs, &mut hover_idx, &mut flyout, classic_trigger);
-        let t2 = t1 + Duration::from_millis(30);
-        hc.on_pointer_motion(600, 1330, t2, MenuLayout::Classic, 50, win_rect, &hbs, &mut hover_idx, &mut flyout, classic_trigger);
-        assert_eq!(hc.take_due_op(t2 + Duration::from_millis(20)), None);
-        assert!(matches!(
-            hc.take_due_op(t2 + Duration::from_millis(55)),
-            Some(PendingHoverOp::OpenFlyout { kind: FlyoutKind::RecentItems, .. })
-        ));
 
         // A diagonal glide that turns away (back left, away from the flyout) leaves the triangle.
         let mut hc = HoverController::new();

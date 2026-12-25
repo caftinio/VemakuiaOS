@@ -3162,9 +3162,9 @@ mod tests {
         apply_theme_to_config_dir(sak, &cfg_dir).unwrap();
         let pal_sakura = ExplorerPalette::from_theme_file(&theme_json);
 
-        let pal_dark = ExplorerPalette::for_style(false, "#0078d7", UiStyle::Modern);
-        let pal_light = ExplorerPalette::for_style(true, "#0078d7", UiStyle::Modern);
-        let pal_sharp = ExplorerPalette::for_style(false, "#0078d7", UiStyle::Classic);
+        let pal_dark = ExplorerPalette::for_style(false, vemakuia_common_rs::theme::DEFAULT_ACCENT, UiStyle::Modern);
+        let pal_light = ExplorerPalette::for_style(true, vemakuia_common_rs::theme::DEFAULT_ACCENT, UiStyle::Modern);
+        let pal_sharp = ExplorerPalette::for_style(false, vemakuia_common_rs::theme::DEFAULT_ACCENT, UiStyle::Classic);
 
         for (label, pal) in [
             ("dark-modern", &pal_dark),

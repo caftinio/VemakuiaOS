@@ -5,7 +5,7 @@
 //!   4-stop glass split power button, All Programs with category icons & bottom-pinned VemakuiaOS Links)
 //! - Exact Beta 1.3 R36 Modern Grid (rounded search bar, Pinned app grid + 2x2 folder previews,
 //!   inline folder popover with rename/ungroup, drag-to-reorder & drag-to-group, Full-grid toggle,
-//!   collapsible local Recent row, expandable All apps, 5-button Footer + user avatar)
+//!   expandable All apps, 5-button Footer + user avatar)
 //! - Zero-flicker MIT-SHM rendering (`ShmSurface::release()` + `trim_heap()` on hide -> < 8 MB idle RSS)
 //! - `< 10 ms` instant show, HiDPI desktop-themed Xcursors (`"xterm"` over search), `WheelCoalescer`,
 //!   `ClipboardManager` (Ctrl+C/V/X), `show_context_menu_with_expose`, RAII grab guards,
@@ -72,14 +72,14 @@ use x11rb::rust_connection::RustConnection;
 use crate::catalog::{
     app_has_sub, load_control_panel, load_pins, load_usage, local_search, make_pin,
     localize_app_hits, merge_searchd_and_local, notify_searchd_opened, ordered_all_categories, ordered_home_apps_from,
-    pin_id_for, query_searchd, read_recent_files, record_usage, scan_desktop_apps,
+    pin_id_for, query_searchd, record_usage, scan_desktop_apps,
     spawn_desktop_exec, spawn_desktop_exec_as_admin, suggest_folder_name, xdg_application_dirs,
     xdg_icon_dirs, ControlPanelEntry, DesktopAction, DesktopApp, IconCache, InotifyDirSet,
-    RecentFile, Rgb, SearchHit,
+    Rgb, SearchHit,
 };
 use crate::flyout::{
     build_app_jump_list_flyout, build_control_panel_flyout, build_folder_flyout,
-    build_power_flyout, build_recent_items_flyout, flyout_shape_radius_px, flyout_uses_modern,
+    build_power_flyout, flyout_shape_radius_px, flyout_uses_modern,
     layout_flyout_styled, paint_flyout_with_tokens, FlyoutAction,
     FlyoutKind, HoverController, HoverTrigger, OpenFlyout, PendingHoverOp, PowerRun, POWER_DEFS,
 };
@@ -146,7 +146,6 @@ struct CatalogSnapshot {
     apps: Vec<DesktopApp>,
     pins: HashMap<String, DesktopApp>,
     control_panel_items: Vec<ControlPanelEntry>,
-    recent_files: Vec<RecentFile>,
     usage: HashMap<String, u64>,
 }
 
@@ -156,7 +155,6 @@ impl CatalogSnapshot {
             apps: scan_desktop_apps(),
             pins: load_pins(),
             control_panel_items: load_control_panel(),
-            recent_files: read_recent_files(12),
             usage: load_usage(),
         }
     }
@@ -802,7 +800,6 @@ fn same_hit_action(a: &HitAction, b: &HitAction) -> bool {
         (HitAction::LaunchSearch(x), HitAction::LaunchSearch(y)) => {
             x.kind == y.kind && x.path_or_id == y.path_or_id && x.title == y.title
         }
-        (HitAction::OpenRecentFile(x), HitAction::OpenRecentFile(y)) => x == y,
         (HitAction::ToggleAllPrograms, HitAction::ToggleAllPrograms) => true,
         (HitAction::ToggleCategory(x), HitAction::ToggleCategory(y)) => x == y,
         (HitAction::OpenLink(x), HitAction::OpenLink(y)) => x == y,
@@ -811,7 +808,6 @@ fn same_hit_action(a: &HitAction, b: &HitAction) -> bool {
         (HitAction::UngroupFolder(x), HitAction::UngroupFolder(y)) => x == y,
         (HitAction::FocusFolderRename, HitAction::FocusFolderRename) => true,
         (HitAction::RightItem(x), HitAction::RightItem(y)) => x == y,
-        (HitAction::RecentItemsMenu, HitAction::RecentItemsMenu) => true,
         (HitAction::ControlPanelMenu, HitAction::ControlPanelMenu) => true,
         (HitAction::PowerMain, HitAction::PowerMain) => true,
         (HitAction::PowerMenu, HitAction::PowerMenu) => true,
@@ -881,7 +877,7 @@ fn classic_nav_candidates(hit_boxes: &[HitBox]) -> Vec<usize> {
 }
 
 /// Modern layout keyboard navigation candidates: skips non-content chrome (`FocusSearch`,
-/// `Scrollbar`, header `Back` / `All apps` / `Full grid` buttons, folder scrims, and footer bar).
+/// `Scrollbar`, header `Back` / `All apps` buttons, folder scrims, and footer bar).
 fn modern_nav_candidates(hit_boxes: &[HitBox], page: PageMode, open_folder: bool) -> Vec<usize> {
     hit_boxes
         .iter()
@@ -926,7 +922,6 @@ fn has_context_menu(action: &HitAction) -> bool {
     match action {
         HitAction::LaunchApp(_)
         | HitAction::LaunchSearch(_)
-        | HitAction::OpenRecentFile(_)
         | HitAction::OpenFolder(_)
         | HitAction::AccountButton
         | HitAction::FocusSearch => true,
@@ -1199,10 +1194,8 @@ impl PointerInteraction {
         };
         if layout == MenuLayout::Classic {
             if page == PageMode::Home {
-                if let (
-                    Some(row_kind @ (ListRowKind::PinnedApp(_) | ListRowKind::RecentApp)),
-                    HitAction::LaunchApp(app_id),
-                ) = (hb.list_row, &hb.action)
+                if let (Some(row_kind @ ListRowKind::PinnedApp(_)), HitAction::LaunchApp(app_id)) =
+                    (hb.list_row, &hb.action)
                 {
                     self.list_drag = Some(ListDragState {
                         target: ListDragTarget::HomeApp {
@@ -1376,7 +1369,7 @@ fn evaluate_list_drag_slot(
         .unwrap_or(win_rect[3]);
 
     match target {
-        ListDragTarget::HomeApp { is_pinned, .. } => {
+        ListDragTarget::HomeApp { .. } => {
             let mut pin_rows: Vec<(usize, &HitBox)> = hit_boxes
                 .iter()
                 .filter_map(|hb| match hb.list_row {
@@ -1386,18 +1379,9 @@ fn evaluate_list_drag_slot(
                 .collect();
             pin_rows.sort_by_key(|(i, _)| *i);
 
-            let has_recent = hit_boxes
-                .iter()
-                .any(|hb| hb.list_row == Some(ListRowKind::RecentApp));
-
             let pane_hb = pin_rows
                 .first()
                 .map(|(_, hb)| *hb)
-                .or_else(|| {
-                    hit_boxes
-                        .iter()
-                        .find(|hb| hb.list_row == Some(ListRowKind::RecentApp))
-                })
                 .or_else(|| {
                     hit_boxes
                         .iter()
@@ -1422,11 +1406,7 @@ fn evaluate_list_drag_slot(
             if my < first.y - margin_y {
                 return None;
             }
-            let max_y = if has_recent || !*is_pinned {
-                (last.y + last.h + row_h / 2).min(list_bottom)
-            } else {
-                list_bottom
-            };
+            let max_y = (last.y + last.h + row_h / 2).min(list_bottom);
             if my > max_y {
                 return None;
             }
@@ -1469,7 +1449,7 @@ fn evaluate_list_drag_slot(
     }
 }
 
-/// Reorder `current_pinned` by moving (or inserting, if dragged from Recent) `dragged_id`
+/// Reorder `current_pinned` by moving (or inserting at the end) `dragged_id`
 /// to `insert_before` within `visible_pinned_ids`, preserving any non-visible pins in order.
 fn reorder_pinned_list(
     current_pinned: &[String],
@@ -1665,7 +1645,6 @@ struct StartMenuDaemon {
     apps: Vec<DesktopApp>,
     pins: HashMap<String, DesktopApp>,
     control_panel_items: Vec<ControlPanelEntry>,
-    recent_files: Vec<RecentFile>,
     usage: HashMap<String, u64>,
     icons: IconCache,
     watcher: Option<InotifyDirSet>,
@@ -1773,7 +1752,6 @@ impl StartMenuDaemon {
         let apps = scan_desktop_apps();
         let pins = load_pins();
         let control_panel_items = load_control_panel();
-        let recent_files = Vec::new();
         let usage = load_usage();
         let mut surface = ShmSurface::new(&conn);
         surface.enable_double_buffer(&conn);
@@ -1856,7 +1834,6 @@ impl StartMenuDaemon {
             apps,
             pins,
             control_panel_items,
-            recent_files,
             usage,
             icons: IconCache::new(),
             watcher,
@@ -2056,7 +2033,6 @@ impl StartMenuDaemon {
         self.apps = snap.apps;
         self.pins = snap.pins;
         self.control_panel_items = snap.control_panel_items;
-        self.recent_files = snap.recent_files;
         self.usage = snap.usage;
         self.glass_coalescer.sync_config(glass::current_config());
         self.icons.clear();
@@ -2224,7 +2200,6 @@ impl StartMenuDaemon {
         if self.cursors.is_none() {
             self.cursors = Some(CursorManager::new(&self.conn, self.screen_num, self.scale));
         }
-        self.recent_files = read_recent_files(12);
         self.pins = load_pins();
         self.usage = load_usage();
         self.rebuild_modern_tiles();
@@ -2524,7 +2499,6 @@ impl StartMenuDaemon {
         match self.cfg.layout {
             MenuLayout::Classic => {
                 let (pinned, _recent) = self.ordered_home_apps();
-                let recent: Vec<DesktopApp> = Vec::new();
                 let active_fly = self.open_flyout.as_ref().map(|f| &f.kind);
                 let pressed_idx = self.pointer.pressed_idx();
                 let drag_vis = self.pointer.classic_drag_visual();
@@ -2552,7 +2526,6 @@ impl StartMenuDaemon {
                     self.search_box.selection_range(),
                     &self.search_hits,
                     &pinned,
-                    &recent,
                     &self.apps,
                     self.expanded_category.as_deref(),
                     self.scroll_offset,
@@ -2803,10 +2776,6 @@ impl StartMenuDaemon {
             return;
         }
         let items = match &kind {
-            FlyoutKind::RecentItems => {
-                self.recent_files = read_recent_files(15);
-                build_recent_items_flyout(&self.recent_files)
-            }
             FlyoutKind::ControlPanel => build_control_panel_flyout(&self.control_panel_items),
             FlyoutKind::Power { exclude_main } => {
                 let excl = if *exclude_main {
@@ -2957,7 +2926,6 @@ impl StartMenuDaemon {
                 }
                 self.hide();
             }
-            FlyoutAction::OpenRecentFile(path) => self.open_path_external(&path),
             FlyoutAction::RunControlPanel(cp_id) => {
                 if let Some(cp) = self.control_panel_items.iter().find(|c| c.id == cp_id).cloned() {
                     self.last_action = format!("control_panel:{}", cp.name);
@@ -2996,7 +2964,6 @@ impl StartMenuDaemon {
             HitAction::ToggleAllPrograms if search_empty && page != PageMode::Search => {
                 Some(HoverTrigger::ToggleAllPrograms)
             }
-            HitAction::RecentItemsMenu => Some(HoverTrigger::Flyout(FlyoutKind::RecentItems)),
             HitAction::ControlPanelMenu => Some(HoverTrigger::Flyout(FlyoutKind::ControlPanel)),
             HitAction::PowerMenu => {
                 Some(HoverTrigger::Flyout(FlyoutKind::Power { exclude_main: true }))
@@ -3090,7 +3057,6 @@ impl StartMenuDaemon {
         let s = spec.trim();
         let kind = match s {
             "control_panel" | "control" => FlyoutKind::ControlPanel,
-            "recent_items" | "recent" => FlyoutKind::RecentItems,
             "power" => FlyoutKind::Power {
                 exclude_main: self.cfg.layout == MenuLayout::Classic,
             },
@@ -3731,49 +3697,6 @@ impl StartMenuDaemon {
         }
     }
 
-    fn open_file_context_menu(&mut self, path_str: &str, root_x: i32, root_y: i32) {
-        let p = PathBuf::from(path_str);
-        // Known recent entries already carry their kind; anything else is probed without
-        // touching a share.
-        let is_dir = self
-            .recent_files
-            .iter()
-            .find(|f| f.path == p)
-            .map(|f| f.kind == catalog::FileKind::Folder)
-            .unwrap_or_else(|| mounts::probe(&p).is_dir());
-        let mut items = vec![MenuItem::action("open", i18n::t(MsgKey::Open))];
-        if !is_dir {
-            items.push(MenuItem::action("open_loc", i18n::tr("Open file location")));
-        }
-        items.push(MenuItem::Separator);
-        items.push(MenuItem::action("copy_path", i18n::tr("Copy path")));
-        let light = Some(self.menu_light_flag());
-        match self.popup_menu_at(&items, root_x, root_y, light).as_deref() {
-            Some("open") => {
-                self.execute_action(HitAction::OpenRecentFile(path_str.to_string()), None);
-            }
-            Some("open_loc") => {
-                self.last_action = format!("open_loc:{path_str}");
-                self.hide();
-                if !is_dryrun() {
-                    if !matches!(mounts::probe(&p), mounts::Probe::Missing) {
-                        let _ = paths::spawn_reaped(
-                            Command::new("vemakuia-explorer").arg("--select").arg(&p),
-                        );
-                    } else if let Some(parent) = p.parent().filter(|d| mounts::probe(d).is_dir()) {
-                        let _ = paths::spawn_reaped(Command::new("vemakuia-explorer").arg(parent));
-                    }
-                }
-            }
-            Some("copy_path") => {
-                if let (Some(win), Some(ref mut clip)) = (self.win, self.clipboard.as_mut()) {
-                    clip.set_text(&self.conn, win, path_str.to_string());
-                }
-            }
-            _ => {}
-        }
-    }
-
     fn handle_search_mouse_press(&mut self, mx: i32, my: i32, shift: bool) {
         self.close_flyout();
         self.renaming_folder = false;
@@ -4067,9 +3990,6 @@ impl StartMenuDaemon {
             HitAction::LaunchApp(id) => {
                 self.launch_app_by_id(&id);
             }
-            HitAction::OpenRecentFile(path) => {
-                self.open_path_external(&path);
-            }
             HitAction::LaunchSearch(hit) => {
                 self.last_action = format!("search_launch:{}", hit.title);
                 if !is_dryrun() && !hit.searchd_key.is_empty() {
@@ -4209,11 +4129,6 @@ impl StartMenuDaemon {
                         self.hide();
                     }
                 }
-            }
-            HitAction::RecentItemsMenu => {
-                self.hover.pending = None;
-                let anchor = self.anchor_for_action(|a| matches!(a, HitAction::RecentItemsMenu));
-                self.open_flyout_for(FlyoutKind::RecentItems, anchor, false, true);
             }
             HitAction::ControlPanelMenu => {
                 // Clicking Control Panel itself launches Control Panel (matching Python 1:1);
@@ -4642,19 +4557,13 @@ impl StartMenuDaemon {
             .map(|sb| (self.scroll_offset as i32) < sb.max_scroll)
             .unwrap_or(false);
 
-        // Modern Home (no open folder): Pinned Grid + optional Recent list below it
+        // Modern Home (no open folder): Pinned Grid
         if self.page == PageMode::Home && !open_folder {
             let cols = self.cfg.modern_spec().cols.max(1);
-            let r_cols = self.cfg.modern_spec().recent_cols.max(1);
             let grid_cands: Vec<usize> = candidates
                 .iter()
                 .copied()
                 .filter(|&i| self.hit_boxes.get(i).and_then(|b| b.tile_idx).is_some())
-                .collect();
-            let recent_cands: Vec<usize> = candidates
-                .iter()
-                .copied()
-                .filter(|&i| self.hit_boxes.get(i).and_then(|b| b.tile_idx).is_none())
                 .collect();
 
             if is_tab {
@@ -4715,9 +4624,6 @@ impl StartMenuDaemon {
                             self.selected_idx = Some(next_grid[target]);
                         }
                         self.paint();
-                    } else if !recent_cands.is_empty() {
-                        self.selected_idx = Some(recent_cands[0]);
-                        self.paint();
                     } else if gpos + 1 < grid_cands.len() {
                         self.selected_idx = Some(*grid_cands.last().unwrap());
                         self.paint();
@@ -4741,22 +4647,6 @@ impl StartMenuDaemon {
                 return;
             }
 
-            if let Some(rpos) = recent_cands.iter().position(|&i| i == c_idx) {
-                if down {
-                    let target = (rpos + r_cols).min(recent_cands.len() - 1);
-                    if self.selected_idx != Some(recent_cands[target]) {
-                        self.selected_idx = Some(recent_cands[target]);
-                        self.paint();
-                    }
-                } else if rpos >= r_cols {
-                    self.selected_idx = Some(recent_cands[rpos - r_cols]);
-                    self.paint();
-                } else if let Some(&last_tile) = grid_cands.last() {
-                    self.selected_idx = Some(last_tile);
-                    self.paint();
-                }
-                return;
-            }
         }
 
         // Scrollable vertical lists (`AllPrograms`, `Search`) and Folder Overlay
@@ -5554,12 +5444,6 @@ impl StartMenuDaemon {
                                     *last_grab_attempt = None;
                                     self.open_app_context_menu(&app_id, None, rx, ry);
                                 }
-                                Some(FlyoutAction::OpenRecentFile(path)) => {
-                                    self.hover.pending = None;
-                                    active_grab.release_all();
-                                    *last_grab_attempt = None;
-                                    self.open_file_context_menu(&path, rx, ry);
-                                }
                                 _ => {}
                             }
                         }
@@ -5611,9 +5495,6 @@ impl StartMenuDaemon {
                                 }
                                 HitAction::LaunchSearch(hit) => {
                                     self.open_search_hit_context_menu(&hit, rx, ry);
-                                }
-                                HitAction::OpenRecentFile(path) => {
-                                    self.open_file_context_menu(&path, rx, ry);
                                 }
                                 HitAction::OpenFolder(fid) => {
                                     self.open_folder_context_menu(&fid, rx, ry);
@@ -6953,7 +6834,7 @@ mod tests {
     use vemakuia_common_rs::xkb::keysym_to_char;
 
     #[test]
-    fn test_recent_items_file_type_icons_are_distinct() {
+    fn test_file_type_icons_are_distinct() {
         use crate::catalog::{recent_file_icon, FileKind};
         use std::path::Path;
 
@@ -8365,18 +8246,6 @@ mod tests {
             hb.list_row = Some(ListRowKind::PinnedApp(i));
             hbs.push(hb);
         }
-        // Recent app below separator (y = 10 + 3*64 + 6 = 208)
-        let mut rec = HitBox::new(
-            10,
-            208,
-            480,
-            64,
-            HitAction::LaunchApp("delta.desktop".into()),
-            HitCursor::Arrow,
-        );
-        rec.list_row = Some(ListRowKind::RecentApp);
-        hbs.push(rec);
-
         // All Programs toggle row
         hbs.push(HitBox::new(
             10,
@@ -8432,8 +8301,8 @@ mod tests {
         assert!(!ptr.is_active());
 
         // 2. Press + release on same right-pane item -> activates Settings
-        ptr.press(MenuLayout::Classic, PageMode::Home, &hbs, 5, 600, 430);
-        assert_eq!(ptr.pressed_idx(), Some(5));
+        ptr.press(MenuLayout::Classic, PageMode::Home, &hbs, 4, 600, 430);
+        assert_eq!(ptr.pressed_idx(), Some(4));
         match ptr.release(&hbs, win_rect, scale, 602, 431) {
             PointerReleaseOutcome::Activate(HitAction::RightItem(lbl)) => {
                 assert_eq!(lbl, "Settings");
@@ -8442,12 +8311,12 @@ mod tests {
         }
 
         // 3. Press on Settings + move away to Run... + release -> cancels launch!
-        ptr.press(MenuLayout::Classic, PageMode::Home, &hbs, 5, 600, 430);
+        ptr.press(MenuLayout::Classic, PageMode::Home, &hbs, 4, 600, 430);
         let (_, _, hov_away) = ptr.motion(&hbs, win_rect, scale, 600, 490);
         // While the button is held only the pressed row may light up (audit 2026-12-03).
         assert_eq!(hov_away, None);
         let (_, _, hov_back) = ptr.motion(&hbs, win_rect, scale, 600, 432);
-        assert_eq!(hov_back, Some(5));
+        assert_eq!(hov_back, Some(4));
         let (_, _, hov_away) = ptr.motion(&hbs, win_rect, scale, 600, 490);
         assert_eq!(hov_away, None);
         match ptr.release(&hbs, win_rect, scale, 600, 490) {
@@ -8456,7 +8325,7 @@ mod tests {
         }
 
         // 4. Press on Settings + move outside window + release -> cancels launch!
-        ptr.press(MenuLayout::Classic, PageMode::Home, &hbs, 5, 600, 430);
+        ptr.press(MenuLayout::Classic, PageMode::Home, &hbs, 4, 600, 430);
         let (_, _, hov_out) = ptr.motion(&hbs, win_rect, scale, 900, 430);
         assert_eq!(hov_out, None);
         match ptr.release(&hbs, win_rect, scale, 900, 430) {
@@ -8466,7 +8335,7 @@ mod tests {
     }
 
     #[test]
-    fn test_classic_pinned_drag_reorder_pin_from_recent_and_persist() {
+    fn test_classic_pinned_drag_reorder_and_persist() {
         let hbs = sample_classic_home_hit_boxes();
         let win_rect = [0, 0, 814, 980];
         let scale = 2.0;
@@ -8539,33 +8408,7 @@ mod tests {
         );
         let _ = fs::remove_dir_all(&tmp);
 
-        // 2. Drag Recent app (delta.desktop) UP into pinned slot 1 -> pins at index 1, does NOT launch
-        ptr.press(MenuLayout::Classic, PageMode::Home, &hbs, 3, 120, 240);
-        let (_, entered_rec, _) = ptr.motion(&hbs, win_rect, scale, 120, 80);
-        assert!(entered_rec);
-        assert_eq!(ptr.classic_drag_visual().pin_insert_before, Some(1));
-        match ptr.release(&hbs, win_rect, scale, 120, 80) {
-            PointerReleaseOutcome::ReorderPinned {
-                app_id,
-                insert_before,
-            } => {
-                assert_eq!(app_id, "delta.desktop");
-                assert_eq!(insert_before, 1);
-                let after = reorder_pinned_list(&visible, &visible, &app_id, insert_before);
-                assert_eq!(
-                    after,
-                    vec![
-                        "alpha.desktop",
-                        "delta.desktop",
-                        "beta.desktop",
-                        "gamma.desktop",
-                    ]
-                );
-            }
-            other => panic!("expected ReorderPinned from Recent, got {other:?}"),
-        }
-
-        // 3. Move Up / Move Down context menu helper stays exact and clamped
+        // 2. Move Up / Move Down context menu helper stays exact and clamped
         assert_eq!(
             move_pinned_by_delta(&current, &visible, "beta.desktop", -1),
             vec![
@@ -8619,15 +8462,6 @@ mod tests {
             other => panic!("expected Cancelled on sideways out-of-pane drop, got {other:?}"),
         }
 
-        // 3. Drag Recent app and release inside Recent area (below pinned zone) -> Cancelled
-        ptr.press(MenuLayout::Classic, PageMode::Home, &hbs, 3, 120, 240);
-        ptr.motion(&hbs, win_rect, scale, 120, 320);
-        assert!(ptr.is_dragging());
-        assert_eq!(ptr.classic_drag_visual().pin_insert_before, None);
-        match ptr.release(&hbs, win_rect, scale, 120, 320) {
-            PointerReleaseOutcome::Cancelled => {}
-            other => panic!("expected Cancelled on Recent-to-Recent drop, got {other:?}"),
-        }
     }
 
     #[test]

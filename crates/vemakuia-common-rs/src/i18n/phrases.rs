@@ -4812,10 +4812,6 @@ pub(super) const PHRASES: &[PhraseEntry] = &[
         ar: "الاسم الكامل للحاسوب:",
     },
     PhraseEntry {
-        en: "Full grid",
-        ar: "شبكة كاملة",
-    },
-    PhraseEntry {
         en: "Full moon",
         ar: "بدر",
     },
@@ -7624,10 +7620,6 @@ pub(super) const PHRASES: &[PhraseEntry] = &[
         ar: "لا توجد ملفات حديثة بعد.",
     },
     PhraseEntry {
-        en: "No recent local items yet",
-        ar: "لا توجد عناصر محلية حديثة بعد",
-    },
-    PhraseEntry {
         en: "No removable drives connected",
         ar: "لا توجد محركات أقراص قابلة للإزالة متصلة",
     },
@@ -9476,10 +9468,6 @@ pub(super) const PHRASES: &[PhraseEntry] = &[
         ar: "العناصر الأخيرة المحتفظ بها",
     },
     PhraseEntry {
-        en: "Recently used",
-        ar: "المستخدمة مؤخراً",
-    },
-    PhraseEntry {
         en: "Recommended: Ctrl + Shift on release never breaks Ctrl+Shift+<key> shortcuts of apps.",
         ar: "موصى به: Ctrl + Shift عند الإفلات لا يعطّل اختصارات Ctrl+Shift+<key> في التطبيقات.",
     },
@@ -10778,10 +10766,6 @@ pub(super) const PHRASES: &[PhraseEntry] = &[
     PhraseEntry {
         en: "Show pop-ups over full-screen windows",
         ar: "إظهار النوافذ المنبثقة فوق نوافذ ملء الشاشة",
-    },
-    PhraseEntry {
-        en: "Show recent",
-        ar: "إظهار العناصر الحديثة",
     },
     PhraseEntry {
         en: "Show search box",

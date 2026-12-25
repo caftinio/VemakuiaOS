@@ -31,7 +31,7 @@ pub fn hex_rgb(s: &str) -> Rgb {
         let b = u8::from_str_radix(&h[4..6], 16).unwrap_or(0);
         return (r, g, b);
     }
-    (0, 120, 215)
+    theme::DEFAULT_ACCENT_RGB
 }
 
 #[allow(dead_code)]
@@ -252,7 +252,7 @@ impl ExplorerPalette {
                 pie_free: (0xc8, 0xc8, 0xc8),
                 pie_edge: (0x80, 0x80, 0x80),
                 modern: false,
-                tok: neon::tokens_for(ModernPaletteId::TitaniumNeon, true, "#0078d7"),
+                tok: neon::tokens_for(ModernPaletteId::TitaniumNeon, true, vemakuia_common_rs::theme::DEFAULT_ACCENT),
             }
         } else {
             Self {
@@ -352,7 +352,7 @@ impl ExplorerPalette {
                 pie_free: (0xc8, 0xc8, 0xc8),
                 pie_edge: (0x1a, 0x1a, 0x1a),
                 modern: false,
-                tok: neon::tokens_for(ModernPaletteId::TitaniumNeon, false, "#0078d7"),
+                tok: neon::tokens_for(ModernPaletteId::TitaniumNeon, false, vemakuia_common_rs::theme::DEFAULT_ACCENT),
             }
         }
     }
@@ -504,7 +504,7 @@ impl ExplorerPalette {
             pie_edge: n.border,
             modern: true,
             tok,
-            ..Self::for_mode(light, "#0078d7")
+            ..Self::for_mode(light, vemakuia_common_rs::theme::DEFAULT_ACCENT)
         }
     }
 
@@ -797,7 +797,7 @@ mod tests {
         let obs = find_theme("vemakuia-obsidian").expect("vemakuia-obsidian");
         apply_theme_to_config_dir(obs, &dir).unwrap();
         let opal = ExplorerPalette::from_theme_file(&theme_json);
-        let default_modern_dark = ExplorerPalette::for_style(false, "#0078d7", UiStyle::Modern);
+        let default_modern_dark = ExplorerPalette::for_style(false, vemakuia_common_rs::theme::DEFAULT_ACCENT, UiStyle::Modern);
         assert!(!opal.light);
         assert!(opal.modern);
         assert_eq!(opal.bg, default_modern_dark.bg);
@@ -823,7 +823,7 @@ mod tests {
         patch2.insert("apps".into(), Value::String("light".into()));
         config::merge_write(&theme_json, &patch2, &[], true).unwrap();
         let light_after_dark = ExplorerPalette::from_theme_file(&theme_json);
-        let default_modern_light = ExplorerPalette::for_style(true, "#0078d7", UiStyle::Modern);
+        let default_modern_light = ExplorerPalette::for_style(true, vemakuia_common_rs::theme::DEFAULT_ACCENT, UiStyle::Modern);
         assert!(light_after_dark.light);
         assert_eq!(light_after_dark.bg, default_modern_light.bg);
         assert_eq!(light_after_dark.status, default_modern_light.status);

@@ -9679,7 +9679,7 @@ mod audit_tests {
         // Seed taskbar config + shell theme + fonts
         let tb_path = sysdata::taskbar_cfg_path();
         backends::write_dotted(&tb_path, "style", json!("classic")).unwrap();
-        backends::write_shell_theme("dark", "dark", "#0078d7").unwrap();
+        backends::write_shell_theme("dark", "dark", vemakuia_common_rs::theme::DEFAULT_ACCENT).unwrap();
         backends::write_font_smoothing(false).unwrap();
 
         let items = catalog::build_page_items("taskbar", &hw);
@@ -10129,7 +10129,7 @@ mod audit_tests {
             focused_slider: None,
             glass_cfg: GlassConfig::default(),
             modern_palette: ModernPaletteId::from_str_opt("obsidian").unwrap(),
-            accent_hex: "#0078d7",
+            accent_hex: vemakuia_common_rs::theme::DEFAULT_ACCENT,
             palette_target: "accent",
             icon_style: "line",
             home_layout: "stacked",
@@ -10265,7 +10265,7 @@ mod audit_tests {
             focused_slider: None,
             glass_cfg: GlassConfig::default(),
             modern_palette: ModernPaletteId::from_str_opt("obsidian").unwrap(),
-            accent_hex: "#0078d7",
+            accent_hex: vemakuia_common_rs::theme::DEFAULT_ACCENT,
             palette_target: "accent",
             icon_style: "line",
             home_layout: "stacked",
@@ -11381,7 +11381,7 @@ mod audit_tests {
             corner_radius_lpx: 10,
             glass_cfg: GlassConfig::default(),
             modern_palette: ModernPaletteId::from_str_opt("obsidian").unwrap(),
-            accent_hex: "#0078d7".into(),
+            accent_hex: vemakuia_common_rs::theme::DEFAULT_ACCENT.into(),
             palette_target: "accent".into(),
             pending_custom_color: false,
             icon_style: "line".into(),
@@ -12325,7 +12325,7 @@ mod audit_tests {
             ..test_view(ViewMode::Home, &[])
         };
         let _ = render::render_frame(&mut surf, &mut text, &mut assets, &sel_view, 1.0);
-        let pal = render::Palette::for_mode(false, "#0078d7");
+        let pal = render::Palette::for_mode(false, vemakuia_common_rs::theme::DEFAULT_ACCENT);
         let sample_x = (g.text_x + (w_dis + w_display) / 2) as u32;
         let sample_y = (sh.y + 7) as u32;
         let off = ((sample_y * surf.width() + sample_x) * 4) as usize;
@@ -12379,7 +12379,7 @@ mod audit_tests {
         };
         let lay = render::render_frame(&mut surf, &mut text, &mut assets, &view, 1.0);
         let toast = lay.hits.iter().find(|h| h.id == "toast:dismiss").expect("toast hit");
-        let pal = render::Palette::for_mode(false, "#0078d7");
+        let pal = render::Palette::for_mode(false, vemakuia_common_rs::theme::DEFAULT_ACCENT);
         let off = (((toast.y + toast.h / 2) as u32 * surf.width() + (toast.x + 1) as u32) * 4) as usize;
         let stripe = (surf.pixels()[off + 2], surf.pixels()[off + 1], surf.pixels()[off]);
         assert_eq!(stripe, pal.accent, "Info toast stripe must be calm accent-blue, not red");

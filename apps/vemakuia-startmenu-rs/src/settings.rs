@@ -489,9 +489,6 @@ pub struct ModernSpec {
     pub footer_h: i32,
     pub pad: i32,
     pub grid_gap: i32,
-    pub recent_cols: usize,
-    pub recent_rows: usize,
-    pub recent_row_h: i32,
 }
 
 pub fn modern_preset_spec(preset: SizePreset) -> ModernSpec {
@@ -509,9 +506,6 @@ pub fn modern_preset_spec(preset: SizePreset) -> ModernSpec {
             footer_h: 46,
             pad: 16,
             grid_gap: 4,
-            recent_cols: 2,
-            recent_rows: 2,
-            recent_row_h: 44,
         },
         SizePreset::Normal => ModernSpec {
             width: 620,
@@ -526,9 +520,6 @@ pub fn modern_preset_spec(preset: SizePreset) -> ModernSpec {
             footer_h: 50,
             pad: 20,
             grid_gap: 6,
-            recent_cols: 2,
-            recent_rows: 2,
-            recent_row_h: 46,
         },
         SizePreset::Large => ModernSpec {
             width: 700,
@@ -543,9 +534,6 @@ pub fn modern_preset_spec(preset: SizePreset) -> ModernSpec {
             footer_h: 56,
             pad: 22,
             grid_gap: 6,
-            recent_cols: 2,
-            recent_rows: 3,
-            recent_row_h: 50,
         },
     }
 }

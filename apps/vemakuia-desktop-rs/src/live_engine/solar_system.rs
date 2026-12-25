@@ -3289,10 +3289,6 @@ impl SolarSystemEngine {
         self.accent = accent;
     }
 
-    pub fn set_pointer(&mut self, x: f32, y: f32, active: bool) {
-        let _ = (x, y, active);
-    }
-
     fn key_for(&self, w: u32, h: u32, phase: f32) -> BackdropKey {
         BackdropKey {
             w,
