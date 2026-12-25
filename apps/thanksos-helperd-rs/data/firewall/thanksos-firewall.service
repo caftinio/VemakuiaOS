@@ -1,0 +1,26 @@
+[Unit]
+Description=THANKSOS Firewall rules and App Guard
+Documentation=man:thanksos-helperd(8)
+DefaultDependencies=no
+Before=network-pre.target
+Wants=network-pre.target
+After=local-fs.target sys-fs-bpf.mount
+RequiresMountsFor=/sys/fs/bpf
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=/usr/libexec/thanksos/thanksos-helperd --firewall-apply
+CapabilityBoundingSet=CAP_NET_ADMIN CAP_BPF CAP_PERFMON
+AmbientCapabilities=
+NoNewPrivileges=yes
+ProtectSystem=strict
+ReadWritePaths=/sys/fs/bpf /etc/thanksos-firewall /var/lib/thanksos-firewall
+ProtectHome=yes
+PrivateTmp=yes
+RestrictAddressFamilies=AF_NETLINK AF_UNIX
+LockPersonality=yes
+MemoryDenyWriteExecute=yes
+
+[Install]
+WantedBy=sysinit.target

@@ -1,8 +1,0 @@
-[Desktop Entry]
-Type=Application
-Name=Network & Internet
-Comment=Manage Wi-Fi, Ethernet, VPN, and proxy settings
-Exec=vemakuia-network
-Icon=preferences-system-network
-Terminal=false
-Categories=Settings;HardwareSettings;

@@ -1,0 +1,5 @@
+[D-BUS Service]
+Name=io.github.thanksos.SysProp1
+Exec=/usr/libexec/thanksos/thanksos-helperd --service sysprop
+User=root
+SystemdService=thanksos-helperd@sysprop.service

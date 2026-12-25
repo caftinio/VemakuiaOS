@@ -1,0 +1,5 @@
+[D-BUS Service]
+Name=io.github.thanksos.HwSetup1
+Exec=/usr/libexec/thanksos/thanksos-helperd --service hwsetup
+User=root
+SystemdService=thanksos-helperd@hwsetup.service

@@ -1,0 +1,14 @@
+[Unit]
+Description=Snapshot boot entries and records (ThanksOS)
+After=local-fs.target
+ConditionPathIsDirectory=|/.snapshots
+ConditionPathIsDirectory=|/var/lib/thanksos-restore/snapshots
+
+[Service]
+Type=oneshot
+ExecStart=/usr/libexec/thanksos/thanksos-snapshot boot-sync
+Nice=10
+IOSchedulingClass=idle
+
+[Install]
+WantedBy=multi-user.target

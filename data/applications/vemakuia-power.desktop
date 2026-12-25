@@ -1,8 +1,0 @@
-[Desktop Entry]
-Type=Application
-Name=Power Options
-Comment=Configure power plans, sleep, and battery settings
-Exec=vemakuia-power
-Icon=battery
-Terminal=false
-Categories=Settings;HardwareSettings;

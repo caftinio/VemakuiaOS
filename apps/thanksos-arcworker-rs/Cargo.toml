@@ -1,0 +1,13 @@
+[package]
+name = "thanksos-arcworker-rs"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+authors.workspace = true
+description = "Sandboxed background worker for archive jobs"
+
+[dependencies]
+thanksos-archive-core = { path = "../../crates/thanksos-archive-core" }
+libc.workspace = true
+serde_json.workspace = true
+zeroize = "1.8"

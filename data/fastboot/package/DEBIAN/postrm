@@ -1,7 +1,7 @@
 #!/bin/sh
-# vemakuia-bootctl package: forget the start-up health units' enable state on purge.
+# thanksos-bootctl package: forget the start-up health units' enable state on purge.
 set -e
-UNITS="vemakuia-boot-bless.service vemakuia-boot-heal.service"
+UNITS="thanksos-boot-bless.service thanksos-boot-heal.service"
 case "$1" in
 remove)
 	if [ -d /run/systemd/system ]; then

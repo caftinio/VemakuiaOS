@@ -1,9 +1,0 @@
-[Plymouth Theme]
-Name=VemakuiaOS
-Description=VemakuiaOS boot screen: the VEMAKUIA logo on black, sized to the screen, with a spinner
-ModuleName=script
-
-[script]
-ImageDir=/usr/share/plymouth/themes/vemakuia
-ScriptFile=/usr/share/plymouth/themes/vemakuia/vemakuia.script
-ConsoleLogBackgroundColor=0x000000

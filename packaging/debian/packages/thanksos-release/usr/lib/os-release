@@ -1,0 +1,7 @@
+PRETTY_NAME="ThanksOS 2026.12"
+NAME="ThanksOS"
+VERSION_ID="2026.12"
+VERSION="2026.12 (trixie)"
+VERSION_CODENAME=trixie
+ID=thanksos
+ID_LIKE=debian

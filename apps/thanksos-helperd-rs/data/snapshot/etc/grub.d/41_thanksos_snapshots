@@ -1,0 +1,9 @@
+#!/bin/sh
+# ThanksOS snapshot boot entries. thanksos-snapshot writes them to ${prefix}/thanksos-snapshots.cfg, so a package run
+# never needs update-grub to refresh them. Missing file = no entries.
+set -e
+cat <<'EOT'
+if [ -f "${prefix}/thanksos-snapshots.cfg" ]; then
+  source "${prefix}/thanksos-snapshots.cfg"
+fi
+EOT

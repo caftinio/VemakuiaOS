@@ -1,0 +1,5 @@
+[D-BUS Service]
+Name=io.github.thanksos.ChargeLimit1
+Exec=/usr/libexec/thanksos/thanksos-helperd --service chargelimit
+User=root
+SystemdService=thanksos-helperd@chargelimit.service

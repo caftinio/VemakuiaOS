@@ -1,5 +1,0 @@
-[D-BUS Service]
-Name=io.github.vemakuiaos.Cleanup1
-Exec=/usr/libexec/vemakuia/vemakuia-helperd --service cleanup
-User=root
-SystemdService=vemakuia-helperd-pkg@cleanup.service

@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=Install ThanksOS
+Name[uk]=Установити ThanksOS
+Comment=Install ThanksOS on this computer
+Exec=/usr/libexec/thanksos-live/install-os
+Icon=drive-harddisk
+Terminal=false
+Categories=System;

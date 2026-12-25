@@ -1,8 +1,0 @@
-[Desktop Entry]
-Type=Application
-Name=Disk Management
-Comment=Inspect disks, partitions, and mount points
-Exec=vemakuia-diskmgmt
-Icon=drive-harddisk
-Terminal=false
-Categories=System;X-VEMAKUIA-AdministrativeTools;

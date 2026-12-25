@@ -1132,6 +1132,630 @@ dependencies = [
 ]
 
 [[package]]
+name = "thanksos-accounts-rs"
+version = "0.1.0"
+dependencies = [
+ "image",
+ "libc",
+ "serde",
+ "serde_json",
+ "thanksos-common-rs",
+ "x11rb",
+ "zbus",
+]
+
+[[package]]
+name = "thanksos-alttab-rs"
+version = "0.1.0"
+dependencies = [
+ "libc",
+ "png 0.17.16",
+ "serde_json",
+ "thanksos-common-rs",
+ "x11rb",
+]
+
+[[package]]
+name = "thanksos-archive-core"
+version = "0.1.0"
+dependencies = [
+ "aes",
+ "crc32fast",
+ "ctr",
+ "flate2",
+ "hmac",
+ "libc",
+ "serde_json",
+ "sha1",
+ "zeroize",
+]
+
+[[package]]
+name = "thanksos-archive-rs"
+version = "0.1.0"
+dependencies = [
+ "libc",
+ "serde_json",
+ "thanksos-archive-core",
+ "thanksos-arcworker-rs",
+ "thanksos-common-rs",
+ "thanksos-explorer-rs",
+ "x11rb",
+ "zeroize",
+]
+
+[[package]]
+name = "thanksos-arcworker-rs"
+version = "0.1.0"
+dependencies = [
+ "libc",
+ "serde_json",
+ "thanksos-archive-core",
+ "zeroize",
+]
+
+[[package]]
+name = "thanksos-bootctl-rs"
+version = "0.1.0"
+dependencies = [
+ "libc",
+ "serde_json",
+ "thanksos-bootlogo",
+ "thanksos-common-rs",
+]
+
+[[package]]
+name = "thanksos-bootlogo"
+version = "0.1.0"
+dependencies = [
+ "png 0.17.16",
+]
+
+[[package]]
+name = "thanksos-bpf"
+version = "0.1.0"
+dependencies = [
+ "libc",
+]
+
+[[package]]
+name = "thanksos-btrfs-rs"
+version = "0.1.0"
+dependencies = [
+ "libc",
+]
+
+[[package]]
+name = "thanksos-cap"
+version = "0.1.0"
+dependencies = [
+ "libc",
+ "serde",
+ "serde_json",
+]
+
+[[package]]
+name = "thanksos-clipboard-rs"
+version = "0.1.0"
+dependencies = [
+ "libc",
+ "png 0.17.16",
+ "serde_json",
+ "thanksos-common-rs",
+ "x11rb",
+ "zbus",
+]
+
+[[package]]
+name = "thanksos-common-rs"
+version = "0.1.0"
+dependencies = [
+ "libc",
+ "png 0.17.16",
+ "resvg",
+ "serde",
+ "serde_json",
+ "tiny-skia",
+ "x11rb",
+]
+
+[[package]]
+name = "thanksos-desktop-rs"
+version = "0.1.0"
+dependencies = [
+ "libc",
+ "png 0.17.16",
+ "serde_json",
+ "thanksos-common-rs",
+ "x11rb",
+]
+
+[[package]]
+name = "thanksos-devices-rs"
+version = "0.1.0"
+dependencies = [
+ "libc",
+ "serde",
+ "serde_json",
+ "thanksos-common-rs",
+ "x11rb",
+ "zbus",
+]
+
+[[package]]
+name = "thanksos-diskmgmt-rs"
+version = "0.1.0"
+dependencies = [
+ "libc",
+ "serde",
+ "serde_json",
+ "thanksos-common-rs",
+ "x11rb",
+ "zbus",
+]
+
+[[package]]
+name = "thanksos-dm-rs"
+version = "0.1.0"
+dependencies = [
+ "libc",
+ "serde",
+ "serde_json",
+ "thanksos-greeter-rs",
+ "x11rb",
+ "zbus",
+]
+
+[[package]]
+name = "thanksos-edge-grab-rs"
+version = "0.1.0"
+dependencies = [
+ "libc",
+ "serde_json",
+ "thanksos-common-rs",
+ "x11rb",
+]
+
+[[package]]
+name = "thanksos-explorer-rs"
+version = "0.1.0"
+dependencies = [
+ "flate2",
+ "image",
+ "libc",
+ "png 0.17.16",
+ "serde_json",
+ "thanksos-archive-core",
+ "thanksos-arcworker-rs",
+ "thanksos-common-rs",
+ "thanksos-ui",
+ "x11rb",
+ "zeroize",
+]
+
+[[package]]
+name = "thanksos-filedialog-rs"
+version = "0.1.0"
+dependencies = [
+ "image",
+ "libc",
+ "serde_json",
+ "thanksos-common-rs",
+ "x11rb",
+ "zbus",
+]
+
+[[package]]
+name = "thanksos-firewall-rs"
+version = "0.1.0"
+dependencies = [
+ "libc",
+ "serde",
+ "serde_json",
+ "thanksos-common-rs",
+ "x11rb",
+ "zbus",
+]
+
+[[package]]
+name = "thanksos-greeter-rs"
+version = "0.1.0"
+dependencies = [
+ "image",
+ "libc",
+ "serde_json",
+ "thanksos-common-rs",
+ "x11rb",
+]
+
+[[package]]
+name = "thanksos-helperd-rs"
+version = "0.1.0"
+dependencies = [
+ "libc",
+ "serde",
+ "serde_json",
+ "thanksos-bpf",
+ "thanksos-btrfs-rs",
+ "thanksos-common-rs",
+ "zbus",
+]
+
+[[package]]
+name = "thanksos-hwsetup-rs"
+version = "0.1.0"
+dependencies = [
+ "libc",
+ "serde",
+ "serde_json",
+ "thanksos-common-rs",
+ "zbus",
+]
+
+[[package]]
+name = "thanksos-icons-rs"
+version = "0.1.0"
+dependencies = [
+ "thanksos-common-rs",
+]
+
+[[package]]
+name = "thanksos-lockscreen-rs"
+version = "0.1.0"
+dependencies = [
+ "libc",
+ "serde",
+ "serde_json",
+ "thanksos-common-rs",
+ "x11rb",
+ "zbus",
+]
+
+[[package]]
+name = "thanksos-network-agent-rs"
+version = "0.1.0"
+dependencies = [
+ "libc",
+ "png 0.17.16",
+ "serde_json",
+ "thanksos-common-rs",
+ "tiny-skia",
+ "x11rb",
+ "zbus",
+]
+
+[[package]]
+name = "thanksos-network-rs"
+version = "0.1.0"
+dependencies = [
+ "libc",
+ "serde",
+ "serde_json",
+ "thanksos-common-rs",
+ "x11rb",
+ "zbus",
+]
+
+[[package]]
+name = "thanksos-osd-rs"
+version = "0.1.0"
+dependencies = [
+ "libc",
+ "png 0.17.16",
+ "serde",
+ "serde_json",
+ "swash",
+ "thanksos-common-rs",
+ "tiny-skia",
+ "x11rb",
+ "zbus",
+]
+
+[[package]]
+name = "thanksos-polkit-agent-rs"
+version = "0.1.0"
+dependencies = [
+ "libc",
+ "png 0.17.16",
+ "serde_json",
+ "thanksos-common-rs",
+ "tiny-skia",
+ "x11rb",
+ "zbus",
+]
+
+[[package]]
+name = "thanksos-power-rs"
+version = "0.1.0"
+dependencies = [
+ "libc",
+ "serde",
+ "serde_json",
+ "thanksos-common-rs",
+ "thanksos-ui",
+ "x11rb",
+ "zbus",
+]
+
+[[package]]
+name = "thanksos-search-ui-rs"
+version = "0.1.0"
+dependencies = [
+ "libc",
+ "png 0.17.16",
+ "serde_json",
+ "thanksos-common-rs",
+ "thanksos-ui",
+ "tiny-skia",
+ "x11rb",
+]
+
+[[package]]
+name = "thanksos-searchd-rs"
+version = "0.1.0"
+dependencies = [
+ "libc",
+ "serde",
+ "serde_json",
+ "thanksos-common-rs",
+]
+
+[[package]]
+name = "thanksos-services-rs"
+version = "0.1.0"
+dependencies = [
+ "libc",
+ "serde",
+ "serde_json",
+ "thanksos-common-rs",
+ "x11rb",
+ "zbus",
+]
+
+[[package]]
+name = "thanksos-session-rs"
+version = "0.1.0"
+dependencies = [
+ "libc",
+ "serde",
+ "serde_json",
+ "thanksos-common-rs",
+ "x11rb",
+]
+
+[[package]]
+name = "thanksos-settings-rs"
+version = "0.1.0"
+dependencies = [
+ "async-io",
+ "libc",
+ "png 0.17.16",
+ "serde",
+ "serde_json",
+ "thanksos-common-rs",
+ "tiny-skia",
+ "x11rb",
+ "zbus",
+]
+
+[[package]]
+name = "thanksos-setup-rs"
+version = "0.1.0"
+dependencies = [
+ "libc",
+ "serde",
+ "serde_json",
+ "thanksos-btrfs-rs",
+ "thanksos-common-rs",
+ "x11rb",
+]
+
+[[package]]
+name = "thanksos-shell-bin"
+version = "0.1.0"
+dependencies = [
+ "libc",
+ "thanksos-accounts-rs",
+ "thanksos-alttab-rs",
+ "thanksos-archive-rs",
+ "thanksos-arcworker-rs",
+ "thanksos-clipboard-rs",
+ "thanksos-common-rs",
+ "thanksos-desktop-rs",
+ "thanksos-devices-rs",
+ "thanksos-diskmgmt-rs",
+ "thanksos-edge-grab-rs",
+ "thanksos-explorer-rs",
+ "thanksos-filedialog-rs",
+ "thanksos-firewall-rs",
+ "thanksos-greeter-rs",
+ "thanksos-hwsetup-rs",
+ "thanksos-lockscreen-rs",
+ "thanksos-network-agent-rs",
+ "thanksos-network-rs",
+ "thanksos-osd-rs",
+ "thanksos-polkit-agent-rs",
+ "thanksos-power-rs",
+ "thanksos-search-ui-rs",
+ "thanksos-searchd-rs",
+ "thanksos-services-rs",
+ "thanksos-settings-rs",
+ "thanksos-shell-rs",
+ "thanksos-snip-rs",
+ "thanksos-sound-rs",
+ "thanksos-startmenu-rs",
+ "thanksos-sysprop-rs",
+ "thanksos-taskbar-rs",
+ "thanksos-taskmgr-rs",
+ "thanksos-terminal-rs",
+ "thanksos-tray-rs",
+ "thanksos-watchers-rs",
+ "thanksos-window-memory-rs",
+]
+
+[[package]]
+name = "thanksos-shell-rs"
+version = "0.1.0"
+dependencies = [
+ "libc",
+ "serde",
+ "serde_json",
+ "thanksos-common-rs",
+ "x11rb",
+ "zbus",
+]
+
+[[package]]
+name = "thanksos-snip-rs"
+version = "0.1.0"
+dependencies = [
+ "libc",
+ "png 0.17.16",
+ "serde_json",
+ "thanksos-common-rs",
+ "x11rb",
+]
+
+[[package]]
+name = "thanksos-sound-rs"
+version = "0.1.0"
+dependencies = [
+ "libc",
+ "serde_json",
+ "thanksos-common-rs",
+ "thanksos-ui",
+ "x11rb",
+]
+
+[[package]]
+name = "thanksos-splash-rs"
+version = "0.1.0"
+dependencies = [
+ "libc",
+ "thanksos-bootlogo",
+]
+
+[[package]]
+name = "thanksos-startmenu-rs"
+version = "0.1.0"
+dependencies = [
+ "libc",
+ "png 0.17.16",
+ "serde_json",
+ "thanksos-common-rs",
+ "tiny-skia",
+ "x11rb",
+]
+
+[[package]]
+name = "thanksos-sysprop-rs"
+version = "0.1.0"
+dependencies = [
+ "async-io",
+ "libc",
+ "serde",
+ "serde_json",
+ "thanksos-common-rs",
+ "x11rb",
+ "zbus",
+]
+
+[[package]]
+name = "thanksos-taskbar-rs"
+version = "0.1.0"
+dependencies = [
+ "libc",
+ "png 0.17.16",
+ "serde_json",
+ "thanksos-common-rs",
+ "tiny-skia",
+ "x11rb",
+ "zbus",
+]
+
+[[package]]
+name = "thanksos-taskmgr-rs"
+version = "0.1.0"
+dependencies = [
+ "futures-lite",
+ "libc",
+ "serde_json",
+ "thanksos-common-rs",
+ "thanksos-ui",
+ "tiny-skia",
+ "x11rb",
+ "zbus",
+]
+
+[[package]]
+name = "thanksos-terminal-rs"
+version = "0.1.0"
+dependencies = [
+ "libc",
+ "png 0.17.16",
+ "serde_json",
+ "thanksos-common-rs",
+ "x11rb",
+]
+
+[[package]]
+name = "thanksos-tray-rs"
+version = "0.1.0"
+dependencies = [
+ "libc",
+ "serde",
+ "serde_json",
+ "thanksos-common-rs",
+ "x11rb",
+ "zbus",
+]
+
+[[package]]
+name = "thanksos-ui"
+version = "0.1.0"
+dependencies = [
+ "serde_json",
+ "thanksos-common-rs",
+ "x11rb",
+]
+
+[[package]]
+name = "thanksos-watchers-rs"
+version = "0.1.0"
+dependencies = [
+ "futures-lite",
+ "libc",
+ "serde",
+ "serde_json",
+ "thanksos-common-rs",
+ "x11rb",
+ "zbus",
+]
+
+[[package]]
+name = "thanksos-window-memory-rs"
+version = "0.1.0"
+dependencies = [
+ "libc",
+ "serde_json",
+ "thanksos-common-rs",
+ "x11rb",
+]
+
+[[package]]
+name = "thanksos-wm-rs"
+version = "0.1.0"
+dependencies = [
+ "libc",
+ "png 0.17.16",
+ "serde",
+ "serde_json",
+ "thanksos-common-rs",
+ "thanksos-ui",
+ "x11rb",
+]
+
+[[package]]
 name = "tiny-skia"
 version = "0.11.4"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -1273,623 +1897,6 @@ dependencies = [
  "js-sys",
  "serde_core",
  "wasm-bindgen",
-]
-
-[[package]]
-name = "vemakuia-accounts-rs"
-version = "0.1.0"
-dependencies = [
- "image",
- "libc",
- "serde",
- "serde_json",
- "vemakuia-common-rs",
- "x11rb",
- "zbus",
-]
-
-[[package]]
-name = "vemakuia-alttab-rs"
-version = "0.1.0"
-dependencies = [
- "libc",
- "png 0.17.16",
- "serde_json",
- "vemakuia-common-rs",
- "x11rb",
-]
-
-[[package]]
-name = "vemakuia-archive-core"
-version = "0.1.0"
-dependencies = [
- "aes",
- "crc32fast",
- "ctr",
- "flate2",
- "hmac",
- "libc",
- "serde_json",
- "sha1",
- "zeroize",
-]
-
-[[package]]
-name = "vemakuia-archive-rs"
-version = "0.1.0"
-dependencies = [
- "libc",
- "serde_json",
- "vemakuia-archive-core",
- "vemakuia-arcworker-rs",
- "vemakuia-common-rs",
- "vemakuia-explorer-rs",
- "x11rb",
- "zeroize",
-]
-
-[[package]]
-name = "vemakuia-arcworker-rs"
-version = "0.1.0"
-dependencies = [
- "libc",
- "serde_json",
- "vemakuia-archive-core",
- "zeroize",
-]
-
-[[package]]
-name = "vemakuia-bootctl-rs"
-version = "0.1.0"
-dependencies = [
- "libc",
- "serde_json",
- "vemakuia-bootlogo",
- "vemakuia-common-rs",
-]
-
-[[package]]
-name = "vemakuia-bootlogo"
-version = "0.1.0"
-dependencies = [
- "png 0.17.16",
-]
-
-[[package]]
-name = "vemakuia-bpf"
-version = "0.1.0"
-dependencies = [
- "libc",
-]
-
-[[package]]
-name = "vemakuia-btrfs-rs"
-version = "0.1.0"
-dependencies = [
- "libc",
-]
-
-[[package]]
-name = "vemakuia-cap"
-version = "0.1.0"
-dependencies = [
- "libc",
- "serde",
- "serde_json",
-]
-
-[[package]]
-name = "vemakuia-clipboard-rs"
-version = "0.1.0"
-dependencies = [
- "libc",
- "png 0.17.16",
- "serde_json",
- "vemakuia-common-rs",
- "x11rb",
- "zbus",
-]
-
-[[package]]
-name = "vemakuia-common-rs"
-version = "0.1.0"
-dependencies = [
- "libc",
- "png 0.17.16",
- "resvg",
- "serde",
- "serde_json",
- "tiny-skia",
- "x11rb",
-]
-
-[[package]]
-name = "vemakuia-desktop-rs"
-version = "0.1.0"
-dependencies = [
- "libc",
- "png 0.17.16",
- "serde_json",
- "vemakuia-common-rs",
- "x11rb",
-]
-
-[[package]]
-name = "vemakuia-devices-rs"
-version = "0.1.0"
-dependencies = [
- "libc",
- "serde",
- "serde_json",
- "vemakuia-common-rs",
- "x11rb",
- "zbus",
-]
-
-[[package]]
-name = "vemakuia-diskmgmt-rs"
-version = "0.1.0"
-dependencies = [
- "libc",
- "serde",
- "serde_json",
- "vemakuia-common-rs",
- "x11rb",
- "zbus",
-]
-
-[[package]]
-name = "vemakuia-dm-rs"
-version = "0.1.0"
-dependencies = [
- "libc",
- "serde",
- "serde_json",
- "vemakuia-greeter-rs",
- "x11rb",
- "zbus",
-]
-
-[[package]]
-name = "vemakuia-edge-grab-rs"
-version = "0.1.0"
-dependencies = [
- "libc",
- "serde_json",
- "vemakuia-common-rs",
- "x11rb",
-]
-
-[[package]]
-name = "vemakuia-explorer-rs"
-version = "0.1.0"
-dependencies = [
- "flate2",
- "image",
- "libc",
- "png 0.17.16",
- "serde_json",
- "vemakuia-archive-core",
- "vemakuia-arcworker-rs",
- "vemakuia-common-rs",
- "vemakuia-ui",
- "x11rb",
- "zeroize",
-]
-
-[[package]]
-name = "vemakuia-filedialog-rs"
-version = "0.1.0"
-dependencies = [
- "image",
- "libc",
- "serde_json",
- "vemakuia-common-rs",
- "x11rb",
- "zbus",
-]
-
-[[package]]
-name = "vemakuia-firewall-rs"
-version = "0.1.0"
-dependencies = [
- "libc",
- "serde",
- "serde_json",
- "vemakuia-common-rs",
- "x11rb",
- "zbus",
-]
-
-[[package]]
-name = "vemakuia-greeter-rs"
-version = "0.1.0"
-dependencies = [
- "image",
- "libc",
- "serde_json",
- "vemakuia-common-rs",
- "x11rb",
-]
-
-[[package]]
-name = "vemakuia-helperd-rs"
-version = "0.1.0"
-dependencies = [
- "libc",
- "serde",
- "serde_json",
- "vemakuia-bpf",
- "vemakuia-btrfs-rs",
- "vemakuia-common-rs",
- "zbus",
-]
-
-[[package]]
-name = "vemakuia-hwsetup-rs"
-version = "0.1.0"
-dependencies = [
- "libc",
- "serde",
- "serde_json",
- "vemakuia-common-rs",
- "zbus",
-]
-
-[[package]]
-name = "vemakuia-lockscreen-rs"
-version = "0.1.0"
-dependencies = [
- "libc",
- "serde",
- "serde_json",
- "vemakuia-common-rs",
- "x11rb",
- "zbus",
-]
-
-[[package]]
-name = "vemakuia-network-agent-rs"
-version = "0.1.0"
-dependencies = [
- "libc",
- "png 0.17.16",
- "serde_json",
- "tiny-skia",
- "vemakuia-common-rs",
- "x11rb",
- "zbus",
-]
-
-[[package]]
-name = "vemakuia-network-rs"
-version = "0.1.0"
-dependencies = [
- "libc",
- "serde",
- "serde_json",
- "vemakuia-common-rs",
- "x11rb",
- "zbus",
-]
-
-[[package]]
-name = "vemakuia-osd-rs"
-version = "0.1.0"
-dependencies = [
- "libc",
- "png 0.17.16",
- "serde",
- "serde_json",
- "swash",
- "tiny-skia",
- "vemakuia-common-rs",
- "x11rb",
- "zbus",
-]
-
-[[package]]
-name = "vemakuia-polkit-agent-rs"
-version = "0.1.0"
-dependencies = [
- "libc",
- "png 0.17.16",
- "serde_json",
- "tiny-skia",
- "vemakuia-common-rs",
- "x11rb",
- "zbus",
-]
-
-[[package]]
-name = "vemakuia-power-rs"
-version = "0.1.0"
-dependencies = [
- "libc",
- "serde",
- "serde_json",
- "vemakuia-common-rs",
- "vemakuia-ui",
- "x11rb",
- "zbus",
-]
-
-[[package]]
-name = "vemakuia-search-ui-rs"
-version = "0.1.0"
-dependencies = [
- "libc",
- "png 0.17.16",
- "serde_json",
- "tiny-skia",
- "vemakuia-common-rs",
- "vemakuia-ui",
- "x11rb",
-]
-
-[[package]]
-name = "vemakuia-searchd-rs"
-version = "0.1.0"
-dependencies = [
- "libc",
- "serde",
- "serde_json",
- "vemakuia-common-rs",
-]
-
-[[package]]
-name = "vemakuia-services-rs"
-version = "0.1.0"
-dependencies = [
- "libc",
- "serde",
- "serde_json",
- "vemakuia-common-rs",
- "x11rb",
- "zbus",
-]
-
-[[package]]
-name = "vemakuia-session-rs"
-version = "0.1.0"
-dependencies = [
- "libc",
- "serde",
- "serde_json",
- "vemakuia-common-rs",
- "x11rb",
-]
-
-[[package]]
-name = "vemakuia-settings-rs"
-version = "0.1.0"
-dependencies = [
- "async-io",
- "libc",
- "png 0.17.16",
- "serde",
- "serde_json",
- "tiny-skia",
- "vemakuia-common-rs",
- "x11rb",
- "zbus",
-]
-
-[[package]]
-name = "vemakuia-setup-rs"
-version = "0.1.0"
-dependencies = [
- "libc",
- "serde",
- "serde_json",
- "vemakuia-btrfs-rs",
- "vemakuia-common-rs",
- "x11rb",
-]
-
-[[package]]
-name = "vemakuia-shell-bin"
-version = "0.1.0"
-dependencies = [
- "libc",
- "vemakuia-accounts-rs",
- "vemakuia-alttab-rs",
- "vemakuia-archive-rs",
- "vemakuia-arcworker-rs",
- "vemakuia-clipboard-rs",
- "vemakuia-common-rs",
- "vemakuia-desktop-rs",
- "vemakuia-devices-rs",
- "vemakuia-diskmgmt-rs",
- "vemakuia-edge-grab-rs",
- "vemakuia-explorer-rs",
- "vemakuia-filedialog-rs",
- "vemakuia-firewall-rs",
- "vemakuia-greeter-rs",
- "vemakuia-hwsetup-rs",
- "vemakuia-lockscreen-rs",
- "vemakuia-network-agent-rs",
- "vemakuia-network-rs",
- "vemakuia-osd-rs",
- "vemakuia-polkit-agent-rs",
- "vemakuia-power-rs",
- "vemakuia-search-ui-rs",
- "vemakuia-searchd-rs",
- "vemakuia-services-rs",
- "vemakuia-settings-rs",
- "vemakuia-shell-rs",
- "vemakuia-snip-rs",
- "vemakuia-sound-rs",
- "vemakuia-startmenu-rs",
- "vemakuia-sysprop-rs",
- "vemakuia-taskbar-rs",
- "vemakuia-taskmgr-rs",
- "vemakuia-terminal-rs",
- "vemakuia-tray-rs",
- "vemakuia-watchers-rs",
- "vemakuia-window-memory-rs",
-]
-
-[[package]]
-name = "vemakuia-shell-rs"
-version = "0.1.0"
-dependencies = [
- "libc",
- "serde",
- "serde_json",
- "vemakuia-common-rs",
- "x11rb",
- "zbus",
-]
-
-[[package]]
-name = "vemakuia-snip-rs"
-version = "0.1.0"
-dependencies = [
- "libc",
- "png 0.17.16",
- "serde_json",
- "vemakuia-common-rs",
- "x11rb",
-]
-
-[[package]]
-name = "vemakuia-sound-rs"
-version = "0.1.0"
-dependencies = [
- "libc",
- "serde_json",
- "vemakuia-common-rs",
- "vemakuia-ui",
- "x11rb",
-]
-
-[[package]]
-name = "vemakuia-splash-rs"
-version = "0.1.0"
-dependencies = [
- "libc",
- "vemakuia-bootlogo",
-]
-
-[[package]]
-name = "vemakuia-startmenu-rs"
-version = "0.1.0"
-dependencies = [
- "libc",
- "png 0.17.16",
- "serde_json",
- "tiny-skia",
- "vemakuia-common-rs",
- "x11rb",
-]
-
-[[package]]
-name = "vemakuia-sysprop-rs"
-version = "0.1.0"
-dependencies = [
- "async-io",
- "libc",
- "serde",
- "serde_json",
- "vemakuia-common-rs",
- "x11rb",
- "zbus",
-]
-
-[[package]]
-name = "vemakuia-taskbar-rs"
-version = "0.1.0"
-dependencies = [
- "libc",
- "png 0.17.16",
- "serde_json",
- "tiny-skia",
- "vemakuia-common-rs",
- "x11rb",
- "zbus",
-]
-
-[[package]]
-name = "vemakuia-taskmgr-rs"
-version = "0.1.0"
-dependencies = [
- "futures-lite",
- "libc",
- "serde_json",
- "tiny-skia",
- "vemakuia-common-rs",
- "vemakuia-ui",
- "x11rb",
- "zbus",
-]
-
-[[package]]
-name = "vemakuia-terminal-rs"
-version = "0.1.0"
-dependencies = [
- "libc",
- "png 0.17.16",
- "serde_json",
- "vemakuia-common-rs",
- "x11rb",
-]
-
-[[package]]
-name = "vemakuia-tray-rs"
-version = "0.1.0"
-dependencies = [
- "libc",
- "serde",
- "serde_json",
- "vemakuia-common-rs",
- "x11rb",
- "zbus",
-]
-
-[[package]]
-name = "vemakuia-ui"
-version = "0.1.0"
-dependencies = [
- "serde_json",
- "vemakuia-common-rs",
- "x11rb",
-]
-
-[[package]]
-name = "vemakuia-watchers-rs"
-version = "0.1.0"
-dependencies = [
- "futures-lite",
- "libc",
- "serde",
- "serde_json",
- "vemakuia-common-rs",
- "x11rb",
- "zbus",
-]
-
-[[package]]
-name = "vemakuia-window-memory-rs"
-version = "0.1.0"
-dependencies = [
- "libc",
- "serde_json",
- "vemakuia-common-rs",
- "x11rb",
-]
-
-[[package]]
-name = "vemakuia-wm-rs"
-version = "0.1.0"
-dependencies = [
- "libc",
- "png 0.17.16",
- "serde",
- "serde_json",
- "vemakuia-common-rs",
- "vemakuia-ui",
- "x11rb",
 ]
 
 [[package]]

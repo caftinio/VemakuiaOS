@@ -1,4 +1,4 @@
-name: Build and Publish VemakuiaOS ISO
+name: Build and Publish ThanksOS ISO
 
 on:
   workflow_dispatch:
@@ -24,7 +24,7 @@ permissions:
 
 jobs:
   build-and-release:
-    name: Build VemakuiaOS Debian ISO Release
+    name: Build ThanksOS Debian ISO Release
     runs-on: ubuntu-24.04
     timeout-minutes: 180
     concurrency:
@@ -46,9 +46,9 @@ jobs:
           chmod +x \
             packaging/debian/build-debs.sh \
             packaging/debian/live-build/build-iso.sh \
-            packaging/debian/live-build/config/hooks/live/0100-vemakuia-live.hook.chroot \
-            packaging/debian/packages/vemakuia-live/usr/libexec/vemakuia-live/* \
-            packaging/debian/packages/vemakuia-live/etc/X11/Xsession.d/*
+            packaging/debian/live-build/config/hooks/live/0100-thanksos-live.hook.chroot \
+            packaging/debian/packages/thanksos-live/usr/libexec/thanksos-live/* \
+            packaging/debian/packages/thanksos-live/etc/X11/Xsession.d/*
 
       - name: Compute and display version
         run: |
@@ -92,13 +92,13 @@ jobs:
               sys.exit("error: could not find version in [workspace.package]")
           manifest.write_text(new_text)
 
-          # Lockfile: every workspace package entry (all named vemakuia-*).
+          # Lockfile: every workspace package entry (all named thanksos-*).
           # Each entry starts with `name`, then `version`. Only those lines change,
           # so `cargo build --locked` still accepts the lockfile.
           lock = pathlib.Path("Cargo.lock")
           lock_text = lock.read_text()
           new_lock, count = re.subn(
-              r'(?m)^(\[\[package\]\]\nname = "vemakuia-[^"]+"\n)version = "[^"]*"',
+              r'(?m)^(\[\[package\]\]\nname = "thanksos-[^"]+"\n)version = "[^"]*"',
               lambda m: f'{m.group(1)}version = "{full}"',
               lock_text,
           )
@@ -130,18 +130,13 @@ jobs:
                 grub-efi-amd64-bin grub-pc-bin dosfstools mtools gtk-update-icon-cache
               curl --proto "=https" --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y --profile minimal --default-toolchain stable
               ./packaging/debian/build-debs.sh
-              rm -rf /tmp/Fluent-icon-theme packaging/debian/live-build/config/includes.chroot/usr/share/icons
-              git clone --depth 1 https://github.com/vinceliuice/Fluent-icon-theme.git /tmp/Fluent-icon-theme
-              mkdir -p packaging/debian/live-build/config/includes.chroot/usr/share/icons
-              bash /tmp/Fluent-icon-theme/install.sh -d packaging/debian/live-build/config/includes.chroot/usr/share/icons standard
-              rm -rf /tmp/Fluent-icon-theme
+              rm -rf packaging/debian/live-build/config/includes.chroot/usr/share/icons
               ./packaging/debian/live-build/build-iso.sh
-              mv -f "packaging/debian/out/vemakuiaos-${VERSION}-debian13-amd64.iso" release-out/
+              mv -f "packaging/debian/out/thanksos-${VERSION}-debian13-amd64.iso" release-out/
               rm -rf packaging/debian/out/stage packaging/debian/out/debs \
                 packaging/debian/live-build/.build packaging/debian/live-build/cache \
                 packaging/debian/live-build/chroot packaging/debian/live-build/binary \
                 packaging/debian/live-build/config/packages.chroot \
-                packaging/debian/live-build/config/includes.chroot/usr/share/icons \
                 target
             '
           df -h
@@ -160,8 +155,8 @@ jobs:
           shopt -s nullglob
           ASSETS=(release-out/*.iso release-out/SHA256SUMS.txt)
           TAG="v$FULL_VERSION"
-          TITLE="VemakuiaOS $FULL_VERSION"
-          NOTES="VemakuiaOS $FULL_VERSION (Debian 13 Trixie amd64 UEFI ISO and SHA256SUMS.txt)."
+          TITLE="ThanksOS $FULL_VERSION"
+          NOTES="ThanksOS $FULL_VERSION (Debian 13 Trixie amd64 UEFI ISO and SHA256SUMS.txt)."
           PRERELEASE_FLAG=""
           if [ "${{ inputs.release_stage }}" != "stable" ]; then
             PRERELEASE_FLAG="--prerelease"

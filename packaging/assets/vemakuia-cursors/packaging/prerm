@@ -1,5 +1,0 @@
-# unregister VEMAKUIA-Cursors x-cursor-theme alternatives
-if [ "$1" = "remove" ] || [ "$1" = "deconfigure" ] || [ "$1" = "failed-upgrade" ]; then
-    update-alternatives --remove x-cursor-theme /usr/share/icons/VEMAKUIA-Cursors/cursor.theme
-    update-alternatives --remove x-cursor-theme /usr/share/icons/VEMAKUIA-Cursors-Dark/cursor.theme
-fi

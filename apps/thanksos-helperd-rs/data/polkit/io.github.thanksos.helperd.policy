@@ -1,0 +1,420 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE policyconfig PUBLIC "-//freedesktop//DTD PolicyKit Policy Configuration 1.0//EN"
+ "http://www.freedesktop.org/standards/PolicyKit/1/policyconfig.dtd">
+<!-- ThanksOS system helper (thanksos-helperd) Polkit actions.
+     Installed to /usr/share/polkit-1/actions/io.github.thanksos.helperd.policy. -->
+<policyconfig>
+  <vendor>ThanksOS</vendor>
+  <icon_name>preferences-system</icon_name>
+
+  <!-- Accounts1 -->
+  <action id="io.github.thanksos.accounts.groups">
+    <description>Change non-privileged user groups</description>
+    <message>Authentication is required to change user group membership</message>
+    <defaults>
+      <allow_any>auth_admin</allow_any>
+      <allow_inactive>auth_admin</allow_inactive>
+      <allow_active>auth_admin_keep</allow_active>
+    </defaults>
+  </action>
+
+  <action id="io.github.thanksos.accounts.admin-groups">
+    <description>Change administrator or privileged user groups</description>
+    <message>Authentication is required to grant or revoke administrator privileges</message>
+    <defaults>
+      <allow_any>auth_admin</allow_any>
+      <allow_inactive>auth_admin</allow_inactive>
+      <allow_active>auth_admin</allow_active>
+    </defaults>
+  </action>
+
+  <action id="io.github.thanksos.accounts.user-flags">
+    <description>Change user account lock or sign-in flags</description>
+    <message>Authentication is required to modify user account flags</message>
+    <defaults>
+      <allow_any>auth_admin</allow_any>
+      <allow_inactive>auth_admin</allow_inactive>
+      <allow_active>auth_admin_keep</allow_active>
+    </defaults>
+  </action>
+
+  <action id="io.github.thanksos.accounts.expire-password">
+    <description>Expire or require password reset on next sign-in</description>
+    <message>Authentication is required to change password expiration</message>
+    <defaults>
+      <allow_any>auth_admin</allow_any>
+      <allow_inactive>auth_admin</allow_inactive>
+      <allow_active>auth_admin_keep</allow_active>
+    </defaults>
+  </action>
+
+  <action id="io.github.thanksos.accounts.keep-files">
+    <description>Transfer a removed user's files to another account</description>
+    <message>Authentication is required to transfer user home files</message>
+    <defaults>
+      <allow_any>auth_admin</allow_any>
+      <allow_inactive>auth_admin</allow_inactive>
+      <allow_active>auth_admin_keep</allow_active>
+    </defaults>
+  </action>
+
+  <!-- ChargeLimit1 -->
+  <action id="io.github.thanksos.chargelimit.set-limit">
+    <description>Set battery charge limit</description>
+    <message>Authentication is required to change the battery charge limit</message>
+    <defaults>
+      <allow_any>auth_admin</allow_any>
+      <allow_inactive>auth_admin</allow_inactive>
+      <allow_active>auth_admin_keep</allow_active>
+    </defaults>
+  </action>
+
+  <action id="io.github.thanksos.chargelimit.cpu-power-unlock">
+    <description>Change CPU power unlock limits</description>
+    <message>Authentication is required to change CPU power limits</message>
+    <defaults>
+      <allow_any>auth_admin</allow_any>
+      <allow_inactive>auth_admin</allow_inactive>
+      <allow_active>auth_admin_keep</allow_active>
+    </defaults>
+  </action>
+
+  <action id="io.github.thanksos.chargelimit.fan-profile">
+    <description>Change laptop thermal and fan profile</description>
+    <message>Authentication is required to change the fan profile</message>
+    <defaults>
+      <allow_any>auth_admin</allow_any>
+      <allow_inactive>auth_admin</allow_inactive>
+      <allow_active>auth_admin_keep</allow_active>
+    </defaults>
+  </action>
+
+  <action id="io.github.thanksos.chargelimit.intel-psr">
+    <description>Toggle Intel Panel Self-Refresh workaround</description>
+    <message>Authentication is required to change Intel PSR display settings</message>
+    <defaults>
+      <allow_any>auth_admin</allow_any>
+      <allow_inactive>auth_admin</allow_inactive>
+      <allow_active>auth_admin_keep</allow_active>
+    </defaults>
+  </action>
+
+  <!-- Cleanup1 -->
+  <action id="io.github.thanksos.cleanup.clean">
+    <description>Clean system caches and temporary files</description>
+    <message>Authentication is required to run system cleanup</message>
+    <defaults>
+      <allow_any>auth_admin</allow_any>
+      <allow_inactive>auth_admin</allow_inactive>
+      <allow_active>auth_admin_keep</allow_active>
+    </defaults>
+  </action>
+
+  <action id="io.github.thanksos.cleanup.kernels">
+    <description>Remove unused system kernels</description>
+    <message>Authentication is required to remove old kernels</message>
+    <defaults>
+      <allow_any>auth_admin</allow_any>
+      <allow_inactive>auth_admin</allow_inactive>
+      <allow_active>auth_admin_keep</allow_active>
+    </defaults>
+  </action>
+
+  <action id="io.github.thanksos.cleanup.journal">
+    <description>Clean old systemd journal logs</description>
+    <message>Authentication is required to trim system logs</message>
+    <defaults>
+      <allow_any>auth_admin</allow_any>
+      <allow_inactive>auth_admin</allow_inactive>
+      <allow_active>auth_admin_keep</allow_active>
+    </defaults>
+  </action>
+
+  <!-- DevMgr1 -->
+  <action id="io.github.thanksos.devmgr.read">
+    <description>Read device manager state</description>
+    <message>Authentication is required to read hardware device state</message>
+    <defaults>
+      <allow_any>auth_admin</allow_any>
+      <allow_inactive>auth_admin</allow_inactive>
+      <allow_active>yes</allow_active>
+    </defaults>
+  </action>
+
+  <action id="io.github.thanksos.devmgr.change">
+    <description>Enable, disable, or configure hardware devices</description>
+    <message>Authentication is required to modify hardware devices</message>
+    <defaults>
+      <allow_any>auth_admin</allow_any>
+      <allow_inactive>auth_admin</allow_inactive>
+      <allow_active>auth_admin_keep</allow_active>
+    </defaults>
+  </action>
+
+  <!-- DiskMgmt1 -->
+  <action id="io.github.thanksos.diskmgmt.read">
+    <description>Read disk and fstab configuration</description>
+    <message>Authentication is required to read disk configuration</message>
+    <defaults>
+      <allow_any>auth_admin</allow_any>
+      <allow_inactive>auth_admin</allow_inactive>
+      <allow_active>yes</allow_active>
+    </defaults>
+  </action>
+
+  <action id="io.github.thanksos.diskmgmt.ntfs-driver">
+    <description>Configure NTFS mount driver settings</description>
+    <message>Authentication is required to change NTFS driver settings</message>
+    <defaults>
+      <allow_any>auth_admin</allow_any>
+      <allow_inactive>auth_admin</allow_inactive>
+      <allow_active>auth_admin_keep</allow_active>
+    </defaults>
+  </action>
+
+  <action id="io.github.thanksos.diskmgmt.fstab">
+    <description>Update filesystem mount entries in /etc/fstab</description>
+    <message>Authentication is required to edit /etc/fstab</message>
+    <defaults>
+      <allow_any>auth_admin</allow_any>
+      <allow_inactive>auth_admin</allow_inactive>
+      <allow_active>auth_admin_keep</allow_active>
+    </defaults>
+  </action>
+
+  <!-- Gpu1 -->
+  <action id="io.github.thanksos.gpu.set-power-limit">
+    <description>Set GPU power limit</description>
+    <message>Authentication is required to change GPU power limits</message>
+    <defaults>
+      <allow_any>auth_admin</allow_any>
+      <allow_inactive>auth_admin</allow_inactive>
+      <allow_active>auth_admin_keep</allow_active>
+    </defaults>
+  </action>
+
+  <action id="io.github.thanksos.gpu.apply-power-plan">
+    <description>Apply GPU and CPU power plan</description>
+    <message>Authentication is required to apply the hardware power plan</message>
+    <defaults>
+      <allow_any>auth_admin</allow_any>
+      <allow_inactive>auth_admin</allow_inactive>
+      <allow_active>auth_admin_keep</allow_active>
+    </defaults>
+  </action>
+
+  <action id="io.github.thanksos.gpu.display-xorg">
+    <description>Write Xorg display configuration</description>
+    <message>Authentication is required to change system Xorg display settings</message>
+    <defaults>
+      <allow_any>auth_admin</allow_any>
+      <allow_inactive>auth_admin</allow_inactive>
+      <allow_active>auth_admin_keep</allow_active>
+    </defaults>
+  </action>
+
+  <action id="io.github.thanksos.gpu.clock-policy">
+    <description>Configure GPU driver tracks and clock policy</description>
+    <message>Authentication is required to change GPU clock or driver policy</message>
+    <defaults>
+      <allow_any>auth_admin</allow_any>
+      <allow_inactive>auth_admin</allow_inactive>
+      <allow_active>auth_admin_keep</allow_active>
+    </defaults>
+  </action>
+
+  <!-- HwSetup1 -->
+  <action id="io.github.thanksos.hwsetup.regdomain">
+    <description>Set wireless regulatory domain country code</description>
+    <message>Authentication is required to change the wireless regulatory country</message>
+    <defaults>
+      <allow_any>auth_admin</allow_any>
+      <allow_inactive>auth_admin</allow_inactive>
+      <allow_active>auth_admin_keep</allow_active>
+    </defaults>
+  </action>
+
+  <!-- Install1 (install.kernels is in io.github.thanksos.install.kernels.policy) -->
+  <action id="io.github.thanksos.install.refresh">
+    <description>Refresh package repositories</description>
+    <message>Authentication is required to refresh package lists</message>
+    <defaults>
+      <allow_any>auth_admin</allow_any>
+      <allow_inactive>auth_admin</allow_inactive>
+      <allow_active>auth_admin_keep</allow_active>
+    </defaults>
+  </action>
+
+  <action id="io.github.thanksos.install.change">
+    <description>Install, update, or remove system packages</description>
+    <message>Authentication is required to install or remove packages</message>
+    <defaults>
+      <allow_any>auth_admin</allow_any>
+      <allow_inactive>auth_admin</allow_inactive>
+      <allow_active>auth_admin_keep</allow_active>
+    </defaults>
+  </action>
+
+  <action id="io.github.thanksos.install.auto">
+    <description>Configure automatic system update settings</description>
+    <message>Authentication is required to change automatic update settings</message>
+    <defaults>
+      <allow_any>auth_admin</allow_any>
+      <allow_inactive>auth_admin</allow_inactive>
+      <allow_active>auth_admin</allow_active>
+    </defaults>
+  </action>
+
+  <!-- Locale1 -->
+  <action id="io.github.thanksos.locale.add">
+    <description>Generate and enable system locales</description>
+    <message>Authentication is required to add system locales</message>
+    <defaults>
+      <allow_any>auth_admin</allow_any>
+      <allow_inactive>auth_admin</allow_inactive>
+      <allow_active>auth_admin_keep</allow_active>
+    </defaults>
+  </action>
+
+  <!-- Restore1 (restore.bootonce is in io.github.thanksos.restore.bootonce.policy) -->
+  <action id="io.github.thanksos.restore.create">
+    <description>Create a system restore point</description>
+    <message>Authentication is required to create a system restore point</message>
+    <defaults>
+      <allow_any>auth_admin</allow_any>
+      <allow_inactive>auth_admin</allow_inactive>
+      <allow_active>auth_admin_keep</allow_active>
+    </defaults>
+  </action>
+
+  <action id="io.github.thanksos.restore.delete">
+    <description>Delete an unpinned system restore point</description>
+    <message>Authentication is required to delete a system restore point</message>
+    <defaults>
+      <allow_any>auth_admin</allow_any>
+      <allow_inactive>auth_admin</allow_inactive>
+      <allow_active>auth_admin_keep</allow_active>
+    </defaults>
+  </action>
+
+  <action id="io.github.thanksos.restore.pin">
+    <description>Pin or unpin a system restore point</description>
+    <message>Authentication is required to pin or unpin a system restore point</message>
+    <defaults>
+      <allow_any>auth_admin</allow_any>
+      <allow_inactive>auth_admin</allow_inactive>
+      <allow_active>auth_admin_keep</allow_active>
+    </defaults>
+  </action>
+
+  <action id="io.github.thanksos.restore.configure">
+    <description>Configure system restore settings</description>
+    <message>Authentication is required to change system restore settings</message>
+    <defaults>
+      <allow_any>auth_admin</allow_any>
+      <allow_inactive>auth_admin</allow_inactive>
+      <allow_active>auth_admin_keep</allow_active>
+    </defaults>
+  </action>
+
+  <action id="io.github.thanksos.restore.restore">
+    <description>Restore the system or delete a protected restore point</description>
+    <message>Authentication is required to restore the system or remove a protected restore point</message>
+    <defaults>
+      <allow_any>auth_admin</allow_any>
+      <allow_inactive>auth_admin</allow_inactive>
+      <allow_active>auth_admin</allow_active>
+    </defaults>
+  </action>
+
+  <!-- SysProp1 -->
+  <action id="io.github.thanksos.sysprop.read">
+    <description>Read system properties and boot configuration</description>
+    <message>Authentication is required to read system properties</message>
+    <defaults>
+      <allow_any>auth_admin</allow_any>
+      <allow_inactive>auth_admin</allow_inactive>
+      <allow_active>yes</allow_active>
+    </defaults>
+  </action>
+
+  <action id="io.github.thanksos.sysprop.system-env">
+    <description>Change standard system environment variables</description>
+    <message>Authentication is required to change system environment variables</message>
+    <defaults>
+      <allow_any>auth_admin</allow_any>
+      <allow_inactive>auth_admin</allow_inactive>
+      <allow_active>auth_admin_keep</allow_active>
+    </defaults>
+  </action>
+
+  <action id="io.github.thanksos.sysprop.system-env-risky">
+    <description>Change loader or session-critical environment variables</description>
+    <message>Authentication is required to change sensitive environment variables</message>
+    <defaults>
+      <allow_any>auth_admin</allow_any>
+      <allow_inactive>auth_admin</allow_inactive>
+      <allow_active>auth_admin</allow_active>
+    </defaults>
+  </action>
+
+  <action id="io.github.thanksos.sysprop.boot">
+    <description>Change system boot menu settings</description>
+    <message>Authentication is required to change boot settings</message>
+    <defaults>
+      <allow_any>auth_admin</allow_any>
+      <allow_inactive>auth_admin</allow_inactive>
+      <allow_active>auth_admin_keep</allow_active>
+    </defaults>
+  </action>
+
+  <action id="io.github.thanksos.sysprop.hostname">
+    <description>Change the computer hostname</description>
+    <message>Authentication is required to change the computer name</message>
+    <defaults>
+      <allow_any>auth_admin</allow_any>
+      <allow_inactive>auth_admin</allow_inactive>
+      <allow_active>auth_admin_keep</allow_active>
+    </defaults>
+  </action>
+
+  <action id="io.github.thanksos.sysprop.hostname-tidy">
+    <description>Tidy /etc/hosts hostname entries</description>
+    <message>Authentication is required to update /etc/hosts</message>
+    <defaults>
+      <allow_any>auth_admin</allow_any>
+      <allow_inactive>auth_admin</allow_inactive>
+      <allow_active>auth_admin_keep</allow_active>
+    </defaults>
+  </action>
+
+  <action id="io.github.thanksos.sysprop.restore">
+    <description>Restore backed up system configuration</description>
+    <message>Authentication is required to restore system configuration</message>
+    <defaults>
+      <allow_any>auth_admin</allow_any>
+      <allow_inactive>auth_admin</allow_inactive>
+      <allow_active>auth_admin_keep</allow_active>
+    </defaults>
+  </action>
+
+  <action id="io.github.thanksos.sysprop.probe">
+    <description>Probe other installed operating systems</description>
+    <message>Authentication is required to scan disks for other operating systems</message>
+    <defaults>
+      <allow_any>auth_admin</allow_any>
+      <allow_inactive>auth_admin</allow_inactive>
+      <allow_active>auth_admin_keep</allow_active>
+    </defaults>
+  </action>
+
+  <action id="io.github.thanksos.sysprop.mitigations">
+    <description>Change CPU security mitigations</description>
+    <message>Authentication is required to modify CPU security mitigations</message>
+    <defaults>
+      <allow_any>auth_admin</allow_any>
+      <allow_inactive>auth_admin</allow_inactive>
+      <allow_active>auth_admin</allow_active>
+    </defaults>
+  </action>
+</policyconfig>

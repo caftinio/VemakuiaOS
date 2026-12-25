@@ -1,8 +1,0 @@
-[Desktop Entry]
-Type=Application
-Name=Settings
-Comment=Configure system, display, network, and personalization
-Exec=vemakuia-settings
-Icon=preferences-system
-Terminal=false
-Categories=Settings;

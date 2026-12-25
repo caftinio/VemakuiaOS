@@ -1,0 +1,13 @@
+Package: thanksos-release
+Version: 2026.12
+Architecture: all
+Maintainer: ThanksOS <thanksos@localhost>
+Depends: base-files (>= 13)
+Section: admin
+Priority: optional
+Multi-Arch: foreign
+Description: ThanksOS release identity
+ Names the system ThanksOS: the os-release and lsb-release files, the
+ console login line (issue, issue.net), and the legal note of the login
+ message. The base-files copies are diverted (dpkg-divert) into
+ /usr/lib/thanksos-release and come back when this package is removed.

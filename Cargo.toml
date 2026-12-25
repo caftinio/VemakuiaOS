@@ -2,73 +2,74 @@
 resolver = "2"
 members = [
     # Shared core crates
-    "crates/vemakuia-common-rs",
-    "crates/vemakuia-cap",
-    "crates/vemakuia-ui",
-    "crates/vemakuia-bootlogo",
-    "crates/vemakuia-btrfs-rs",
-    "crates/vemakuia-bpf",
-    "crates/vemakuia-archive-core",
+    "crates/thanksos-common-rs",
+    "crates/thanksos-cap",
+    "crates/thanksos-ui",
+    "crates/thanksos-bootlogo",
+    "crates/thanksos-btrfs-rs",
+    "crates/thanksos-bpf",
+    "crates/thanksos-archive-core",
 
     # Display manager, session, window manager & boot
-    "apps/vemakuia-dm-rs",
-    "apps/vemakuia-greeter-rs",
-    "apps/vemakuia-session-rs",
-    "apps/vemakuia-wm-rs",
-    "apps/vemakuia-lockscreen-rs",
-    "apps/vemakuia-splash-rs",
-    "apps/vemakuia-bootctl-rs",
+    "apps/thanksos-icons-rs",
+    "apps/thanksos-dm-rs",
+    "apps/thanksos-greeter-rs",
+    "apps/thanksos-session-rs",
+    "apps/thanksos-wm-rs",
+    "apps/thanksos-lockscreen-rs",
+    "apps/thanksos-splash-rs",
+    "apps/thanksos-bootctl-rs",
 
     # Desktop shell surfaces & background watchers
-    "apps/vemakuia-shell-rs",
-    "apps/vemakuia-shell-bin",
-    "apps/vemakuia-desktop-rs",
-    "apps/vemakuia-taskbar-rs",
-    "apps/vemakuia-startmenu-rs",
-    "apps/vemakuia-search-ui-rs",
-    "apps/vemakuia-searchd-rs",
-    "apps/vemakuia-alttab-rs",
-    "apps/vemakuia-osd-rs",
-    "apps/vemakuia-tray-rs",
-    "apps/vemakuia-clipboard-rs",
-    "apps/vemakuia-edge-grab-rs",
-    "apps/vemakuia-window-memory-rs",
-    "apps/vemakuia-watchers-rs",
-    "apps/vemakuia-polkit-agent-rs",
-    "apps/vemakuia-network-agent-rs",
+    "apps/thanksos-shell-rs",
+    "apps/thanksos-shell-bin",
+    "apps/thanksos-desktop-rs",
+    "apps/thanksos-taskbar-rs",
+    "apps/thanksos-startmenu-rs",
+    "apps/thanksos-search-ui-rs",
+    "apps/thanksos-searchd-rs",
+    "apps/thanksos-alttab-rs",
+    "apps/thanksos-osd-rs",
+    "apps/thanksos-tray-rs",
+    "apps/thanksos-clipboard-rs",
+    "apps/thanksos-edge-grab-rs",
+    "apps/thanksos-window-memory-rs",
+    "apps/thanksos-watchers-rs",
+    "apps/thanksos-polkit-agent-rs",
+    "apps/thanksos-network-agent-rs",
 
     # Settings & hardware configuration
-    "apps/vemakuia-settings-rs",
-    "apps/vemakuia-network-rs",
-    "apps/vemakuia-sound-rs",
-    "apps/vemakuia-power-rs",
-    "apps/vemakuia-devices-rs",
-    "apps/vemakuia-accounts-rs",
-    "apps/vemakuia-hwsetup-rs",
+    "apps/thanksos-settings-rs",
+    "apps/thanksos-network-rs",
+    "apps/thanksos-sound-rs",
+    "apps/thanksos-power-rs",
+    "apps/thanksos-devices-rs",
+    "apps/thanksos-accounts-rs",
+    "apps/thanksos-hwsetup-rs",
 
     # User apps & file tools
-    "apps/vemakuia-explorer-rs",
-    "apps/vemakuia-filedialog-rs",
-    "apps/vemakuia-archive-rs",
-    "apps/vemakuia-arcworker-rs",
-    "apps/vemakuia-terminal-rs",
-    "apps/vemakuia-snip-rs",
+    "apps/thanksos-explorer-rs",
+    "apps/thanksos-filedialog-rs",
+    "apps/thanksos-archive-rs",
+    "apps/thanksos-arcworker-rs",
+    "apps/thanksos-terminal-rs",
+    "apps/thanksos-snip-rs",
 
     # Admin tools, security, root helper & installer
-    "apps/vemakuia-helperd-rs",
-    "apps/vemakuia-setup-rs",
-    "apps/vemakuia-taskmgr-rs",
-    "apps/vemakuia-diskmgmt-rs",
-    "apps/vemakuia-services-rs",
-    "apps/vemakuia-firewall-rs",
-    "apps/vemakuia-sysprop-rs",
+    "apps/thanksos-helperd-rs",
+    "apps/thanksos-setup-rs",
+    "apps/thanksos-taskmgr-rs",
+    "apps/thanksos-diskmgmt-rs",
+    "apps/thanksos-services-rs",
+    "apps/thanksos-firewall-rs",
+    "apps/thanksos-sysprop-rs",
 ]
 
 [workspace.package]
 version = "0.1.0"
 edition = "2021"
 license = "Unlicense"
-authors = ["VemakuiaOS Contributors"]
+authors = ["ThanksOS Contributors"]
 
 [workspace.dependencies]
 libc = "0.2"
@@ -89,31 +90,31 @@ codegen-units = 1
 strip = true
 panic = "abort"
 
-[profile.release.package.vemakuia-desktop-rs]
+[profile.release.package.thanksos-desktop-rs]
 opt-level = 3
 
-[profile.release.package.vemakuia-taskmgr-rs]
+[profile.release.package.thanksos-taskmgr-rs]
 opt-level = 3
 
-[profile.release.package.vemakuia-explorer-rs]
+[profile.release.package.thanksos-explorer-rs]
 opt-level = 3
 
-[profile.release.package.vemakuia-settings-rs]
+[profile.release.package.thanksos-settings-rs]
 opt-level = 3
 
-[profile.release.package.vemakuia-terminal-rs]
+[profile.release.package.thanksos-terminal-rs]
 opt-level = 3
 
-[profile.release.package.vemakuia-common-rs]
+[profile.release.package.thanksos-common-rs]
 opt-level = 3
 
-[profile.release.package.vemakuia-archive-core]
+[profile.release.package.thanksos-archive-core]
 opt-level = 3
 
-[profile.release.package.vemakuia-arcworker-rs]
+[profile.release.package.thanksos-arcworker-rs]
 opt-level = 3
 
-[profile.release.package.vemakuia-greeter-rs]
+[profile.release.package.thanksos-greeter-rs]
 opt-level = 3
 
 [profile.release-fast]

@@ -1,8 +1,0 @@
-[Desktop Entry]
-Type=Application
-Name=Snipping Tool
-Comment=Capture screenshots and screen regions
-Exec=vemakuia-snip
-Icon=applets-screenshooter
-Terminal=false
-Categories=Utility;

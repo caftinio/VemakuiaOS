@@ -1,0 +1,12 @@
+# ThanksOS restore points: shipped DISABLED; Configure (schedule daily / weekly) writes the drop-in
+# thanksos-restore-scheduled.timer.d/10-schedule.conf and enables it.
+[Unit]
+Description=Scheduled restore point (ThanksOS)
+
+[Timer]
+OnCalendar=weekly
+RandomizedDelaySec=30min
+Persistent=true
+
+[Install]
+WantedBy=timers.target

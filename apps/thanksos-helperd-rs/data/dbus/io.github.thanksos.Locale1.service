@@ -1,0 +1,5 @@
+[D-BUS Service]
+Name=io.github.thanksos.Locale1
+Exec=/usr/libexec/thanksos/thanksos-helperd --service locale
+User=root
+SystemdService=thanksos-helperd@locale.service

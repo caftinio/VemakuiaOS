@@ -1,0 +1,38 @@
+[package]
+name = "thanksos-watchers-rs"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+authors.workspace = true
+description = "Six drop-in Rust headless background watchers for ThanksOS"
+
+[lib]
+name = "thanksos_watchers_rs"
+path = "src/lib.rs"
+
+[[bin]]
+name = "thanksos-fmproxy-rs"
+path = "src/bin/thanksos-fmproxy-rs.rs"
+
+[[bin]]
+name = "thanksos-powerd-rs"
+path = "src/bin/thanksos-powerd-rs.rs"
+
+[[bin]]
+name = "thanksos-lockscreend-rs"
+path = "src/bin/thanksos-lockscreend-rs.rs"
+
+[[bin]]
+name = "thanksos-devicesd-rs"
+path = "src/bin/thanksos-devicesd-rs.rs"
+
+
+
+[dependencies]
+thanksos-common-rs = { path = "../../crates/thanksos-common-rs" }
+libc.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+x11rb = { workspace = true, features = ["xkb"] }
+zbus.workspace = true
+futures-lite = { version = "2", default-features = false, features = ["std"] }

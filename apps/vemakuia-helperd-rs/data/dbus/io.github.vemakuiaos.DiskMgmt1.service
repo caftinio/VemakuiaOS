@@ -1,5 +1,0 @@
-[D-BUS Service]
-Name=io.github.vemakuiaos.DiskMgmt1
-Exec=/usr/libexec/vemakuia/vemakuia-helperd --service diskmgmt
-User=root
-SystemdService=vemakuia-helperd@diskmgmt.service

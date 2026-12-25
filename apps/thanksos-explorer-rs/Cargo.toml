@@ -1,0 +1,20 @@
+[package]
+name = "thanksos-explorer-rs"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+authors.workspace = true
+description = "Drop-in fast native Rust File Explorer with multi-tab, My PC, Trash, AppImage Allow & Run, and context menus"
+
+[dependencies]
+thanksos-common-rs = { path = "../../crates/thanksos-common-rs" }
+thanksos-ui = { path = "../../crates/thanksos-ui" }
+thanksos-archive-core = { path = "../../crates/thanksos-archive-core" }
+thanksos-arcworker-rs = { path = "../thanksos-arcworker-rs" }
+zeroize = "1.8"
+flate2 = { version = "1.1", default-features = false, features = ["zlib-rs"] }
+image.workspace = true
+libc.workspace = true
+png.workspace = true
+serde_json.workspace = true
+x11rb.workspace = true

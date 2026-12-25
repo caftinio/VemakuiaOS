@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Control Panel
+Comment=Classic system and hardware configuration tools
+Exec=thanksos-settings --page control
+Icon=preferences-system
+Terminal=false
+Categories=System;X-THANKSOS-System;

@@ -1,0 +1,10 @@
+[package]
+name = "thanksos-bpf"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+authors.workspace = true
+description = "Runtime-loaded libbpf bindings shared by ThanksOS BPF users"
+
+[dependencies]
+libc.workspace = true

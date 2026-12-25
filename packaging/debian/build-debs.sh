@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Build all VemakuiaOS Debian (.deb) packages into packaging/debian/out/debs/.
+# Build all ThanksOS Debian (.deb) packages into packaging/debian/out/debs/.
 set -euo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
@@ -45,14 +45,14 @@ if [[ "$SKIP_BUILD" -eq 0 ]]; then
             exit 1
         }
     done
-    echo "==> Building VemakuiaOS Rust workspace (--release, --locked)..."
+    echo "==> Building ThanksOS Rust workspace (--release, --locked)..."
     # --locked: use the exact versions in Cargo.lock. If this fails, Cargo.lock
     # is out of date; update it on purpose, then commit the change.
     (cd "$REPO_ROOT" && cargo build -q --message-format=short --release --workspace --locked)
 fi
 
 BIN_DIR="$REPO_ROOT/target/release"
-for req in vemakuia-shell-bin vemakuia-wm vemakuia-sessiond vemakuia-dm vemakuia-helperd vemakuia-snapshot vemakuia-setup vemakuia-bootctl vemakuia-splash; do
+for req in thanksos-shell-bin thanksos-wm thanksos-sessiond thanksos-dm thanksos-helperd thanksos-snapshot thanksos-setup thanksos-bootctl thanksos-splash; do
     if [[ ! -x "$BIN_DIR/$req" ]]; then
         echo "error: expected binary missing: $BIN_DIR/$req" >&2
         exit 1
@@ -75,15 +75,15 @@ fix_deb_perms() {
     fi
 }
 
-echo "==> Staging vemakuia-shell-rs_${VERSION}_${ARCH}.deb..."
-SHELL_STAGE="$STAGE/vemakuia-shell-rs"
+echo "==> Staging thanksos-shell-rs_${VERSION}_${ARCH}.deb..."
+SHELL_STAGE="$STAGE/thanksos-shell-rs"
 mkdir -p \
     "$SHELL_STAGE/DEBIAN" \
-    "$SHELL_STAGE/usr/lib/vemakuia-os" \
+    "$SHELL_STAGE/usr/lib/thanksos-os" \
     "$SHELL_STAGE/usr/bin" \
-    "$SHELL_STAGE/usr/libexec/vemakuia" \
-    "$SHELL_STAGE/usr/share/vemakuia/locales" \
-    "$SHELL_STAGE/usr/share/vemakuia/settings/settingsicons" \
+    "$SHELL_STAGE/usr/libexec/thanksos" \
+    "$SHELL_STAGE/usr/share/thanksos/locales" \
+    "$SHELL_STAGE/usr/share/thanksos/settings/settingsicons" \
     "$SHELL_STAGE/usr/share/xsessions" \
     "$SHELL_STAGE/usr/share/xgreeters" \
     "$SHELL_STAGE/usr/share/applications" \
@@ -95,57 +95,58 @@ mkdir -p \
     "$SHELL_STAGE/etc/skel/.config/autostart" \
     "$SHELL_STAGE/etc/systemd/journald.conf.d" \
     "$SHELL_STAGE/etc/environment.d" \
-    "$SHELL_STAGE/etc/vemakuia-dm/vemakuia-dm.conf.d" \
+    "$SHELL_STAGE/etc/thanksos-dm/thanksos-dm.conf.d" \
     "$SHELL_STAGE/usr/lib/udev/rules.d"
 
-install -m 0755 "$BIN_DIR/vemakuia-shell-bin" "$SHELL_STAGE/usr/lib/vemakuia-os/vemakuia-shell-bin"
-install -m 0755 "$BIN_DIR/vemakuia-wm" "$SHELL_STAGE/usr/bin/vemakuia-wm"
-install -m 0755 "$BIN_DIR/vemakuia-sessiond" "$SHELL_STAGE/usr/bin/vemakuia-sessiond"
-install -m 0755 "$BIN_DIR/vemakuia-dm" "$SHELL_STAGE/usr/libexec/vemakuia/vemakuia-dm"
-install -m 0755 "$BIN_DIR/vemakuia-helperd" "$SHELL_STAGE/usr/libexec/vemakuia/vemakuia-helperd"
-install -m 0755 "$BIN_DIR/vemakuia-snapshot" "$SHELL_STAGE/usr/libexec/vemakuia/vemakuia-snapshot"
-install -m 0755 "$BIN_DIR/vemakuia-bootctl" "$SHELL_STAGE/usr/libexec/vemakuia/vemakuia-bootctl"
-install -m 0755 "$BIN_DIR/vemakuia-splash" "$SHELL_STAGE/usr/libexec/vemakuia/vemakuia-splash"
+install -m 0755 "$BIN_DIR/thanksos-shell-bin" "$SHELL_STAGE/usr/lib/thanksos-os/thanksos-shell-bin"
+install -m 0755 "$BIN_DIR/thanksos-wm" "$SHELL_STAGE/usr/bin/thanksos-wm"
+install -m 0755 "$BIN_DIR/thanksos-sessiond" "$SHELL_STAGE/usr/bin/thanksos-sessiond"
+install -m 0755 "$BIN_DIR/thanksos-dm" "$SHELL_STAGE/usr/libexec/thanksos/thanksos-dm"
+install -m 0755 "$BIN_DIR/thanksos-helperd" "$SHELL_STAGE/usr/libexec/thanksos/thanksos-helperd"
+install -m 0755 "$BIN_DIR/thanksos-snapshot" "$SHELL_STAGE/usr/libexec/thanksos/thanksos-snapshot"
+install -m 0755 "$BIN_DIR/thanksos-bootctl" "$SHELL_STAGE/usr/libexec/thanksos/thanksos-bootctl"
+install -m 0755 "$BIN_DIR/thanksos-splash" "$SHELL_STAGE/usr/libexec/thanksos/thanksos-splash"
+install -m 0755 "$BIN_DIR/thanksos-icons" "$SHELL_STAGE/usr/bin/thanksos-icons"
 
-"$BIN_DIR/vemakuia-shell-bin" --install-symlinks "$SHELL_STAGE/usr/bin" --target /usr/lib/vemakuia-os/vemakuia-shell-bin
-cp -a "$REPO_ROOT/data/locales/"*.vemakuialang "$SHELL_STAGE/usr/share/vemakuia/locales/"
-cp -a "$REPO_ROOT/data/settingsicons/"* "$SHELL_STAGE/usr/share/vemakuia/settings/settingsicons/"
+"$BIN_DIR/thanksos-shell-bin" --install-symlinks "$SHELL_STAGE/usr/bin" --target /usr/lib/thanksos-os/thanksos-shell-bin
+cp -a "$REPO_ROOT/data/locales/"*.thanksoslang "$SHELL_STAGE/usr/share/thanksos/locales/"
+cp -a "$REPO_ROOT/data/settingsicons/"* "$SHELL_STAGE/usr/share/thanksos/settings/settingsicons/"
 
-install -m 0644 "$REPO_ROOT/apps/vemakuia-archive-rs/data/vemakuia-archive.desktop" "$SHELL_STAGE/usr/share/applications/"
+install -m 0644 "$REPO_ROOT/apps/thanksos-archive-rs/data/thanksos-archive.desktop" "$SHELL_STAGE/usr/share/applications/"
 install -m 0644 "$REPO_ROOT/data/applications/"*.desktop "$SHELL_STAGE/usr/share/applications/"
-mkdir -p "$SHELL_STAGE/usr/libexec/vemakuia"
-cat > "$SHELL_STAGE/usr/libexec/vemakuia/vemakuia-gpu-firstboot" <<'EOF'
+mkdir -p "$SHELL_STAGE/usr/libexec/thanksos"
+cat > "$SHELL_STAGE/usr/libexec/thanksos/thanksos-gpu-firstboot" <<'EOF'
 #!/bin/sh
-# VemakuiaOS hardware setup: gpu-manager first-boot and boot quirks wrapper.
-exec /usr/bin/vemakuia-hwsetup --firstboot "$@"
+# ThanksOS hardware setup: gpu-manager first-boot and boot quirks wrapper.
+exec /usr/bin/thanksos-hwsetup --firstboot "$@"
 EOF
-chmod 0755 "$SHELL_STAGE/usr/libexec/vemakuia/vemakuia-gpu-firstboot"
-install -m 0644 "$REPO_ROOT/apps/vemakuia-dm-rs/data/systemd/vemakuia-dm.service" "$SHELL_STAGE/usr/lib/systemd/system/"
-cp -a "$REPO_ROOT/apps/vemakuia-dm-rs/data/pam.d/"* "$SHELL_STAGE/etc/pam.d/"
-install -m 0644 "$REPO_ROOT/apps/vemakuia-lockscreen-rs/data/pam/vemakuia-lockscreen" "$SHELL_STAGE/etc/pam.d/vemakuia-lockscreen"
+chmod 0755 "$SHELL_STAGE/usr/libexec/thanksos/thanksos-gpu-firstboot"
+install -m 0644 "$REPO_ROOT/apps/thanksos-dm-rs/data/systemd/thanksos-dm.service" "$SHELL_STAGE/usr/lib/systemd/system/"
+cp -a "$REPO_ROOT/apps/thanksos-dm-rs/data/pam.d/"* "$SHELL_STAGE/etc/pam.d/"
+install -m 0644 "$REPO_ROOT/apps/thanksos-lockscreen-rs/data/pam/thanksos-lockscreen" "$SHELL_STAGE/etc/pam.d/thanksos-lockscreen"
 
-cat > "$SHELL_STAGE/etc/vemakuia-dm/vemakuia-dm.conf" <<'EOF'
+cat > "$SHELL_STAGE/etc/thanksos-dm/thanksos-dm.conf" <<'EOF'
 [Seat:*]
-user-session=vemakuia-rust
-greeter-session=vemakuia-greeter
-greeter-user=_vemakuia-dm
+user-session=thanksos-rust
+greeter-session=thanksos-greeter
+greeter-user=_thanksos-dm
 EOF
 
-cat > "$SHELL_STAGE/usr/share/xsessions/vemakuia-rust.desktop" <<'EOF'
+cat > "$SHELL_STAGE/usr/share/xsessions/thanksos-rust.desktop" <<'EOF'
 [Desktop Entry]
-Name=VemakuiaOS
-Comment=VemakuiaOS Pure-Rust X11 Desktop
-Exec=/usr/bin/vemakuia-sessiond --start
+Name=ThanksOS
+Comment=ThanksOS Pure-Rust X11 Desktop
+Exec=/usr/bin/thanksos-sessiond --start
 Type=Application
-DesktopNames=VEMAKUIA
+DesktopNames=THANKSOS
 EOF
-cp "$SHELL_STAGE/usr/share/xsessions/vemakuia-rust.desktop" "$SHELL_STAGE/usr/share/xsessions/vemakuia.desktop"
+cp "$SHELL_STAGE/usr/share/xsessions/thanksos-rust.desktop" "$SHELL_STAGE/usr/share/xsessions/thanksos.desktop"
 
-cat > "$SHELL_STAGE/usr/share/xgreeters/vemakuia-greeter.desktop" <<'EOF'
+cat > "$SHELL_STAGE/usr/share/xgreeters/thanksos-greeter.desktop" <<'EOF'
 [Desktop Entry]
-Name=VemakuiaOS Greeter
-Comment=VemakuiaOS Native Login Screen
-Exec=/usr/bin/vemakuia-greeter
+Name=ThanksOS Greeter
+Comment=ThanksOS Native Login Screen
+Exec=/usr/bin/thanksos-greeter
 Type=Application
 EOF
 
@@ -153,10 +154,10 @@ cp -a "$REPO_ROOT/data/fastboot/package/etc/"* "$SHELL_STAGE/etc/" 2>/dev/null |
 cp -a "$REPO_ROOT/data/fastboot/package/usr/"* "$SHELL_STAGE/usr/" 2>/dev/null || true
 cp "$REPO_ROOT/data/fastboot/package/DEBIAN/triggers" "$SHELL_STAGE/DEBIAN/triggers"
 
-cp -a "$REPO_ROOT/apps/vemakuia-helperd-rs/data/dbus/"*.service "$SHELL_STAGE/usr/share/dbus-1/system-services/"
-cp -a "$REPO_ROOT/apps/vemakuia-helperd-rs/data/memory/"*.service "$SHELL_STAGE/usr/share/dbus-1/system-services/"
-cp -a "$REPO_ROOT/apps/vemakuia-helperd-rs/data/memory/"*.conf "$SHELL_STAGE/usr/share/dbus-1/system.d/"
-for svc_file in "$REPO_ROOT/apps/vemakuia-helperd-rs/data/dbus/"*.service; do
+cp -a "$REPO_ROOT/apps/thanksos-helperd-rs/data/dbus/"*.service "$SHELL_STAGE/usr/share/dbus-1/system-services/"
+cp -a "$REPO_ROOT/apps/thanksos-helperd-rs/data/memory/"*.service "$SHELL_STAGE/usr/share/dbus-1/system-services/"
+cp -a "$REPO_ROOT/apps/thanksos-helperd-rs/data/memory/"*.conf "$SHELL_STAGE/usr/share/dbus-1/system.d/"
+for svc_file in "$REPO_ROOT/apps/thanksos-helperd-rs/data/dbus/"*.service; do
     bus_name="$(basename "$svc_file" .service)"
     cat > "$SHELL_STAGE/usr/share/dbus-1/system.d/${bus_name}.conf" <<DBUSEOF
 <?xml version="1.0" encoding="UTF-8"?>
@@ -175,25 +176,25 @@ for svc_file in "$REPO_ROOT/apps/vemakuia-helperd-rs/data/dbus/"*.service; do
 </busconfig>
 DBUSEOF
 done
-cp -a "$REPO_ROOT/apps/vemakuia-helperd-rs/data/firewall/"*.policy "$SHELL_STAGE/usr/share/polkit-1/actions/"
-cp -a "$REPO_ROOT/apps/vemakuia-helperd-rs/data/install/"*.policy "$SHELL_STAGE/usr/share/polkit-1/actions/"
-cp -a "$REPO_ROOT/apps/vemakuia-helperd-rs/data/memory/"*.policy "$SHELL_STAGE/usr/share/polkit-1/actions/"
-cp -a "$REPO_ROOT/apps/vemakuia-helperd-rs/data/polkit/"*.policy "$SHELL_STAGE/usr/share/polkit-1/actions/"
-cp -a "$REPO_ROOT/apps/vemakuia-helperd-rs/data/snapshot/usr/share/polkit-1/actions/"*.policy "$SHELL_STAGE/usr/share/polkit-1/actions/"
-cp -a "$REPO_ROOT/apps/vemakuia-helperd-rs/data/systemd/"*.service "$SHELL_STAGE/usr/lib/systemd/system/"
-cp -a "$REPO_ROOT/apps/vemakuia-helperd-rs/data/firewall/"*.service "$SHELL_STAGE/usr/lib/systemd/system/"
+cp -a "$REPO_ROOT/apps/thanksos-helperd-rs/data/firewall/"*.policy "$SHELL_STAGE/usr/share/polkit-1/actions/"
+cp -a "$REPO_ROOT/apps/thanksos-helperd-rs/data/install/"*.policy "$SHELL_STAGE/usr/share/polkit-1/actions/"
+cp -a "$REPO_ROOT/apps/thanksos-helperd-rs/data/memory/"*.policy "$SHELL_STAGE/usr/share/polkit-1/actions/"
+cp -a "$REPO_ROOT/apps/thanksos-helperd-rs/data/polkit/"*.policy "$SHELL_STAGE/usr/share/polkit-1/actions/"
+cp -a "$REPO_ROOT/apps/thanksos-helperd-rs/data/snapshot/usr/share/polkit-1/actions/"*.policy "$SHELL_STAGE/usr/share/polkit-1/actions/"
+cp -a "$REPO_ROOT/apps/thanksos-helperd-rs/data/systemd/"*.service "$SHELL_STAGE/usr/lib/systemd/system/"
+cp -a "$REPO_ROOT/apps/thanksos-helperd-rs/data/firewall/"*.service "$SHELL_STAGE/usr/lib/systemd/system/"
 
-cat > "$SHELL_STAGE/etc/systemd/journald.conf.d/10-vemakuia-ram.conf" <<'EOF'
+cat > "$SHELL_STAGE/etc/systemd/journald.conf.d/10-thanksos-ram.conf" <<'EOF'
 [Journal]
 RuntimeMaxUse=16M
 SystemMaxUse=64M
 EOF
 
-cat > "$SHELL_STAGE/etc/environment.d/10-vemakuia-ram.conf" <<'EOF'
+cat > "$SHELL_STAGE/etc/environment.d/10-thanksos-ram.conf" <<'EOF'
 MALLOC_ARENA_MAX=2
 EOF
 
-for opt_svc in vemakuia-searchd vemakuia-clipboard vemakuia-alttab; do
+for opt_svc in thanksos-searchd thanksos-clipboard thanksos-alttab; do
     cat > "$SHELL_STAGE/etc/skel/.config/autostart/${opt_svc}.desktop" <<EOF
 [Desktop Entry]
 Type=Application
@@ -203,14 +204,14 @@ EOF
 done
 
 cat > "$SHELL_STAGE/DEBIAN/control" <<EOF
-Package: vemakuia-shell-rs
+Package: thanksos-shell-rs
 Version: ${VERSION}
 Architecture: ${ARCH}
-Maintainer: VemakuiaOS <vemakuiaos@localhost>
+Maintainer: ThanksOS <thanksos@localhost>
 Depends: libc6, libgcc-s1, libfreetype6, libfontconfig1, libxcursor1, libzstd1, dbus, polkitd | policykit-1
 Section: x11
 Priority: optional
-Description: VemakuiaOS Pure-Rust desktop shell, window manager, and display manager
+Description: ThanksOS Pure-Rust desktop shell, window manager, and display manager
  Multi-call desktop shell binary plus standalone X11 window manager,
  display manager, session supervisor, and system helper daemon.
 EOF
@@ -219,35 +220,35 @@ cat > "$SHELL_STAGE/DEBIAN/postinst" <<'EOF'
 #!/bin/sh
 set -e
 if [ "$1" = "triggered" ]; then
-    if [ -e /etc/vemakuia/boot.toml ] && [ -x /usr/libexec/vemakuia/vemakuia-bootctl ]; then
-        /usr/libexec/vemakuia/vemakuia-bootctl sync || echo "vemakuia-bootctl: sync after $2 failed" >&2
+    if [ -e /etc/thanksos/boot.toml ] && [ -x /usr/libexec/thanksos/thanksos-bootctl ]; then
+        /usr/libexec/thanksos/thanksos-bootctl sync || echo "thanksos-bootctl: sync after $2 failed" >&2
     fi
     exit 0
 fi
-if ! getent passwd _vemakuia-dm >/dev/null 2>&1; then
-    adduser --system --group --no-create-home --home /var/lib/vemakuia-dm --shell /usr/sbin/nologin _vemakuia-dm || true
+if ! getent passwd _thanksos-dm >/dev/null 2>&1; then
+    adduser --system --group --no-create-home --home /var/lib/thanksos-dm --shell /usr/sbin/nologin _thanksos-dm || true
 fi
-mkdir -p /var/lib/vemakuia-dm
-chown _vemakuia-dm:_vemakuia-dm /var/lib/vemakuia-dm || true
+mkdir -p /var/lib/thanksos-dm
+chown _thanksos-dm:_thanksos-dm /var/lib/thanksos-dm || true
 if command -v systemctl >/dev/null 2>&1; then
-    systemctl enable vemakuia-dm.service >/dev/null 2>&1 || true
-    systemctl enable vemakuia-firewall.service >/dev/null 2>&1 || true
+    systemctl enable thanksos-dm.service >/dev/null 2>&1 || true
+    systemctl enable thanksos-firewall.service >/dev/null 2>&1 || true
 fi
 exit 0
 EOF
 fix_deb_perms "$SHELL_STAGE"
-dpkg-deb --root-owner-group --build "$SHELL_STAGE" "$DEBS_OUT/vemakuia-shell-rs_${VERSION}_${ARCH}.deb"
+dpkg-deb --root-owner-group --build "$SHELL_STAGE" "$DEBS_OUT/thanksos-shell-rs_${VERSION}_${ARCH}.deb"
 
-echo "==> Staging vemakuia-setup_${VERSION}_${ARCH}.deb..."
-SETUP_STAGE="$STAGE/vemakuia-setup"
-cp -a "$PKG_SRC/vemakuia-setup" "$SETUP_STAGE"
-mkdir -p "$SETUP_STAGE/usr/libexec/vemakuia" "$SETUP_STAGE/usr/bin"
-install -m 0755 "$BIN_DIR/vemakuia-setup" "$SETUP_STAGE/usr/libexec/vemakuia/vemakuia-setup"
-ln -sf /usr/libexec/vemakuia/vemakuia-setup "$SETUP_STAGE/usr/bin/vemakuia-setup"
+echo "==> Staging thanksos-setup_${VERSION}_${ARCH}.deb..."
+SETUP_STAGE="$STAGE/thanksos-setup"
+cp -a "$PKG_SRC/thanksos-setup" "$SETUP_STAGE"
+mkdir -p "$SETUP_STAGE/usr/libexec/thanksos" "$SETUP_STAGE/usr/bin"
+install -m 0755 "$BIN_DIR/thanksos-setup" "$SETUP_STAGE/usr/libexec/thanksos/thanksos-setup"
+ln -sf /usr/libexec/thanksos/thanksos-setup "$SETUP_STAGE/usr/bin/thanksos-setup"
 fix_deb_perms "$SETUP_STAGE"
-dpkg-deb --root-owner-group --build "$SETUP_STAGE" "$DEBS_OUT/vemakuia-setup_${VERSION}_${ARCH}.deb"
+dpkg-deb --root-owner-group --build "$SETUP_STAGE" "$DEBS_OUT/thanksos-setup_${VERSION}_${ARCH}.deb"
 
-for asset_pkg in vemakuia-backgrounds vemakuia-boot-splash vemakuia-cursors; do
+for asset_pkg in thanksos-backgrounds thanksos-boot-splash thanksos-cursors; do
     echo "==> Staging ${asset_pkg}_${VERSION}_all.deb..."
     ASTAGE="$STAGE/$asset_pkg"
     mkdir -p "$ASTAGE/DEBIAN"
@@ -275,7 +276,7 @@ lines = [
     f"Package: {pkg['name']}",
     f"Version: {ver}",
     f"Architecture: {pkg.get('architecture', 'all')}",
-    "Maintainer: VemakuiaOS <vemakuiaos@localhost>",
+    "Maintainer: ThanksOS <thanksos@localhost>",
     f"Section: {pkg.get('section', 'misc')}",
     "Priority: optional",
 ]
@@ -290,7 +291,7 @@ PY
     dpkg-deb --root-owner-group --build "$ASTAGE" "$DEBS_OUT/${asset_pkg}_${VERSION}_all.deb"
 done
 
-for static_pkg in vemakuia-release vemakuia-live vemakuia-os-desktop; do
+for static_pkg in thanksos-release thanksos-live thanksos-os-desktop; do
     echo "==> Staging ${static_pkg}_${VERSION}_all.deb..."
     PSTAGE="$STAGE/$static_pkg"
     cp -a "$PKG_SRC/$static_pkg" "$PSTAGE"

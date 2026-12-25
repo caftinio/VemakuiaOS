@@ -1,0 +1,14 @@
+Package: thanksos-setup
+Version: 2026.12
+Architecture: amd64
+Maintainer: ThanksOS <thanksos@localhost>
+Depends: libc6, libgcc-s1, libfontconfig1, libfreetype6, libxcursor1, squashfs-tools, rsync, dosfstools, e2fsprogs, cryptsetup, gdisk, parted, fdisk, util-linux, grub2-common, grub-efi-amd64-bin, grub-efi-amd64-signed, shim-signed, efibootmgr, os-prober, initramfs-tools
+Section: admin
+Priority: optional
+Description: ThanksOS installer
+ The native ThanksOS installer (thanksos-setup): partitions the chosen disk
+ (Ext4 root, EFI System Partition, optional LUKS2 encryption), copies the live
+ system, sets up the language, keyboard, time zone and first user, runs the
+ install steps of thanksos-live and installs the UEFI boot loader. Also runs
+ without a window from a JSON plan (--unattended) for VM tests. Live session
+ only: the installer removes this package.

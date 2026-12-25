@@ -1,0 +1,20 @@
+[Unit]
+Description=Detect dual-boot local hardware clock in ThanksOS live session
+ConditionKernelCommandLine=boot=live
+After=local-fs.target
+Before=systemd-timesyncd.service chrony.service
+
+[Service]
+Type=oneshot
+ExecStart=/usr/libexec/thanksos-live/live-rtc
+NoNewPrivileges=yes
+PrivateTmp=yes
+ProtectHome=yes
+PrivateNetwork=yes
+ProtectControlGroups=yes
+RestrictRealtime=yes
+LockPersonality=yes
+MemoryDenyWriteExecute=yes
+
+[Install]
+WantedBy=multi-user.target

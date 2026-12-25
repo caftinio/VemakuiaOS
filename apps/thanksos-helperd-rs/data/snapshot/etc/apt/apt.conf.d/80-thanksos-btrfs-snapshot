@@ -1,0 +1,7 @@
+// ThanksOS: an instant read-only Btrfs snapshot of the system (@) before dpkg changes anything, and a record
+// of what changed after. On ext4 the same file makes the classic restore point. It never stops apt unless
+// "Stop updates when no snapshot can be made" is on, or you are running a trial snapshot (changes would be lost).
+DPkg::Pre-Invoke { "/usr/libexec/thanksos/thanksos-snapshot apt-pre"; };
+DPkg::Pre-Install-Pkgs { "/usr/libexec/thanksos/thanksos-snapshot apt-plan"; };
+DPkg::Tools::Options::/usr/libexec/thanksos/thanksos-snapshot::Version "3";
+DPkg::Post-Invoke { "/usr/libexec/thanksos/thanksos-snapshot apt-post || true"; };

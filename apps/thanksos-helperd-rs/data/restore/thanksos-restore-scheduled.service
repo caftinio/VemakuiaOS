@@ -1,0 +1,11 @@
+# ThanksOS restore points: a Scheduled point (daily / weekly), only when the user chose a schedule in
+# Configure (io.github.thanksos.Restore1 enables the timer).
+[Unit]
+Description=Scheduled restore point (ThanksOS)
+ConditionPathExists=/etc/thanksos-restore/restore.json
+
+[Service]
+Type=oneshot
+ExecStart=/usr/libexec/thanksos/thanksos-helperd --restore-scheduled
+Nice=19
+IOSchedulingClass=idle

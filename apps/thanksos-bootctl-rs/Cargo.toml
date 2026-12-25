@@ -1,0 +1,21 @@
+[package]
+name = "thanksos-bootctl-rs"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+authors.workspace = true
+description = "ThanksOS boot manager: UKI builder, Secure Boot router, systemd-boot entries, boot counting"
+
+[lib]
+name = "thanksos_bootctl"
+path = "src/lib.rs"
+
+[[bin]]
+name = "thanksos-bootctl"
+path = "src/main.rs"
+
+[dependencies]
+thanksos-bootlogo = { path = "../../crates/thanksos-bootlogo", features = ["png"] }
+thanksos-common-rs = { path = "../../crates/thanksos-common-rs" }
+libc.workspace = true
+serde_json.workspace = true

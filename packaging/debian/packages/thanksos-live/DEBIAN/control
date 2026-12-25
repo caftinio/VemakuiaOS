@@ -1,0 +1,18 @@
+Package: thanksos-live
+Version: 2026.12
+Architecture: all
+Maintainer: ThanksOS <thanksos@localhost>
+Depends: thanksos-setup
+Section: admin
+Priority: optional
+Multi-Arch: foreign
+Description: ThanksOS live session parts
+ Only in the live session: the "Install ThanksOS" launcher and its desktop
+ copy, the polkit rule that lets the live user start the installer
+ (thanksos-setup) without a password, the installer steps thanksos-setup runs on the
+ live side (EFI and clock checks, removal of the live parts, the graphics
+ driver choice, the system defaults, the boot entry), the shared EFI folder
+ warning, the display start (every monitor at its native mode and highest
+ refresh rate, left to right, and the HiDPI scale before the desktop paints)
+ and the test hooks of the virtual machine tests. The installer removes this
+ package.

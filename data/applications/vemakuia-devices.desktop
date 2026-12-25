@@ -1,8 +1,0 @@
-[Desktop Entry]
-Type=Application
-Name=Devices & Printers
-Comment=Manage connected hardware devices and printers
-Exec=vemakuia-devices
-Icon=preferences-desktop-peripherals
-Terminal=false
-Categories=Settings;HardwareSettings;X-VEMAKUIA-System;

@@ -1,0 +1,19 @@
+[package]
+name = "thanksos-splash-rs"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+authors.workspace = true
+description = "ThanksOS boot logo painter for /dev/fb* (initramfs and fbdev hotplug)"
+
+[lib]
+name = "thanksos_splash"
+path = "src/lib.rs"
+
+[[bin]]
+name = "thanksos-splash"
+path = "src/main.rs"
+
+[dependencies]
+thanksos-bootlogo = { path = "../../crates/thanksos-bootlogo" }
+libc.workspace = true

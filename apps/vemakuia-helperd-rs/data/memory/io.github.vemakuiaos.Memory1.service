@@ -1,5 +1,0 @@
-[D-BUS Service]
-Name=io.github.vemakuiaos.Memory1
-Exec=/usr/libexec/vemakuia/vemakuia-helperd --service memory
-User=root
-SystemdService=vemakuia-helperd@memory.service

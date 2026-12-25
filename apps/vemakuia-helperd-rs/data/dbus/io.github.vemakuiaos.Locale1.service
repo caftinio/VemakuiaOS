@@ -1,5 +1,0 @@
-[D-BUS Service]
-Name=io.github.vemakuiaos.Locale1
-Exec=/usr/libexec/vemakuia/vemakuia-helperd --service locale
-User=root
-SystemdService=vemakuia-helperd@locale.service

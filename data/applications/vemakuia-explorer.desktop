@@ -1,8 +1,0 @@
-[Desktop Entry]
-Type=Application
-Name=File Explorer
-Comment=Browse files, folders, drives, and network locations
-Exec=vemakuia-explorer %U
-Icon=system-file-manager
-Terminal=false
-Categories=System;FileTools;FileManager;

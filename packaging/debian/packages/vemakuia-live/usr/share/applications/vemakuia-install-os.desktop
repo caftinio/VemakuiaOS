@@ -1,9 +1,0 @@
-[Desktop Entry]
-Type=Application
-Name=Install VemakuiaOS
-Name[uk]=Установити VemakuiaOS
-Comment=Install VemakuiaOS on this computer
-Exec=/usr/libexec/vemakuia-live/install-os
-Icon=drive-harddisk
-Terminal=false
-Categories=System;

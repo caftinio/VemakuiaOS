@@ -1,8 +1,0 @@
-[Desktop Entry]
-Type=Application
-Name=System Properties
-Comment=View system information and performance settings
-Exec=vemakuia-sysprop
-Icon=computer
-Terminal=false
-Categories=Settings;HardwareSettings;

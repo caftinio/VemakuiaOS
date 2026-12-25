@@ -1,0 +1,5 @@
+[D-BUS Service]
+Name=io.github.thanksos.Accounts1
+Exec=/usr/libexec/thanksos/thanksos-helperd --service accounts
+User=root
+SystemdService=thanksos-helperd@accounts.service

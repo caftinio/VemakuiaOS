@@ -1,8 +1,0 @@
-[Desktop Entry]
-Type=Application
-Name=This PC
-Comment=Open drives and system storage overview
-Exec=vemakuia-explorer --this-pc
-Icon=computer
-Terminal=false
-Categories=System;FileTools;FileManager;X-VEMAKUIA-System;

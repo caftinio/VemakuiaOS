@@ -1,0 +1,14 @@
+[package]
+name = "thanksos-btrfs-rs"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+authors.workspace = true
+description = "Btrfs snapshot ioctls, subvolume layout, ESP boot environment and boot counter for ThanksOS"
+
+[lib]
+name = "thanksos_btrfs"
+path = "src/lib.rs"
+
+[dependencies]
+libc.workspace = true

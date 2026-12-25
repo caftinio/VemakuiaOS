@@ -1,0 +1,15 @@
+# thanksos-backgrounds: K2 package description (thanksos-iso's reader; plan 2.3 step 5). The staged files come from
+# `install.py --system --destdir DIR`: artwork/*.png encoded as JPEG and avatars/*/*.png staged at package build time.
+[package]
+name = "thanksos-backgrounds"
+summary = "ThanksOS user avatars"
+description = """User avatars of ThanksOS. ThanksOS ships no wallpaper: the user sets their own picture or solid colour."""
+section = "x11"
+architecture = "all"
+depends = []
+recommends = []
+suggests = []
+conflicts = []
+replaces = []
+provides = []
+version = "auto"

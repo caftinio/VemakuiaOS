@@ -1,0 +1,19 @@
+[package]
+name = "thanksos-taskmgr-rs"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[[bin]]
+name = "thanksos-taskmgr-rs"
+path = "src/main.rs"
+
+[dependencies]
+thanksos-common-rs = { path = "../../crates/thanksos-common-rs" }
+thanksos-ui = { path = "../../crates/thanksos-ui" }
+libc.workspace = true
+serde_json.workspace = true
+x11rb.workspace = true
+tiny-skia.workspace = true
+zbus.workspace = true
+futures-lite = { version = "2", default-features = false, features = ["std"] }

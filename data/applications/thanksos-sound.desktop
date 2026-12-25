@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Sound
+Comment=Adjust audio output, input devices, and volume
+Exec=thanksos-sound
+Icon=multimedia-volume-control
+Terminal=false
+Categories=Settings;HardwareSettings;

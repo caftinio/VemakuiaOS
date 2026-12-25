@@ -1,0 +1,7 @@
+[Desktop Entry]
+Type=Application
+Name=ThanksOS live session
+Name[uk]=Live-сеанс ThanksOS
+Exec=/usr/libexec/thanksos-live/session-start
+NoDisplay=true
+X-GNOME-Autostart-enabled=true

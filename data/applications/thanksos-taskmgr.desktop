@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Task Manager
+Comment=Monitor running processes, performance, and startup
+Exec=thanksos-taskmgr
+Icon=utilities-system-monitor
+Terminal=false
+Categories=System;Monitor;X-THANKSOS-System;

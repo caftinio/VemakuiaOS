@@ -1,8 +1,0 @@
-[Desktop Entry]
-Type=Application
-Name=Control Panel
-Comment=Classic system and hardware configuration tools
-Exec=vemakuia-settings --page control
-Icon=preferences-system
-Terminal=false
-Categories=System;X-VEMAKUIA-System;

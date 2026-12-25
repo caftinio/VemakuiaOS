@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Services
+Comment=Inspect and manage systemd services
+Exec=thanksos-services
+Icon=preferences-system
+Terminal=false
+Categories=System;X-THANKSOS-AdministrativeTools;

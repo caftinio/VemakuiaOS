@@ -1,0 +1,18 @@
+[package]
+name = "thanksos-settings-rs"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+authors.workspace = true
+description = "Fast native Rust THANKSOS Settings & Classic Control Panel System app"
+
+[dependencies]
+thanksos-common-rs = { path = "../../crates/thanksos-common-rs" }
+async-io = "2"
+libc.workspace = true
+png.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+tiny-skia.workspace = true
+x11rb = { workspace = true, features = ["xkb"] }
+zbus.workspace = true

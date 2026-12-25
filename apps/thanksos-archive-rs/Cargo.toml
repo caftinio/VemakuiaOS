@@ -1,0 +1,17 @@
+[package]
+name = "thanksos-archive-rs"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+authors.workspace = true
+description = "THANKSOS Archive: standalone archive viewer"
+
+[dependencies]
+thanksos-archive-core = { path = "../../crates/thanksos-archive-core" }
+thanksos-arcworker-rs = { path = "../thanksos-arcworker-rs" }
+thanksos-common-rs = { path = "../../crates/thanksos-common-rs" }
+thanksos-explorer-rs = { path = "../thanksos-explorer-rs" }
+libc.workspace = true
+serde_json.workspace = true
+x11rb.workspace = true
+zeroize = "1.8"

@@ -1,2 +1,0 @@
-# VemakuiaOS start-up image: repaint the boot logo whenever a GPU driver brings up a new framebuffer.
-SUBSYSTEM=="graphics", KERNEL=="fb[0-9]*", ACTION=="add", RUN+="/usr/bin/vemakuia-splash --once --quiet /dev/%k"

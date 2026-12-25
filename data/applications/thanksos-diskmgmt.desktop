@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Disk Management
+Comment=Inspect disks, partitions, and mount points
+Exec=thanksos-diskmgmt
+Icon=drive-harddisk
+Terminal=false
+Categories=System;X-THANKSOS-AdministrativeTools;

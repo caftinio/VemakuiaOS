@@ -1,0 +1,50 @@
+[package]
+name = "thanksos-shell-bin"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+authors.workspace = true
+description = "BusyBox-style multi-call binary linking ThanksOS Rust apps and daemons"
+
+[[bin]]
+name = "thanksos-shell-bin"
+path = "src/main.rs"
+
+[dependencies]
+libc.workspace = true
+thanksos-common-rs = { path = "../../crates/thanksos-common-rs" }
+thanksos-watchers-rs = { path = "../thanksos-watchers-rs" }
+thanksos-accounts-rs = { path = "../thanksos-accounts-rs" }
+thanksos-alttab-rs = { path = "../thanksos-alttab-rs" }
+thanksos-arcworker-rs = { path = "../thanksos-arcworker-rs" }
+thanksos-archive-rs = { path = "../thanksos-archive-rs" }
+thanksos-clipboard-rs = { path = "../thanksos-clipboard-rs" }
+thanksos-desktop-rs = { path = "../thanksos-desktop-rs" }
+thanksos-devices-rs = { path = "../thanksos-devices-rs" }
+thanksos-diskmgmt-rs = { path = "../thanksos-diskmgmt-rs" }
+thanksos-edge-grab-rs = { path = "../thanksos-edge-grab-rs" }
+thanksos-explorer-rs = { path = "../thanksos-explorer-rs" }
+thanksos-filedialog-rs = { path = "../thanksos-filedialog-rs" }
+thanksos-firewall-rs = { path = "../thanksos-firewall-rs" }
+thanksos-greeter-rs = { path = "../thanksos-greeter-rs" }
+thanksos-hwsetup-rs = { path = "../thanksos-hwsetup-rs" }
+thanksos-lockscreen-rs = { path = "../thanksos-lockscreen-rs" }
+thanksos-network-agent-rs = { path = "../thanksos-network-agent-rs" }
+thanksos-network-rs = { path = "../thanksos-network-rs" }
+thanksos-osd-rs = { path = "../thanksos-osd-rs" }
+thanksos-polkit-agent-rs = { path = "../thanksos-polkit-agent-rs" }
+thanksos-power-rs = { path = "../thanksos-power-rs" }
+thanksos-search-ui-rs = { path = "../thanksos-search-ui-rs" }
+thanksos-searchd-rs = { path = "../thanksos-searchd-rs" }
+thanksos-services-rs = { path = "../thanksos-services-rs" }
+thanksos-settings-rs = { path = "../thanksos-settings-rs" }
+thanksos-shell-rs = { path = "../thanksos-shell-rs" }
+thanksos-snip-rs = { path = "../thanksos-snip-rs" }
+thanksos-sound-rs = { path = "../thanksos-sound-rs" }
+thanksos-startmenu-rs = { path = "../thanksos-startmenu-rs" }
+thanksos-sysprop-rs = { path = "../thanksos-sysprop-rs" }
+thanksos-taskbar-rs = { path = "../thanksos-taskbar-rs" }
+thanksos-taskmgr-rs = { path = "../thanksos-taskmgr-rs" }
+thanksos-terminal-rs = { path = "../thanksos-terminal-rs" }
+thanksos-tray-rs = { path = "../thanksos-tray-rs" }
+thanksos-window-memory-rs = { path = "../thanksos-window-memory-rs" }

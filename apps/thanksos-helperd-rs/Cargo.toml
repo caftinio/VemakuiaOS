@@ -1,0 +1,32 @@
+[package]
+name = "thanksos-helperd-rs"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+authors.workspace = true
+description = "Unified polkit-gated system D-Bus helper for ThanksOS"
+build = "build.rs"
+
+[lib]
+name = "thanksos_helperd_rs"
+path = "src/lib.rs"
+
+[[bin]]
+name = "thanksos-helperd"
+path = "src/main.rs"
+
+[[bin]]
+name = "thanksos-snapshot"
+path = "src/bin/thanksos-snapshot.rs"
+
+[dependencies]
+libc.workspace = true
+thanksos-btrfs-rs = { path = "../../crates/thanksos-btrfs-rs" }
+thanksos-bpf = { path = "../../crates/thanksos-bpf" }
+thanksos-common-rs = { path = "../../crates/thanksos-common-rs" }
+serde.workspace = true
+serde_json.workspace = true
+zbus.workspace = true
+
+[dev-dependencies]
+zbus = { workspace = true, features = ["p2p"] }

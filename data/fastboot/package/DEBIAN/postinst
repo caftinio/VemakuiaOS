@@ -1,12 +1,12 @@
 #!/bin/sh
-# vemakuia-bootctl package: keep the boot partition in step with grub, shim and systemd-boot
+# thanksos-bootctl package: keep the boot partition in step with grub, shim and systemd-boot
 # upgrades (dpkg triggers), stop GRUB upgrades from adding a competing firmware entry, and
 # enable the start-up health units (boot counting would mark every new image bad without them).
 set -e
-UNITS="vemakuia-boot-bless.service vemakuia-boot-heal.service"
+UNITS="thanksos-boot-bless.service thanksos-boot-heal.service"
 case "$1" in
 configure | abort-upgrade | abort-deconfigure | abort-remove)
-	if [ -e /etc/vemakuia/boot.toml ] && grep -qs '^mode *= *"sdboot"' /etc/vemakuia/boot.toml; then
+	if [ -e /etc/thanksos/boot.toml ] && grep -qs '^mode *= *"sdboot"' /etc/thanksos/boot.toml; then
 		if command -v debconf-set-selections >/dev/null 2>&1; then
 			echo "grub-efi-amd64 grub2/update_nvram boolean false" | debconf-set-selections || true
 		fi
@@ -29,8 +29,8 @@ configure | abort-upgrade | abort-deconfigure | abort-remove)
 	fi
 	;;
 triggered)
-	if [ -e /etc/vemakuia/boot.toml ] && [ -x /usr/libexec/vemakuia/vemakuia-bootctl ]; then
-		/usr/libexec/vemakuia/vemakuia-bootctl sync || echo "vemakuia-bootctl: sync after $2 failed" >&2
+	if [ -e /etc/thanksos/boot.toml ] && [ -x /usr/libexec/thanksos/thanksos-bootctl ]; then
+		/usr/libexec/thanksos/thanksos-bootctl sync || echo "thanksos-bootctl: sync after $2 failed" >&2
 	fi
 	;;
 esac

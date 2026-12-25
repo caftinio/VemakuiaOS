@@ -1,0 +1,5 @@
+[D-BUS Service]
+Name=io.github.thanksos.Cleanup1
+Exec=/usr/libexec/thanksos/thanksos-helperd --service cleanup
+User=root
+SystemdService=thanksos-helperd-pkg@cleanup.service

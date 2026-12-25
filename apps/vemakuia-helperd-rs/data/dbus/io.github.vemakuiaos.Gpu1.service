@@ -1,5 +1,0 @@
-[D-BUS Service]
-Name=io.github.vemakuiaos.Gpu1
-Exec=/usr/libexec/vemakuia/vemakuia-helperd --service gpu
-User=root
-SystemdService=vemakuia-helperd@gpu.service

@@ -1,0 +1,15 @@
+[package]
+name = "thanksos-devices-rs"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+authors.workspace = true
+
+[dependencies]
+thanksos-common-rs = { path = "../../crates/thanksos-common-rs" }
+libc.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+# `xkb`: announce XKB so key events carry the active layout group (typing Ukrainian).
+x11rb = { workspace = true, features = ["xkb"] }
+zbus.workspace = true

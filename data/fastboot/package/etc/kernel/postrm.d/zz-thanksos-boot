@@ -1,0 +1,10 @@
+#!/bin/sh
+# ThanksOS: remove a deleted kernel's boot files (kept while a restore snapshot still needs it).
+version="$1"
+[ -n "$version" ] || exit 0
+[ -x /usr/libexec/thanksos/thanksos-bootctl ] || exit 0
+[ -e /etc/thanksos/boot.toml ] || exit 0
+if ! /usr/libexec/thanksos/thanksos-bootctl kernel-removed "$version"; then
+	echo "thanksos-bootctl: could not remove kernel $version from the boot partition" >&2
+fi
+exit 0

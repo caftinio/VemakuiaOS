@@ -1,9 +1,0 @@
-#!/bin/sh
-# VemakuiaOS snapshot boot entries. vemakuia-snapshot writes them to ${prefix}/vemakuia-snapshots.cfg, so a package run
-# never needs update-grub to refresh them. Missing file = no entries.
-set -e
-cat <<'EOT'
-if [ -f "${prefix}/vemakuia-snapshots.cfg" ]; then
-  source "${prefix}/vemakuia-snapshots.cfg"
-fi
-EOT

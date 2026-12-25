@@ -1,0 +1,30 @@
+# ThanksOS restore points: a restore the user scheduled runs here, early at the start, before the desktop and
+# most services. Runs only when a restore is pending or was interrupted (also an instant restore whose swap a
+# power cut stopped: its journal is in the snapshot store); then the computer restarts once
+# more. Kernel parameter thanksos-restore.skip leaves it pending. The boot menu's "restore it now" entry
+# (thanksos.snapshot.mode=promote) makes the running snapshot the system the same way. Shipped disabled: the
+# first scheduled restore enables it (io.github.thanksos.Restore1); btrfs installs have it on.
+[Unit]
+Description=Restore the system to a restore point (ThanksOS)
+DefaultDependencies=no
+Requires=local-fs.target
+After=local-fs.target systemd-remount-fs.service plymouth-start.service
+Before=sysinit.target shutdown.target
+Conflicts=shutdown.target
+ConditionPathExists=|/var/lib/thanksos-restore/pending.json
+ConditionPathExists=|/var/lib/thanksos-restore/running.json
+# The journal of a swap a power cut interrupted lives in the snapshot store, outside both roots.
+ConditionPathExists=|/.snapshots/.tx.json
+ConditionPathExists=|/var/lib/thanksos-restore/snapshots/.tx.json
+ConditionKernelCommandLine=|thanksos.snapshot.mode=promote
+
+[Service]
+Type=oneshot
+ExecStart=/usr/libexec/thanksos/thanksos-helperd --restore-boot
+StandardOutput=journal+console
+StandardError=journal+console
+TimeoutStartSec=infinity
+RemainAfterExit=no
+
+[Install]
+WantedBy=sysinit.target
