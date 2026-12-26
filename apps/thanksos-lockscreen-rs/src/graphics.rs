@@ -80,7 +80,6 @@ fn preset_backdrop_hint(lock_theme: &LockTheme) -> Option<BackdropSource> {
                 None
             }
         }
-        WallpaperPresetHint::LiveScene { .. } => None,
     }
 }
 

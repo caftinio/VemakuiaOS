@@ -1664,7 +1664,6 @@ pub fn execute_power_command(
 fn _describe_hint(h: WallpaperPresetHint) -> &'static str {
     match h {
         WallpaperPresetHint::StaticAsset(_) => "picture",
-        WallpaperPresetHint::LiveScene { .. } => "live",
         WallpaperPresetHint::SolidColor(_) => "color",
     }
 }
