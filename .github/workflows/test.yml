@@ -1,0 +1,61 @@
+name: Test ThanksOS
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: Run all workspace tests
+    runs-on: ubuntu-24.04
+    timeout-minutes: 180
+    concurrency:
+      group: test-${{ github.ref }}
+      cancel-in-progress: false
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Free runner disk space
+        run: |
+          sudo rm -rf /usr/share/dotnet /opt/ghc /usr/local/lib/android /usr/local/share/boost /opt/hostedtoolcache || true
+          docker system prune -af || true
+          df -h
+
+      - name: Run all workspace tests (no crate skipped)
+        run: |
+          mkdir -p test-out
+          docker run --rm --privileged \
+            -e HOME=/root \
+            -e TARGET=debian \
+            -v /dev:/dev \
+            -v "$PWD:/work" \
+            -w /work \
+            debian:trixie \
+            bash -euo pipefail -c '
+              export DEBIAN_FRONTEND=noninteractive
+              export PATH="/root/.cargo/bin:/usr/sbin:/sbin:$PATH"
+              apt-get update
+              apt-get install -y --no-install-recommends \
+                build-essential curl ca-certificates git clang llvm bpftool pkg-config \
+                dpkg-dev python3 python3-pil python3-gi gir1.2-gdkpixbuf-2.0 \
+                librsvg2-common x11-apps gtk-update-icon-cache \
+                libgtk-3-0 libgtk-4-1 libx11-6 libxcb1 libwayland-client0 \
+                zstd xz-utils unzip tar squashfs-tools
+              curl --proto "=https" --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y --profile minimal --default-toolchain stable
+              cargo test --locked --workspace --no-fail-fast -- --test-threads=2 2>&1 | tee test-out/cargo-test.log
+              exit ${PIPESTATUS[0]}
+            '
+
+      - name: Upload test log
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: cargo-test-log
+          path: test-out/cargo-test.log
+          if-no-files-found: ignore
