@@ -2037,6 +2037,7 @@ mod tests {
         hc.on_pointer_motion(600, 1460, t0, MenuLayout::Classic, 50, win_rect, &hbs, &mut hover_idx, &mut flyout, classic_trigger);
         hc.on_pointer_motion(650, 1510, t1, MenuLayout::Classic, 50, win_rect, &hbs, &mut hover_idx, &mut flyout, classic_trigger);
         assert!(hc.pending.is_none(), "first glide step is inside");
+        let t2 = t1 + Duration::from_millis(30);
         hc.on_pointer_motion(560, 1530, t2, MenuLayout::Classic, 50, win_rect, &hbs, &mut hover_idx, &mut flyout, classic_trigger);
         assert_eq!(hc.take_due_op(t2 + Duration::from_millis(55)), Some(PendingHoverOp::CloseFlyout));
     }

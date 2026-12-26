@@ -441,7 +441,6 @@ impl Default for PointerState {
 }
 
 impl PointerState {
-    #[allow(dead_code)]
     fn set(&mut self, x: f32, y: f32, active: bool) {
         if !active {
             self.x = 0.5;
@@ -3240,6 +3239,10 @@ impl SolarSystemEngine {
             show_orbits: true,
             show_asteroids: true,
         }
+    }
+
+    pub fn set_pointer(&mut self, x: f32, y: f32, active: bool) {
+        self.pointer.set(x, y, active);
     }
 
     pub fn set_show_orbits(&mut self, show: bool) {

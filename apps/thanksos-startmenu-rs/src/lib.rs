@@ -7177,7 +7177,7 @@ mod tests {
         let mut sb = None;
         paint_classic(
             &mut surf, &mut eng, &mut icons, &cfg, ThemeMode::Light, (0x00, 0x78, 0xd7), scale,
-            PageMode::Home, "", 0, None, &[], &[], &[], &[], None, 0, None, None, None,
+            PageMode::Home, "", 0, None, &[], &[], &[], None, 0, None, None, None,
             &ClassicDragVisual::default(), None, false, &mut hbs, &mut metrics, &mut sb,
         );
         let places: Vec<(&str, i32, i32)> = hbs
@@ -7230,7 +7230,7 @@ mod tests {
         let mut sb = None;
         crate::render_modern::paint_modern(
             &mut surf, &mut eng, &mut icons, &cfg, ThemeMode::Dark, UiStyle::Modern,
-            (0x00, 0x78, 0xd7), scale, PageMode::Home, "", 0, None, &[], &[], &[], &[],
+            (0x00, 0x78, 0xd7), scale, PageMode::Home, "", 0, None, &[], &[], &[],
             None, None, false, "", 0, None, None, None, true, Some((0, "Power")),
             &crate::render_modern::ModernDragVisual::default(), false, &mut hbs, &mut metrics,
             &mut sb,
@@ -7300,7 +7300,7 @@ mod tests {
             let mut sb = None;
             crate::render_modern::paint_modern(
                 &mut surf, &mut eng, &mut icons, &cfg, ThemeMode::Dark, UiStyle::Modern,
-                (0x00, 0x78, 0xd7), scale, PageMode::Home, "", 0, None, &[], &[], &[], &[],
+                (0x00, 0x78, 0xd7), scale, PageMode::Home, "", 0, None, &[], &[], &[],
                 None, None, false, "", 0, None, None, None, true, tip,
                 &crate::render_modern::ModernDragVisual::default(), false, &mut hbs,
                 &mut metrics, &mut sb,
@@ -9032,7 +9032,6 @@ mod tests {
             &[],
             &[],
             &[],
-            &[],
             None,
             0,
             None,
@@ -9279,7 +9278,7 @@ mod tests {
             let mut sb = None;
             paint_classic_with_tokens(
                 &mut csurf, &mut eng, &mut icons, &cfg_classic, shell_mode, accent, Some(&tok),
-                1.0, PageMode::Home, "", 0, None, &[], &[], &[], &[], None, 0, None, None, None,
+                1.0, PageMode::Home, "", 0, None, &[], &[], &[], None, 0, None, None, None,
                 &ClassicDragVisual::default(), None, false, false, &mut hbs, &mut metrics, &mut sb,
             );
             assert_eq!(px(&csurf, cw - 20, 20), cpal.right_bg, "{id} rendered classic right_bg");
@@ -9295,7 +9294,7 @@ mod tests {
             hbs.clear();
             paint_modern_with_tokens(
                 &mut msurf, &mut eng, &mut icons, &cfg_modern, shell_mode, ui_style, accent,
-                Some(&tok), 1.0, PageMode::Home, "", 0, None, &[], &[], &[], &[], None, None,
+                Some(&tok), 1.0, PageMode::Home, "", 0, None, &[], &[], &[], None, None,
                 false, "", 0, None, None, None, false, None, &ModernDragVisual::default(), false,
                 &mut hbs, &mut metrics, &mut sb,
             );
@@ -9532,7 +9531,6 @@ mod tests {
             "",
             0,
             None,
-            &[],
             &[],
             &[],
             &[],
