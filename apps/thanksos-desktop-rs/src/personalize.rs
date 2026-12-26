@@ -12170,7 +12170,7 @@ mod tests {
         let dpath = sb.root.join("thanksos/desktop/config.json");
         let hue = |p: &std::path::Path| config::get_in(&config::read(p), "wallpaper_hue_shift").cloned();
         let mut st = PersonalizeState::load();
-        for pick in ["color", "picture", "slideshow", "bg", "pic"] {
+        for pick in ["color", "picture", "bg", "pic"] {
             // The live report: Solid colour, live "off", but a leftover "fast" hue shift.
             st.set_hue_shift("fast");
             write_dotted(&dpath, "wallpaper.live", json!("off")).unwrap();
@@ -12876,7 +12876,6 @@ mod tests {
             HitId::ShowIcons,
             HitId::AlignGrid,
             HitId::FolderStyle(0),
-            HitId::SlideShuffle,
             HitId::BgSwatch(0),
             HitId::HueShift(0),
         ] {

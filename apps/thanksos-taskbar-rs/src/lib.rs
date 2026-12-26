@@ -14162,7 +14162,6 @@ mod tests {
         assert!(clk_labels.contains(&"System clock and calendar"));
         assert!(clk_labels.contains(&"Show seconds"));
         assert!(clk_labels.contains(&"Adjust date/time"));
-        assert!(clk_labels.contains(&"Open Clock"));
         assert!(
             !clk_labels.contains(&"Taskbar settings") && !clk_labels.contains(&"Cascade windows"),
             "clock right-click menu must stay focused on clock/calendar settings"

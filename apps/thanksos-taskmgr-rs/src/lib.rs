@@ -9113,7 +9113,7 @@ mod trim_x11_tests {
                 continue;
             }
             let child = Command::new("Xvfb")
-                .args([&format!(":{d}"), "-nolisten", "tcp", "-screen", "0", "320x240x24"])
+                .args([&format!(":{d}"), "-nolisten", "tcp", "-noreset", "-screen", "0", "320x240x24"])
                 .stdin(Stdio::null())
                 .stdout(Stdio::null())
                 .stderr(Stdio::null())
