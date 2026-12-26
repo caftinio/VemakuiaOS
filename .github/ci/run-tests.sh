@@ -33,6 +33,38 @@ su builder -c '
   export LANG=C.UTF-8
   cd /work
   cargo build --locked --workspace
-  cargo test --locked --workspace --no-fail-fast -- --test-threads=2 2>&1 | tee test-out/cargo-test.log
-  exit ${PIPESTATUS[0]}
+  set +e
+  cargo test --locked --workspace --no-fail-fast -- --test-threads=2 > test-out/cargo-test.log 2>&1
+  st=$?
+  set -e
+  python3 - <<'PY'
+import re
+s = open("test-out/cargo-test.log", errors="replace").read()
+s = re.sub(r"\x1b\[[0-9;]*m", "", s)
+lines = s.splitlines()
+out = []
+res = [l.strip() for l in lines if "test result:" in l]
+out.append("test binaries: %d, failed: %d" % (len(res), sum("FAILED" in r for r in res)))
+for r in res:
+    if "FAILED" in r:
+        out.append(r)
+i = 0
+while i < len(lines):
+    l = lines[i]
+    if l.startswith("---- ") and l.endswith(" stdout ----"):
+        out.append("")
+        out.append(l)
+        j = i + 1
+        while j < len(lines) and not lines[j].startswith(("---- ", "failures:")):
+            if lines[j].strip():
+                out.append("  " + lines[j][:400])
+            j += 1
+        i = j
+        continue
+    if l.startswith("error") or l.startswith("warning:"):
+        out.append(l[:400])
+    i += 1
+print("\n".join(out[:2000]))
+PY
+  exit $st
 '
