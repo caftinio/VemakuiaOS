@@ -1,11 +1,11 @@
 // @generated — Extended ThanksOS UI phrase catalog across ALL remaining 45+ GUI apps.
 //
-// Total extended phrases: 12032 (built-in English + Arabic; all other languages load from `.thanksoslang` packs).
+// Total extended phrases: 12035 (built-in English + Arabic; all other languages load from `.thanksoslang` packs).
 
 use super::phrases::PhraseEntry;
 
 /// Total number of extended English UI phrases registered in [`EXT_PHRASES`].
-pub const EXT_PHRASE_COUNT: usize = 12032;
+pub const EXT_PHRASE_COUNT: usize = 12035;
 
 pub(super) const EXT_PHRASES: &[PhraseEntry] = &[
     PhraseEntry {
@@ -15709,6 +15709,10 @@ pub(super) const EXT_PHRASES: &[PhraseEntry] = &[
         ar: "مظهر الأيقونة",
     },
     PhraseEntry {
+        en: "Icon packs",
+        ar: "حزم الأيقونات",
+    },
+    PhraseEntry {
         en: "Icon size (px; 32 small, 48 medium, 96 large)",
         ar: "حجم الأيقونة (بكسل؛ 32 صغير، 48 متوسط، 96 كبير)",
     },
@@ -16295,6 +16299,10 @@ pub(super) const EXT_PHRASES: &[PhraseEntry] = &[
     PhraseEntry {
         en: "Install alongside",
         ar: "التثبيت جنباً إلى جنب",
+    },
+    PhraseEntry {
+        en: "Install an open icon pack and apply it to the whole desktop.",
+        ar: "ثبّت حزمة أيقونات مفتوحة وطبّقها على سطح المكتب بالكامل.",
     },
     PhraseEntry {
         en: "Install downloads from the maker's official HTTPS release, verifies package identity, then runs the usual plan and password.",
@@ -40111,6 +40119,10 @@ pub(super) const EXT_PHRASES: &[PhraseEntry] = &[
     PhraseEntry {
         en: "all lowercase",
         ar: "أحرف صغيرة بالكامل",
+    },
+    PhraseEntry {
+        en: "all running apps switch at once",
+        ar: "تتبدّل كل التطبيقات العاملة دفعةً واحدة",
     },
     PhraseEntry {
         en: "all updates",
