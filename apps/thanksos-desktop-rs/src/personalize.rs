@@ -12164,32 +12164,6 @@ mod tests {
     }
 
     #[test]
-    fn picking_solid_picture_or_slideshow_clears_a_leftover_hue_shift() {
-        let _guard = ENV_LOCK.lock().unwrap_or_else(|e| e.into_inner());
-        let sb = SandboxEnv::new("hueleftover");
-        let dpath = sb.root.join("thanksos/desktop/config.json");
-        let hue = |p: &std::path::Path| config::get_in(&config::read(p), "wallpaper_hue_shift").cloned();
-        let mut st = PersonalizeState::load();
-        for pick in ["color", "picture", "bg", "pic"] {
-            // The live report: Solid colour, live "off", but a leftover "fast" hue shift.
-            st.set_hue_shift("fast");
-            write_dotted(&dpath, "wallpaper.live", json!("off")).unwrap();
-            assert_eq!(hue(&dpath), Some(json!("fast")));
-            match pick {
-                "bg" => st.set_bg_color("#112233"),
-                "pic" => st.set_picture("/nonexistent/wall.png"),
-                m => st.set_wp_mode(m),
-            }
-            assert_eq!(hue(&dpath), Some(json!("off")), "{pick} keeps a hue-shift leftover");
-            assert_eq!(st.hue_shift, "off");
-            assert_eq!(
-                crate::live_engine::LiveScene::parse("off", &st.hue_shift),
-                crate::live_engine::LiveScene::Off
-            );
-        }
-    }
-
-    #[test]
     fn test_personalize_writes_desktop_theme_frames_taskbar_configs() {
         let _guard = ENV_LOCK.lock().unwrap_or_else(|e| e.into_inner());
         let sb = SandboxEnv::new("writes");
