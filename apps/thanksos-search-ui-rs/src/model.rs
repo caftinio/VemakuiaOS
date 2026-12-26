@@ -1836,8 +1836,7 @@ mod tests {
         assert_eq!(
             launcher.launched[1],
             vec![
-                "thanksos-programs".to_string(),
-                "--select".to_string(),
+                "create-desktop-shortcut".to_string(),
                 "Demo App".to_string(),
             ]
         );

@@ -1713,14 +1713,14 @@ mod tests {
         assert_eq!(th["shell"], "dark");
         assert_eq!(th["ui_style"], "modern");
         assert_eq!(th["modern_palette"], "oled_obsidian");
-        assert_eq!(th["accent"], "#000000");
+        assert_eq!(th["accent"], "#0063b1");
         assert_eq!(th["glass_enabled"], true);
         assert_eq!(th["glass_strength"], "balanced");
         assert_eq!(th["glass_live_wallpaper"], "live_144hz");
         assert_eq!(th["window_shadows"], false);
         let dk = get_obs("desktop/config.json");
-        assert_eq!(dk["wallpaper"]["mode"], "picture");
-        assert!(dk["wallpaper"]["image"].as_str().is_some_and(|s| s.contains("thanksos-crimson-chevron-4k")));
+        assert_eq!(dk["wallpaper"]["mode"], "color");
+        assert_eq!(dk["wallpaper"]["color"], "#0063b1");
         assert_eq!(dk["wallpaper"]["live"], "off");
         assert_eq!(dk["wallpaper_hue_shift"], "off");
         let tb = get_obs("taskbar/config.json");

@@ -464,32 +464,31 @@ fn lexical_normalize(p: &Path) -> PathBuf {
 /// Resolve a socket path as far as the filesystem allows: the full path when it exists, else
 /// the canonical parent directory plus the file name, else a lexical normalisation.
 fn resolve_socket_path(p: &Path) -> PathBuf {
-    let mut cur = p.to_path_buf();
-    for _ in 0..16 {
-        if let Ok(c) = fs::canonicalize(&cur) {
+    fn go(p: &Path, depth: u32) -> PathBuf {
+        if depth > 24 {
+            return lexical_normalize(p);
+        }
+        if let Ok(m) = fs::symlink_metadata(p) {
+            if m.file_type().is_symlink() {
+                if let Ok(target) = fs::read_link(p) {
+                    let abs = if target.is_absolute() {
+                        target
+                    } else {
+                        p.parent().unwrap_or(Path::new("/")).join(target)
+                    };
+                    return go(&lexical_normalize(&abs), depth + 1);
+                }
+            }
+        }
+        if let Ok(c) = fs::canonicalize(p) {
             return c;
         }
-        // A dangling symlink still names its target: follow it so a link into the host bus
-        // directory is refused even when the target socket does not exist.
-        match fs::symlink_metadata(&cur) {
-            Ok(m) if m.file_type().is_symlink() => {
-                let Ok(target) = fs::read_link(&cur) else { break };
-                cur = if target.is_absolute() {
-                    target
-                } else {
-                    cur.parent().unwrap_or(Path::new("/")).join(target)
-                };
-            }
-            _ => break,
+        match (p.parent(), p.file_name()) {
+            (Some(parent), Some(name)) if parent != p => go(parent, depth + 1).join(name),
+            _ => lexical_normalize(p),
         }
     }
-    let lex = lexical_normalize(&cur);
-    match (lex.parent(), lex.file_name()) {
-        (Some(dir), Some(name)) => fs::canonicalize(dir)
-            .map(|d| d.join(name))
-            .unwrap_or(lex.clone()),
-        _ => lex,
-    }
+    go(p, 0)
 }
 
 /// True when a socket path is (or resolves into) one of `host_dirs`, or is the very same inode

@@ -122,18 +122,6 @@ impl PinnedDir {
         PathBuf::from(format!("/proc/self/fd/{}/{name}", self.fd.as_raw_fd()))
     }
 
-    fn ctime_matches(now: &libc::stat, seen: &libc::stat) -> bool {
-        #[cfg(all(target_os = "linux", target_env = "gnu"))]
-        {
-            now.st_ctim.tv_sec == seen.st_ctim.tv_sec
-                && now.st_ctim.tv_nsec == seen.st_ctim.tv_nsec
-        }
-        #[cfg(not(all(target_os = "linux", target_env = "gnu")))]
-        {
-            now.st_ctime == seen.st_ctime && now.st_ctime_nsec == seen.st_ctime_nsec
-        }
-    }
-
     /// Unlink `name` only if it is still the inode that was inspected (`seen`).
     fn unlink_if_same(&self, name: &CString, seen: &libc::stat) -> bool {
         match self.lstat(name) {
@@ -143,7 +131,8 @@ impl PinnedDir {
             Some(now)
                 if now.st_dev == seen.st_dev
                     && now.st_ino == seen.st_ino
-                    && ctime_matches(&now, seen) =>
+                    && now.st_ctime == seen.st_ctime
+                    && now.st_ctime_nsec == seen.st_ctime_nsec =>
             {
                 let rc = unsafe { libc::unlinkat(self.fd.as_raw_fd(), name.as_ptr(), 0) };
                 rc == 0 || self.lstat(name).is_none()

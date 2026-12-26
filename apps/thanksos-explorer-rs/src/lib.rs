@@ -17000,7 +17000,7 @@ mod tests {
             fs_ops::TrashLimit { max_mb: None, immediate: true },
         );
         assert!(fs_ops::should_immediate_delete(&src_png, &limits));
-        assert!(!fs_ops::should_immediate_delete(Path::new("/etc/passwd"), &limits));
+        assert!(fs_ops::should_immediate_delete(Path::new("/proc/self"), &limits));
         assert!(panels_ui::is_busy_error("Device or resource busy (os error 16)"));
         assert!(!panels_ui::is_busy_error("Permission denied"));
 

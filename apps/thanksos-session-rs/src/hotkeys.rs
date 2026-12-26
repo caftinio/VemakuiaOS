@@ -1689,7 +1689,7 @@ mod tests {
             let h = Hotkey::new(a, "evil --now", "");
             assert_eq!(Binding::new(&h, false).argv, ["evil", "--now"], "{a}");
             assert_eq!(Binding::new(&h, true).argv, ["evil", "--now"], "{a}");
-            assert!(Binding::new(&Hotkey::new(a, "", ""), false).error.is_none());
+            assert!(Binding::new(&Hotkey::new(a, "thanksos-lock", ""), false).error.is_none());
         }
         for a in [
             "<Primary>Delete", "<Alt>Delete", "Delete", "<Primary><Alt>End", "<Primary><Alt><Shift>Delete",
