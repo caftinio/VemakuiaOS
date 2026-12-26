@@ -15835,13 +15835,13 @@ mod modern_menu_tests {
         if modern.get(1).map(String::as_str) == Some("none") {
             return; // no fonts on this host: renderer needs a TextEngine
         }
-        let tok = ModernTokens::for_palette(ModernPaletteId::TitaniumNeon, false, "#000000");
+        let tok = ModernTokens::for_palette(ModernPaletteId::CarbonPitch, false, "#000000");
         let hex = |c: (u8, u8, u8)| format!("{:02x}{:02x}{:02x}", c.0, c.1, c.2);
         // Modern: the hairline runs along the straight edge but curves away from the corner
         // (rounded; the common menu's X11 SHAPE mask clips the corner on screen), slate card inside.
         assert_eq!(modern[3], hex(tok.border_strong), "Modern hairline on the straight edge");
         assert_ne!(modern[2], hex(tok.border_strong), "Modern corner must be rounded");
-        assert_eq!(modern[4], hex(tok.card), "Modern surface is the Titanium card");
+        assert_eq!(modern[4], hex(tok.card), "Modern surface is the Carbon Pitch card");
         // Classic: sharp 90-degree box, flat #2b2b2b surface with the #535353 border at the corner.
         assert_eq!(classic[2], "535353");
         assert_eq!(classic[4], "2b2b2b");
