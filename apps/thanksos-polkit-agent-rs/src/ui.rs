@@ -318,28 +318,13 @@ impl Palette {
         let light = mode == ThemeMode::Light;
         let norm_accent = theme::parse_hex(accent_hex)
             .unwrap_or_else(|| theme::DEFAULT_ACCENT.to_string());
-        let is_default = norm_accent == "#000000";
 
         let window_bg = if light { hex("#f0f0f0") } else { hex("#202020") };
         let card_bg = if light { hex("#ffffff") } else { hex("#262626") };
         let accent = theme::ensure_visible_on_bg(hex(&norm_accent), window_bg, 3.0);
-        let accent_hover = if is_default {
-            hex("#1a8ae6")
-        } else {
-            hex(&theme::mix_hex(&norm_accent, "#ffffff", 0.14))
-        };
-        let accent_pressed = if is_default {
-            hex("#000000")
-        } else {
-            hex(&theme::mix_hex(&norm_accent, "#000000", 0.22))
-        };
-        let accent_text_bg_hex = if is_default {
-            if light {
-                "#000000".to_string()
-            } else {
-                "#000000".to_string()
-            }
-        } else if light && theme::wcag_contrast(&norm_accent, "#ffffff") < 4.5 {
+        let accent_hover = hex(&theme::mix_hex(&norm_accent, "#ffffff", 0.14));
+        let accent_pressed = hex(&theme::mix_hex(&norm_accent, "#000000", 0.22));
+        let accent_text_bg_hex = if light && theme::wcag_contrast(&norm_accent, "#ffffff") < 4.5 {
             theme::mix_hex(&norm_accent, "#000000", 0.18)
         } else {
             norm_accent.clone()
@@ -361,11 +346,7 @@ impl Palette {
                 text_dim: hex("#575757"),
                 text_faint: hex("#838383"),
                 text_disabled: hex("#6d6d6d"),
-                link: theme::ensure_visible_on_bg(
-                    if is_default { hex("#000000") } else { accent_text_bg },
-                    card_bg,
-                    4.5,
-                ),
+                link: theme::ensure_visible_on_bg(accent_text_bg, card_bg, 4.5),
                 accent,
                 accent_text_bg,
                 accent_text,
@@ -411,11 +392,7 @@ impl Palette {
                 text_dim: hex("#a6a6a6"),
                 text_faint: hex("#7a7a7a"),
                 text_disabled: hex("#6d6d6d"),
-                link: theme::ensure_visible_on_bg(
-                    if is_default { hex("#4cc2ff") } else { accent_hover },
-                    card_bg,
-                    4.5,
-                ),
+                link: theme::ensure_visible_on_bg(accent_hover, card_bg, 4.5),
                 accent,
                 accent_text_bg,
                 accent_text,
@@ -2179,12 +2156,12 @@ mod tests {
 
     #[test]
     fn test_palette_dark_and_light() {
-        let d = Palette::resolve(ThemeMode::Dark, "#000000");
+        let d = Palette::resolve(ThemeMode::Dark, theme::DEFAULT_ACCENT);
         assert_eq!(d.window, (0x20, 0x20, 0x20));
-        assert_eq!(d.accent_text_bg, (0x00, 0x78, 0xd7));
-        let l = Palette::resolve(ThemeMode::Light, "#000000");
+        assert_eq!(d.accent_text_bg, (0x1a, 0x73, 0xb9));
+        let l = Palette::resolve(ThemeMode::Light, theme::DEFAULT_ACCENT);
         assert_eq!(l.window, (0xf0, 0xf0, 0xf0));
-        assert_eq!(l.accent_text_bg, (0x00, 0x67, 0xc0));
+        assert_eq!(l.accent_text_bg, (0, 99, 177));
     }
 
     #[test]

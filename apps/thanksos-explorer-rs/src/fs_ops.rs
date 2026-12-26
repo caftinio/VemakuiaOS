@@ -4163,11 +4163,6 @@ pub fn find_thanksos_binary(names: &[&str]) -> Option<PathBuf> {
     None
 }
 
-pub fn launch_disk_cleanup(_mount: &Path) -> bool {
-    // Disk Cleanup app removed from this system.
-    false
-}
-
 pub fn launch_disk_management(dev: Option<&str>) -> bool {
     let Some(bin) = find_thanksos_binary(&["thanksos-diskmgmt", "thanksos-diskmgmt-rs"]) else {
         return false;

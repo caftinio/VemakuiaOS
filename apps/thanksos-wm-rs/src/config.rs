@@ -799,7 +799,7 @@ mod tests {
             map(json!({"title_active": "bogus"})),
             map(json!({"title_active": "#000000"})),
         ]);
-        assert_eq!(l.title_active, Some((0x00, 0x78, 0xd7)));
+        assert_eq!(l.title_active, Some((0x00, 0x00, 0x00)));
     }
 
     #[test]

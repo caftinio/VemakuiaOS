@@ -126,7 +126,14 @@ impl PinnedDir {
     fn unlink_if_same(&self, name: &CString, seen: &libc::stat) -> bool {
         match self.lstat(name) {
             None => true,
-            Some(now) if now.st_dev == seen.st_dev && now.st_ino == seen.st_ino => {
+            // The inode number alone can be reused right after a delete, so the change time
+            // must match too: a re-created entry is a different entry.
+            Some(now)
+                if now.st_dev == seen.st_dev
+                    && now.st_ino == seen.st_ino
+                    && now.st_ctim.tv_sec == seen.st_ctim.tv_sec
+                    && now.st_ctim.tv_nsec == seen.st_ctim.tv_nsec =>
+            {
                 let rc = unsafe { libc::unlinkat(self.fd.as_raw_fd(), name.as_ptr(), 0) };
                 rc == 0 || self.lstat(name).is_none()
             }

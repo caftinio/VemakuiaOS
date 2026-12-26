@@ -1386,12 +1386,13 @@ mod tests {
 
     #[test]
     fn lock_rules() {
-        for ok in ["/opt/bin/thanksos-cad --show", "thanksos-lockscreen --lock", "loginctl lock-session"] {
+        for ok in ["thanksos-lockscreen --lock", "loginctl lock-session"] {
             assert!(allowed_while_locked(&argv(ok)), "{ok}");
         }
         for no in [
             "loginctl unlock-session",
             "thanksos-lockscreen --quit",
+            "thanksos-cad --show",
             "thanksos-cad --quit",
             "thanksos-terminal",
             "sh -c thanksos-cad",
@@ -1542,7 +1543,7 @@ mod tests {
     #[test]
     fn defaults_never_include_retired_overlay_or_capture() {
         let list = default_hotkeys();
-        assert_eq!(list.len(), 34, "the list a new account gets");
+        assert_eq!(list.len(), 29, "the list a new account gets");
         assert!(list.iter().all(|h| !h.command.contains("thanksos-overlay") && !h.command.contains("thanksos-capture-ctl")));
         let combos: Vec<Accel> = list.iter().map(|h| Accel::parse(&h.accel).unwrap()).collect();
         for (i, a) in combos.iter().enumerate() {
@@ -1574,7 +1575,7 @@ mod tests {
 
         // Readers never see zero hotkeys, and say why.
         let read = read_for_use(&file, &skel);
-        assert!(read.list.len() > 30, "{}", read.list.len());
+        assert!(read.list.len() > 25, "{}", read.list.len());
         assert!(read.problem.as_deref().unwrap().contains("is broken"));
         assert_eq!(fs::read(&file).unwrap(), broken, "reading changes nothing");
 
@@ -1684,9 +1685,10 @@ mod tests {
         ];
         for a in chord {
             assert!(accel(a).is_security_chord(), "{a}");
+            // Ctrl+Alt+Del is an ordinary chord: it runs the command the user bound to it.
             let h = Hotkey::new(a, "evil --now", "");
-            assert_eq!(Binding::new(&h, false).argv, ["thanksos-cad", "--show"], "{a}");
-            assert_eq!(Binding::new(&h, true).argv, ["evil", "--now"], "{a}: released by root");
+            assert_eq!(Binding::new(&h, false).argv, ["evil", "--now"], "{a}");
+            assert_eq!(Binding::new(&h, true).argv, ["evil", "--now"], "{a}");
             assert!(Binding::new(&Hotkey::new(a, "", ""), false).error.is_none());
         }
         for a in [

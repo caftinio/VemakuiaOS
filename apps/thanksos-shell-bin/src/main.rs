@@ -325,7 +325,7 @@ mod tests {
 
     #[test]
     fn test_all_applets_registered_and_unique() {
-        assert_eq!(APPLETS.len(), 69, "expected 69 applets, got {}", APPLETS.len());
+        assert_eq!(APPLETS.len(), 42, "expected 42 applets, got {}", APPLETS.len());
         let mut seen = std::collections::BTreeSet::new();
         for &name in APPLETS {
             assert!(seen.insert(name), "duplicate applet name: {name}");

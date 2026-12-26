@@ -1467,7 +1467,6 @@ pub(crate) fn draw_tab_strip(
 struct DrivePropsLayout {
     tab_rects: Vec<(i32, i32, i32, i32)>,
     label_rect: (i32, i32, i32, i32),
-    cleanup_rect: Option<(i32, i32, i32, i32)>,
     letter_rect: Option<(i32, i32, i32, i32)>,
     mount_rect: Option<(i32, i32, i32, i32)>,
     unlock_rect: Option<(i32, i32, i32, i32)>,
@@ -1725,7 +1724,7 @@ fn paint_drive_properties(
 
                     y = pie_cy + r_out_i + sp(12, scale);
 
-                    // "Drive X:" + "Disk Cleanup" button row
+                    // "Drive X:" label row
                     let drv_lbl = match d.letter {
                         Some(ref lt) => {
                             if i18n::current_locale() == "en" {
@@ -1736,23 +1735,9 @@ fn paint_drive_properties(
                         }
                         None => d.display_name(),
                     };
-                    let cleanup_lbl = i18n::tr("Disk Cleanup");
-                    let cw = dyn_btn_w(text, cleanup_lbl, 114, scale);
-                    let show_cleanup = d.mounted && d.mount_point.is_some() && !d.network;
                     let dlw = text.measure_width(&drv_lbl, 12.0, scale, FontRole::UiBold);
-                    let dlx = if show_cleanup {
-                        (px + (pw - cw - sp(8, scale) - dlw).max(0) / 2).max(px)
-                    } else {
-                        px + (pw - dlw) / 2
-                    };
+                    let dlx = px + (pw - dlw) / 2;
                     draw_text_top(surf, text, &drv_lbl, dlx, y + sp(4, scale), px + pw, 12.0, scale, FontRole::UiBold, pal.text);
-
-                    if show_cleanup {
-                        let ch = sp(25, scale);
-                        let cr = (px + pw - cw, y, cw, ch);
-                        draw_button(surf, text, pal, cr.0, cr.1, cr.2, cr.3, cleanup_lbl, hover_id == 10, false, true, scale);
-                        lay.cleanup_rect = Some(cr);
-                    }
                     y += sp(32, scale);
                 }
             } else {
@@ -2409,8 +2394,6 @@ fn show_drive_properties_modal(
                         1
                     } else if hit_rect(mx, my, lay.cancel_rect) {
                         2
-                    } else if lay.cleanup_rect.is_some_and(|r| hit_rect(mx, my, r)) {
-                        10
                     } else if lay.letter_rect.is_some_and(|r| hit_rect(mx, my, r)) {
                         11
                     } else if lay.mount_rect.is_some_and(|r| hit_rect(mx, my, r)) {
@@ -2449,15 +2432,6 @@ fn show_drive_properties_modal(
                         active_tab = ti;
                         status_note.clear();
                         need_draw = true;
-                    } else if lay.cleanup_rect.is_some_and(|r| hit_rect(mx, my, r)) {
-                        if let Some(ref mp) = d.mount_point {
-                            if fs_ops::launch_disk_cleanup(mp) {
-                                status_note = format!("{}: {}", i18n::tr("Disk Cleanup"), mp.display());
-                            } else {
-                                status_note = format!("thanksos-cleanup: {}", i18n::tr("not installed"));
-                            }
-                            need_draw = true;
-                        }
                     } else if lay.letter_rect.is_some_and(|r| hit_rect(mx, my, r)) {
                         let all: Vec<DriveInfo> = all_local.iter().chain(all_net.iter()).cloned().collect();
                         let dlg_win = dlg.win;

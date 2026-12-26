@@ -197,7 +197,6 @@ fn canonical_key_for_action_id(id: &str, raw_label: &str) -> Option<&'static str
         "eject_drive" => Some("Eject"),
         "change_drive_letter" => Some("Change drive letter..."),
         "open_diskmgmt" => Some("Open in Disk Management"),
-        "disk_cleanup" => Some("Disk Cleanup"),
         "format_drive" => Some("Format..."),
         "wipe_drive" => Some("Clean and Format..."),
         _ => None,

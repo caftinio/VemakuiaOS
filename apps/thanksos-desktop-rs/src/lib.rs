@@ -14932,7 +14932,6 @@ mod tests {
         let pc_labels = top_labels(&build_desktop_item_menu(&st, &pc, false));
         for req in [
             "Open",
-            "Manage",
             "Map network drive...",
             "Disconnect network drive...",
             "Pin to Start",
@@ -15747,7 +15746,7 @@ mod modern_menu_tests {
 
     #[test]
     fn desktop_menu_bg_titanium_vs_classic() {
-        let tok = ModernTokens::for_palette(ModernPaletteId::TitaniumNeon, false, "#000000");
+        let tok = ModernTokens::for_palette(ModernPaletteId::CarbonPitch, false, "#000000");
         let m = desktop_menu_bg_for(Some(&tok), false);
         assert_eq!(m, tok.card);
         assert!(m.2 > m.0, "Titanium slate surface is blue-tinted");

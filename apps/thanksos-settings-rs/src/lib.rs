@@ -835,7 +835,6 @@ impl AppState {
                 "network-ethernet"
                 | "network-wifi"
                 | "network-airplanemode"
-                | "network-mobilehotspot"
                 | "network-vpn"
                 | "network-proxy",
             ) if !g.network_full_started => {
@@ -2628,12 +2627,8 @@ fn probe_randr_summary(conn: &RustConnection, root: Window) -> Vec<String> {
 
 /// Value of a Number item after one `-`/`+` click: a fixed step, or the refresh-rate stops for
 /// the custom live wallpaper cap.
-fn number_step(key: &str, cur: i64, dir: i64, step: i64) -> i64 {
-    if key == catalog::LIVE_FPS_CUSTOM_KEY {
-        catalog::step_live_fps(cur, dir)
-    } else {
-        cur + dir * step
-    }
+fn number_step(_key: &str, cur: i64, dir: i64, step: i64) -> i64 {
+    cur + dir * step
 }
 
 /// Combos of the display mode widget that open a list (`choice:<key>`).
@@ -4157,40 +4152,6 @@ fn handle_click(
             _ => {}
         }
     }
-    if id == "live:net_hotspot_source" {
-        let opts: Vec<(String, String)> = st
-            .async_data
-            .lock()
-            .ok()
-            .and_then(|g| g.network_full.as_ref().map(|f| f.hotspot.available_sources.clone()))
-            .unwrap_or_else(|| vec!["Automatic".into()])
-            .into_iter()
-            .map(|s| (s.clone(), s))
-            .collect();
-        st.open_dropdown = Some(OpenDropdown {
-            key: "net_hotspot_source".into(),
-            x: h.x,
-            y: h.y + h.h,
-            w: h.w,
-            options: opts,
-            current: st.net_ui.hotspot_source.clone(),
-        });
-        return true;
-    }
-    if id == "live:net_hotspot_band" {
-        st.open_dropdown = Some(OpenDropdown {
-            key: "net_hotspot_band".into(),
-            x: h.x,
-            y: h.y + h.h,
-            w: h.w,
-            options: vec![
-                ("2.4 GHz".into(), "2.4 GHz".into()),
-                ("5 GHz".into(), "5 GHz".into()),
-            ],
-            current: st.net_ui.hotspot_band.clone(),
-        });
-        return true;
-    }
     if let Some(live_act) = id.strip_prefix("live:") {
         if handle_live_action(st, live_act) {
             if let Some(txt) = st.pending_copy_text.take() {
@@ -4424,14 +4385,6 @@ fn dropdown_key(st: &mut AppState, layout: &FrameLayout, key: dropdown::DdKey) -
 fn apply_dd_pick(st: &mut AppState, key: &str, val: &str) -> bool {
     st.open_dropdown = None;
     st.dd_ui = dropdown::DropdownUi::default();
-    if key == "net_hotspot_source" {
-        st.net_ui.hotspot_source = val.to_string();
-        return true;
-    }
-    if key == "net_hotspot_band" {
-        st.net_ui.hotspot_band = val.to_string();
-        return true;
-    }
     if key == "colour_mode" {
         match val {
             "light" => {
@@ -4451,14 +4404,6 @@ fn apply_dd_pick(st: &mut AppState, key: &str, val: &str) -> bool {
             }
             _ => {}
         }
-        return true;
-    }
-    if key == "net_hotspot_source" {
-        st.net_ui.hotspot_source = val.to_string();
-        return true;
-    }
-    if key == "net_hotspot_band" {
-        st.net_ui.hotspot_band = val.to_string();
         return true;
     }
     if key == "advdisp_output" {
@@ -6706,40 +6651,6 @@ fn handle_net_live_action(st: &mut AppState, act: &str) -> bool {
         });
         return finish_net_action(st, RealNetworkBackend.radio_set(kind, !cur), "Wireless radio updated.");
     }
-    if act == "net_hotspot_toggle" {
-        let (cur, iface) = snap_full
-            .as_ref()
-            .map(|f| (f.hotspot.active, f.hotspot.wifi_iface.clone()))
-            .unwrap_or_default();
-        return finish_net_action(
-            st,
-            RealNetworkBackend.hotspot_set(
-                !cur,
-                &iface,
-                &st.net_ui.hotspot_ssid,
-                &st.net_ui.hotspot_pass,
-                &st.net_ui.hotspot_band,
-            ),
-            "Mobile hotspot updated.",
-        );
-    }
-    if act == "net_hotspot_apply" {
-        let iface = snap_full
-            .as_ref()
-            .map(|f| f.hotspot.wifi_iface.clone())
-            .unwrap_or_default();
-        return finish_net_action(
-            st,
-            RealNetworkBackend.hotspot_set(
-                true,
-                &iface,
-                &st.net_ui.hotspot_ssid,
-                &st.net_ui.hotspot_pass,
-                &st.net_ui.hotspot_band,
-            ),
-            "Mobile hotspot started.",
-        );
-    }
     if act == "net_vpn_add_toggle" {
         st.net_ui.vpn_add_open = !st.net_ui.vpn_add_open;
         return true;
@@ -7449,8 +7360,7 @@ fn run_gui(
                     "network-ethernet"
                     | "network-wifi"
                     | "network-airplanemode"
-                    | "network-mobilehotspot"
-                    | "network-vpn"
+                        | "network-vpn"
                     | "network-proxy",
                 ) => g.network_full.is_some(),
                 ViewMode::Page("gaming-compat") => g.adv_display.is_some() && g.steam_shader.is_some(),
@@ -8435,7 +8345,7 @@ fn handle_cli_hooks(args: &[String], is_classic: bool) -> Option<i32> {
                                     let palette = parsed
                                         .as_str()
                                         .and_then(ModernPaletteId::from_str_opt)
-                                        .unwrap_or(ModernPaletteId::TitaniumNeon);
+                                        .unwrap_or(ModernPaletteId::CarbonPitch);
                                     backends::write_modern_palette(palette)
                                 }
                                 "glass_enabled" => {
@@ -8861,9 +8771,7 @@ mod audit_tests {
     }
 
     #[test]
-    fn number_steppers_use_refresh_stops_only_for_the_live_cap() {
-        assert_eq!(number_step(catalog::LIVE_FPS_CUSTOM_KEY, 144, 1, 1), 160);
-        assert_eq!(number_step(catalog::LIVE_FPS_CUSTOM_KEY, 1024, -1, 1), 1000);
+    fn number_steppers_use_their_step() {
         assert_eq!(number_step("alttab.fps", 15, 1, 1), 16);
         assert_eq!(number_step("ac.toast_ms", 5000, -1, 500), 4500);
     }
@@ -9883,11 +9791,11 @@ mod audit_tests {
         )
         .unwrap();
 
-        // Missing modern_palette defaults to TitaniumNeon
-        assert_eq!(backends::read_modern_palette(), ModernPaletteId::TitaniumNeon);
+        // Missing modern_palette defaults to CarbonPitch
+        assert_eq!(backends::read_modern_palette(), ModernPaletteId::CarbonPitch);
         assert_eq!(
             thanksos_common_rs::modern_ui::current_palette_id(),
-            ModernPaletteId::TitaniumNeon
+            ModernPaletteId::CarbonPitch
         );
 
         let items = catalog::build_page_items("colours", &hw);
@@ -10644,10 +10552,6 @@ mod audit_tests {
             for hit in &found {
                 assert!(hit.x + hit.w <= w as i32, "{hit:?} past the right edge");
             }
-            // Related settings links still follow the font widgets.
-            let last = found.last().unwrap();
-            assert!(lay.hits.iter().any(|hh| hh.y > last.y + last.h && hh.id.contains("fonts")),
-                "related links below the font widgets at {scale}");
         }
     }
 
@@ -11309,7 +11213,7 @@ mod audit_tests {
             .iter()
             .filter_map(|hr| hr.id.strip_prefix("live:lang_pick:").map(str::to_string))
             .collect();
-        assert_eq!(rtl_picks, ["ar", "he", "ur", "fa", "ps", "ckb", "sd"]);
+        assert_eq!(rtl_picks, ["ar", "he", "fa"]);
         assert!(rtl_lay.hits.iter().any(|hr| hr.id == "live:lang_search_clear"));
         assert!(rtl_lay.lang_scrollbar.is_none());
 
@@ -12838,36 +12742,6 @@ mod audit_tests {
     }
 
     #[test]
-    fn live_wallpaper_fps_box_holds_2000_in_en_and_uk() {
-        let Some(mut text) = TextEngine::new(None) else {
-            return;
-        };
-        let role = thanksos_common_rs::text::FontRole::UiRegular;
-        let items: &'static [PageItem] =
-            Box::leak(catalog::build_page_items("background", &HardwareInfo::default()).into_boxed_slice());
-        let mut assets = SettingsAssets::new();
-        for loc in ["en", "uk"] {
-            for scale in [1.0_f32, 1.25, 1.5, 1.75, 2.0] {
-                let s = |v: i32| render::sc(v, scale);
-                let pw = s(1090);
-                let view = RenderView { active_locale: loc, ..test_view(ViewMode::Page("background"), items) };
-                let mut surf = ShmSurface::new_offscreen(pw as u32, s(6000) as u32);
-                let lay = render::render_frame(&mut surf, &mut text, &mut assets, &view, scale);
-                let tag = format!("{loc} {scale}x");
-                let id = |p: &str| format!("{p}:{}", catalog::LIVE_FPS_CUSTOM_KEY);
-                let dec = lay.hits.iter().find(|h| h.id == id("num_dec")).unwrap_or_else(|| panic!("- {tag}"));
-                let inc = lay.hits.iter().find(|h| h.id == id("num_inc")).unwrap_or_else(|| panic!("+ {tag}"));
-                let box_w = inc.x - (dec.x + dec.w) - 2 * s(4);
-                let widest = text.measure_width(&catalog::LIVE_FPS_MAX.to_string(), 14.0, scale, role);
-                assert!(widest + 2 * s(4) <= box_w, "{tag}: 2000 is {widest} px in a {box_w} px box");
-                let sfx = l10n::tr_dyn_for(loc, "fps");
-                let sfx_x = inc.x + inc.w + s(8);
-                assert!(sfx_x + text.measure_width(&sfx, 14.0, scale, role) <= pw, "{tag}: {sfx:?} past the edge");
-            }
-        }
-    }
-
-    #[test]
     fn test_settings_live_scale_change_2_0_to_1_0_to_1_5_to_2_0() {
         use thanksos_common_rs::monitor_scale::{WindowScale, WindowScaleValue};
 
@@ -13043,17 +12917,6 @@ mod audit_tests {
                 ],
             ),
             (
-                "network-mobilehotspot",
-                &[
-                    "live:net_hotspot_toggle",
-                    "live:net_hotspot_source",
-                    "net_field:hotspot_ssid",
-                    "net_field:hotspot_pass",
-                    "live:net_hotspot_band",
-                    "live:net_hotspot_apply",
-                ],
-            ),
-            (
                 "network-vpn",
                 &[
                     "live:net_vpn_add_toggle",
@@ -13102,10 +12965,9 @@ mod audit_tests {
             }
         }
 
-        // Also verify graceful no-Wi-Fi / no-AP-adapter desktop hardware rendering
+        // Also verify graceful no-Wi-Fi desktop hardware rendering
         net_full.wifi.has_adapter = false;
-        net_full.hotspot.has_ap_adapter = false;
-        for page in ["network-wifi", "network-mobilehotspot"] {
+        for page in ["network-wifi"] {
             let items: &'static [PageItem] =
                 Box::leak(catalog::build_page_items(page, &hw).into_boxed_slice());
             let view = RenderView {

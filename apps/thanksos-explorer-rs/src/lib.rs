@@ -11363,18 +11363,6 @@ fn __thanksos_orig_main() {
                             need_redraw = true;
                         }
                     }
-                    "disk_cleanup" => {
-                        if let Some(drv) = pending_drive_ctx.take() {
-                            if let Some(mp) = drv.mount_point {
-                                if fs_ops::launch_disk_cleanup(&mp) {
-                                    status_notice = Some((format!("Launched Disk Cleanup for {}", drv.name), Instant::now()));
-                                } else {
-                                    status_notice = Some(("thanksos-cleanup not found".into(), Instant::now()));
-                                }
-                                need_redraw = true;
-                            }
-                        }
-                    }
                     "open_diskmgmt" => {
                         if let Some(drv) = pending_drive_ctx.take() {
                             if !fs_ops::launch_disk_management(Some(&drv.dev)) {
@@ -14603,7 +14591,6 @@ mod tests {
             "Open",
             "Open in new window",
             "Pin to Fast Access",
-            "Disk Cleanup",
             "Format...",
             "Change drive letter...",
             "Eject",
@@ -14625,7 +14612,6 @@ mod tests {
         for req in [
             "Format...",
             "Clean and Format...",
-            "Disk Cleanup",
             "Change drive letter...",
             "Eject",
             "Properties",
@@ -17014,7 +17000,7 @@ mod tests {
             fs_ops::TrashLimit { max_mb: None, immediate: true },
         );
         assert!(fs_ops::should_immediate_delete(&src_png, &limits));
-        assert!(!fs_ops::should_immediate_delete(Path::new("/etc/hosts"), &limits));
+        assert!(!fs_ops::should_immediate_delete(Path::new("/etc/passwd"), &limits));
         assert!(panels_ui::is_busy_error("Device or resource busy (os error 16)"));
         assert!(!panels_ui::is_busy_error("Permission denied"));
 

@@ -308,22 +308,36 @@ fn remove_at(parent: RawFd, name: &CStr, rel: &Path, ctx: &mut RemoveCtx<'_>, to
         // 1. Empty the folder: list it completely (and close the listing) first, then delete.
         match open_dir_at(parent, name).and_then(|d| list_names(d.as_raw_fd()).map(|n| (d, n))) {
             Ok((dfd, names)) => {
+                // Delete every other entry even when one entry stays busy, so that only the
+                // busy entry is left for a later retry. The first error is reported after the
+                // scan.
+                let mut kept: Option<RmErr> = None;
                 for n in &names {
                     let child_rel = rel.join(OsStr::from_bytes(n.to_bytes()));
-                    match remove_at(dfd.as_raw_fd(), n, &child_rel, ctx, false) {
-                        Ok(()) => {}
-                        Err(r) if r.cancelled() => return Err(r),
+                    let res = match remove_at(dfd.as_raw_fd(), n, &child_rel, ctx, false) {
                         Err(r) if is_perm(&r.e) && !opened_up => {
                             // A folder without the owner write bit (or a read-only CIFS folder):
                             // open it up, it is being deleted anyway, and try the entry again.
                             opened_up = true;
                             add_owner_bits_at(parent, name, libc::S_IRWXU, true);
-                            remove_at(dfd.as_raw_fd(), n, &child_rel, ctx, false)?;
+                            remove_at(dfd.as_raw_fd(), n, &child_rel, ctx, false)
                         }
-                        // The child already did its own retries: report it (a busy file
-                        // explains a folder that stays non-empty better than ENOTEMPTY).
-                        Err(r) => return Err(r),
+                        other => other,
+                    };
+                    match res {
+                        Ok(()) => {}
+                        Err(r) if r.cancelled() => return Err(r),
+                        Err(r) => {
+                            // The child already did its own retries: keep it (a busy file
+                            // explains a folder that stays non-empty better than ENOTEMPTY).
+                            if kept.is_none() {
+                                kept = Some(r);
+                            }
+                        }
                     }
+                }
+                if let Some(r) = kept {
+                    return Err(r);
                 }
             }
             Err(e) if errno_is(&e, &[libc::ENOENT]) => return Ok(()),

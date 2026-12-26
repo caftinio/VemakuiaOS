@@ -1823,7 +1823,7 @@ mod tests {
         // Dry-run launcher records expected commands without spawning real processes
         let mut launcher = Launcher::new(true);
         assert!(launcher.show_in_folder(&item.desktop));
-        assert!(launcher.uninstall_app(&item));
+        assert!(!launcher.uninstall_app(&item));
         assert!(launcher.create_desktop_shortcut(&item));
         assert_eq!(
             launcher.launched[0],

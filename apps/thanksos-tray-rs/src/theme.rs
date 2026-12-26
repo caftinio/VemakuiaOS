@@ -41,8 +41,8 @@ pub const DARK_PALETTE: TrayPalette = TrayPalette {
     dim2: (0x6e, 0x6e, 0x6e),             // #6e6e6e
     line: (0x3a, 0x3a, 0x3a),             // #3a3a3a
     hover: (0x33, 0x33, 0x33),            // #333333
-    accent: (0x00, 0x78, 0xd7),           // #000000
-    accent_hover: (0x1a, 0x8a, 0xe6),     // #1a8ae6
+    accent: (0x00, 0x63, 0xb1),           // #0063b1
+    accent_hover: (0x1a, 0x7d, 0xc1),     // #1a7dc1
     on_accent: (0xff, 0xff, 0xff),        // #ffffff
     knob: (0xcc, 0xcc, 0xcc),             // #cccccc
     drop: (0x1a, 0x3d, 0x5c),             // #1a3d5c
@@ -107,7 +107,7 @@ mod tests {
         assert_eq!(rgb_to_hex(DARK_PALETTE.dim2), "#6e6e6e");
         assert_eq!(rgb_to_hex(DARK_PALETTE.line), "#3a3a3a");
         assert_eq!(rgb_to_hex(DARK_PALETTE.hover), "#333333");
-        assert_eq!(rgb_to_hex(DARK_PALETTE.accent), "#000000");
+        assert_eq!(rgb_to_hex(DARK_PALETTE.accent), "#0063b1");
         assert_eq!(rgb_to_hex(DARK_PALETTE.drop), "#1a3d5c");
     }
 

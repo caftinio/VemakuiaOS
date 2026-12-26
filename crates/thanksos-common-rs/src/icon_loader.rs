@@ -1887,18 +1887,18 @@ mod tests {
         let icon = decode_svg_bytes(svg, 48).expect("svg decode");
         assert_eq!(icon.w, 48);
         assert_eq!(icon.h, 48);
-        // Center pixel must be #000000 (R=0, G=120, B=215, A=255)
+        // Center pixel keeps the SVG fill #000000 (R=0, G=0, B=0, A=255)
         let ci = (24 * 48 + 24) * 4;
         assert_eq!(icon.rgba[ci], 0);
-        assert_eq!(icon.rgba[ci + 1], 0x78);
-        assert_eq!(icon.rgba[ci + 2], 0xd7);
+        assert_eq!(icon.rgba[ci + 1], 0);
+        assert_eq!(icon.rgba[ci + 2], 0);
         assert_eq!(icon.rgba[ci + 3], 255);
 
         let mut bgra = vec![0u8; 64 * 64 * 4];
         blit_rgba_to_bgra(&mut bgra, 64, 64, 8, 8, &icon);
         let di = (32 * 64 + 32) * 4;
-        assert_eq!(bgra[di], 0xd7); // B
-        assert_eq!(bgra[di + 1], 0x78); // G
+        assert_eq!(bgra[di], 0x00); // B
+        assert_eq!(bgra[di + 1], 0x00); // G
         assert_eq!(bgra[di + 2], 0x00); // R
         assert_eq!(bgra[di + 3], 255);
     }
@@ -1987,12 +1987,13 @@ mod tests {
     fn test_tinted_svg_replaces_current_color() {
         let svg = r##"<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" width="32" height="32"><rect x="4" y="4" width="24" height="24" fill="currentColor"/></svg>"##;
         let mut loader = IconLoader::new();
-        let key = format!("tinted:#000000:{svg}");
+        let key = format!("tinted:{}:{svg}", crate::theme::DEFAULT_ACCENT);
         let pix = loader.load(&key, 32).expect("tinted inline svg");
         let ci = (16 * 32 + 16) * 4;
-        assert_eq!(pix.rgba[ci], 0x00);
-        assert_eq!(pix.rgba[ci + 1], 0x78);
-        assert_eq!(pix.rgba[ci + 2], 0xd7);
+        let (r, g, b) = crate::theme::DEFAULT_ACCENT_RGB;
+        assert_eq!(pix.rgba[ci], r);
+        assert_eq!(pix.rgba[ci + 1], g);
+        assert_eq!(pix.rgba[ci + 2], b);
         assert_eq!(pix.rgba[ci + 3], 255);
     }
 

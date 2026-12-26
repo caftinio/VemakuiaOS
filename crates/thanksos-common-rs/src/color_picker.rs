@@ -1863,9 +1863,9 @@ mod tests {
 
     #[test]
     fn two_way_sync_sv_hue_hex_rgb_and_grayscale_hue_preservation() {
-        let mut st = ColorPickerState::new("#000000");
-        assert_eq!(st.rgb, (0x00, 0x78, 0xd7));
-        assert_eq!(st.valid_hex().as_deref(), Some("#000000"));
+        let mut st = ColorPickerState::new(crate::theme::DEFAULT_ACCENT);
+        assert_eq!(st.rgb, crate::theme::DEFAULT_ACCENT_RGB);
+        assert_eq!(st.valid_hex().as_deref(), Some(crate::theme::DEFAULT_ACCENT));
 
         // Drag SV square out-of-bounds top-left (white) -> clamps to (255, 255, 255) & preserves hue!
         let old_hue = st.hsv.0;
@@ -1912,14 +1912,14 @@ mod tests {
 
         // Revert to initial
         st.revert_to_initial();
-        assert_eq!(st.rgb, (0x00, 0x78, 0xd7));
-        assert_eq!(st.hex_input, "#000000");
+        assert_eq!(st.rgb, crate::theme::DEFAULT_ACCENT_RGB);
+        assert_eq!(st.hex_input, crate::theme::DEFAULT_ACCENT);
     }
 
     #[test]
     fn render_across_all_scales_themes_and_styles() {
         let mut text = TextEngine::new(None).expect("TextEngine");
-        let mut st = ColorPickerState::new("#000000");
+        let mut st = ColorPickerState::new(crate::theme::DEFAULT_ACCENT);
         st.hex_input = "#e85d04".into();
         st.apply_hex_input();
 
@@ -1962,7 +1962,7 @@ mod tests {
                         lay.new_sw_r.x + lay.new_sw_r.w / 2,
                         lay.new_sw_r.y + lay.new_sw_r.h / 2,
                     );
-                    assert_eq!(cur_px, (0x00, 0x78, 0xd7));
+                    assert_eq!(cur_px, crate::theme::DEFAULT_ACCENT_RGB);
                     assert_eq!(new_px, (0xe8, 0x5d, 0x04));
 
                     // Verify Hue bar top (red) vs mid (cyan) are distinct

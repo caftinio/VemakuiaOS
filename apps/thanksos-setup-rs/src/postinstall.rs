@@ -1684,7 +1684,7 @@ mod tests {
         };
         assert_eq!(get("shell/scale.json")["scale"], 2.0);
         let t = get("shell/theme.json");
-        assert_eq!((t["apps"].as_str(), t["shell"].as_str(), t["ui_style"].as_str(), t["accent"].as_str()), (Some("light"), Some("light"), Some("modern"), Some("#000000")));
+        assert_eq!((t["apps"].as_str(), t["shell"].as_str(), t["ui_style"].as_str(), t["accent"].as_str()), (Some("light"), Some("light"), Some("modern"), Some(thanksos_common_rs::theme::DEFAULT_ACCENT)));
         let d = get("settings/display-mode.json");
         assert_eq!(d["backend"], "xrandr");
         assert_eq!(d["output"], "HDMI-A-0", "the primary monitor at the top level");

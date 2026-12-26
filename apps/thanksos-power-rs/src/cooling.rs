@@ -994,7 +994,8 @@ mod ancestry_tests {
         let _ = fs::remove_dir_all(&base);
         // marked shell (300) -> env -i wrapper (400) -> us
         fake_proc(&base, 300, 200, "bash", Some(b"THANKSOS_AGENT_READONLY=1\0HOME=/h\0"), 1000);
-        fake_proc(&base, 200, 100, "systemd", Some(b"HOME=/h\0"), 1000);
+        fake_proc(&base, 200, 1, "systemd", None, 1000);
+        fs::write(base.join("200/cmdline"), b"/usr/lib/systemd/systemd\0--user\0").unwrap();
         fake_proc(&base, 400, 300, "env", Some(b""), 1000);
         assert!(ancestry_is_automation_in(&base, 400));
         // clean session: shell started by the session manager under systemd

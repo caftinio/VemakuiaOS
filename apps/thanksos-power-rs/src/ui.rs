@@ -6837,6 +6837,7 @@ mod tests {
         let mut st = AppState::offline(&opts);
         st.laptop = true;
         st.form_factor = FormFactor::Laptop;
+        st.plans.offered = vec!["performance".into(), "balanced".into(), "power-saver".into()];
         let mut surf = ShmSurface::new_offscreen(1880, 1360);
 
         st.page = Page::Plans;

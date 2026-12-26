@@ -2512,7 +2512,7 @@ mod tests {
         .unwrap();
         assert_eq!(cursor, "thanksos");
 
-        // Light mode + invalid accent falls back cleanly to DEFAULT_ACCENT (#000000)
+        // Light mode + invalid accent falls back cleanly to DEFAULT_ACCENT (#0063b1)
         let light = snap(ThemeMode::Light, "not-a-hex");
         assert_eq!(
             u32::try_from(settings_read_one_from(&light, NS_APPEARANCE, "color-scheme").unwrap())
@@ -2531,9 +2531,10 @@ mod tests {
                 .unwrap()
                 .try_into()
                 .unwrap();
-        assert!((fallback_accent.0 - 0.0).abs() < 1e-6);
-        assert!((fallback_accent.1 - (120.0 / 255.0)).abs() < 1e-6);
-        assert!((fallback_accent.2 - (215.0 / 255.0)).abs() < 1e-6);
+        let (fr, fg, fb) = theme::hex_to_rgb(theme::DEFAULT_ACCENT).unwrap();
+        assert!((fallback_accent.0 - f64::from(fr) / 255.0).abs() < 1e-6);
+        assert!((fallback_accent.1 - f64::from(fg) / 255.0).abs() < 1e-6);
+        assert!((fallback_accent.2 - f64::from(fb) / 255.0).abs() < 1e-6);
     }
 
     #[test]

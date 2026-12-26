@@ -13389,19 +13389,19 @@ mod tests {
         let lay = compute_horizontal_layout(&cfg, 3840, 80, 2.0, 4, 0, false);
         assert_eq!(lay.start, [0, 0, 100, 80]);
         assert_eq!(lay.search, Some([100, 0, 96, 80]));
-        assert_eq!(lay.taskview, Some([196, 0, 96, 80]));
+        assert_eq!(lay.taskview, None, "no Task View button");
         assert_eq!(lay.peek, [3828, 0, 12, 80]);
-        assert_eq!(lay.actioncenter, Some([3734, 0, 94, 80]));
-        assert_eq!(lay.clock, Some([3578, 0, 156, 80]));
-        assert_eq!(lay.layout_ind, Some([3512, 0, 66, 80]));
-        assert_eq!(lay.volume, Some([3464, 0, 48, 80]));
-        assert_eq!(lay.network, Some([3416, 0, 48, 80]));
+        assert_eq!(lay.actioncenter, None, "no Action Center button");
+        assert_eq!(lay.clock, Some([3672, 0, 156, 80]));
+        assert_eq!(lay.layout_ind, Some([3606, 0, 66, 80]));
+        assert_eq!(lay.volume, Some([3558, 0, 48, 80]));
+        assert_eq!(lay.network, Some([3510, 0, 48, 80]));
     }
 
     #[test]
     fn test_live_color_resolution_dark_light_custom_and_accent() {
         let none_cols = TaskbarColors::default();
-        // 1. Dark Classic default = #101010
+        // 1. Dark Classic default = pure black taskbar
         let p_dark = ResolvedPalette::resolve(
             ThemeMode::Dark,
             BarStyle::Classic,
@@ -13410,7 +13410,7 @@ mod tests {
             None,
             &none_cols,
         );
-        assert_eq!(p_dark.bar_bg, (0x10, 0x10, 0x10));
+        assert_eq!(p_dark.bar_bg, (0x00, 0x00, 0x00));
 
         // 2. Light Classic default = #eeeeee (clean crisp light taskbar)
         let p_light = ResolvedPalette::resolve(
@@ -14123,7 +14123,6 @@ mod tests {
             .collect();
         for want in [
             "Search",
-            "Show Task View button",
             "Show desktop",
             "Task Manager",
             "Lock the taskbar",
@@ -14907,7 +14906,6 @@ Exec=/usr/bin/code-editor --empty
             "Terminal (Admin)",
             "Start Menu settings",
             "File Explorer",
-            "Run",
             "Shut down or sign out",
         ] {
             let tr = i18n::tr(phrase);
@@ -15439,7 +15437,7 @@ Exec=/usr/bin/code-editor --empty
                     "custom": {
                         "squares": [
                             "#ffffff", "#ffffff", "#ffffff",
-                            "#000000", "#000000", "#000000",
+                            "#0039a6", "#0039a6", "#0039a6",
                             "#d52b1e", "#d52b1e", "#d52b1e"
                         ]
                     }

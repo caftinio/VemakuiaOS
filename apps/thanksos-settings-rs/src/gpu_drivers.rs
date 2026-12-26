@@ -1357,13 +1357,11 @@ nvidia-driver-620-open - NVIDIA driver (open kernel) metapackage
 nvidia-driver-595-open - NVIDIA driver (open kernel) metapackage
 nvidia-driver-580 - NVIDIA driver metapackage
 nvidia-driver-550-server - server metapackage
-thanksos-os-nvidia - ThanksOS NVIDIA recommended driver
 ";
         let branches = parse_apt_search_branches(apt);
-        assert_eq!(branches.len(), 4, "server excluded");
-        assert_eq!(branches[0].package, "thanksos-os-nvidia");
-        assert_eq!(branches[1].package, "nvidia-driver-620-open");
-        assert!(!branches[3].open_kernel);
+        assert_eq!(branches.len(), 3, "server excluded");
+        assert_eq!(branches[0].package, "nvidia-driver-620-open");
+        assert!(!branches[2].open_kernel);
     }
 
     #[test]

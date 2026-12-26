@@ -1790,7 +1790,16 @@ mod tests {
     #[test]
     fn display_mode_restore_skips_in_tests_and_timeout_bounds_hung_cmd() {
         // Under cargo test (paths::in_test() == true), sign-in display restore never touches :0.
-        assert_eq!(apply_saved_display_mode(), "display mode: skipped in test/automation");
+        let prev = std::env::var_os("THANKSOS_HARNESS");
+        unsafe { std::env::set_var("THANKSOS_HARNESS", "1"); }
+        let got = apply_saved_display_mode();
+        unsafe {
+            match prev {
+                Some(v) => std::env::set_var("THANKSOS_HARNESS", v),
+                None => std::env::remove_var("THANKSOS_HARNESS"),
+            }
+        }
+        assert_eq!(got, "display mode: skipped in test/automation");
 
         // Fast helper returns stdout cleanly.
         let mut echo = Command::new("sh");

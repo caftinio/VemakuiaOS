@@ -853,7 +853,6 @@ mod tests {
     fn change_and_undo_driver_packages() {
         assert!(is_safe_driver_removal("nvidia-driver-595-open"));
         assert!(is_safe_driver_removal("libnvidia-gl-595:i386"));
-        assert!(is_safe_driver_removal("thanksos-os-nvidia"));
         assert!(!is_safe_driver_removal("libgl1-mesa-dri"));
         assert!(!is_safe_driver_removal("xserver-xorg-core"));
         assert!(!is_safe_driver_removal("thanksos-shell-bin"));

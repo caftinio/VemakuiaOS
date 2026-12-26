@@ -199,8 +199,17 @@ mod tests {
 
     #[test]
     fn test_default_snap_socket_format() {
-        let s = default_snap_socket(":470.0");
-        assert!(s.ends_with("/thanksos-alttab:470.sock"), "got {s}");
+        use std::os::unix::fs::PermissionsExt;
+        let uid = unsafe { libc::geteuid() };
+        let dir = std::env::temp_dir().join(format!("thanksos-eg-rt-{uid}-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&dir);
+        std::fs::create_dir_all(&dir).unwrap();
+        std::fs::set_permissions(&dir, std::fs::Permissions::from_mode(0o700)).unwrap();
+        let s = default_snap_socket_with(":470.0", Some(dir.to_str().unwrap()), uid);
+        assert_eq!(s, format!("{}/thanksos-alttab:470.sock", dir.display()));
+        // Without a private runtime dir, Snap Assist IPC is disabled (never /tmp).
+        assert_eq!(default_snap_socket_with(":470.0", None, uid), "");
+        let _ = std::fs::remove_dir_all(&dir);
     }
 
     #[test]

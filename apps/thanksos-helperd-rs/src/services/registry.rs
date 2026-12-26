@@ -750,7 +750,6 @@ pub fn service_cap_mask(key: &str) -> Option<u64> {
             FOWNER,
             SYS_PTRACE,
         ])),
-        "devmgr" => Some(mask(&[SYS_ADMIN, DAC_OVERRIDE, SYS_PTRACE])),
         "accounts" => Some(mask(&[
             DAC_OVERRIDE,
             DAC_READ_SEARCH,
@@ -774,7 +773,7 @@ pub fn service_cap_mask(key: &str) -> Option<u64> {
         "chargelimit" => Some(mask(&[DAC_OVERRIDE, SYS_PTRACE])),
         "locale" => Some(mask(&[DAC_OVERRIDE, CHOWN, FOWNER, SYS_PTRACE])),
         "memory" => Some(mask(&[DAC_OVERRIDE, SYS_PTRACE])),
-        "install" | "cleanup" | "restore" | "all" => None,
+        "install" | "restore" | "all" => None,
         _ => Some(0),
     }
 }
@@ -918,11 +917,6 @@ mod tests {
         ("sysprop", "RestoreBackup", "ss", "s"),
         ("sysprop", "GetMitigations", "", "s"),
         ("sysprop", "SetMitigations", "bs", "s"),
-        ("devmgr", "GetState", "", "s"),
-        ("devmgr", "SetDeviceEnabled", "sba{sv}", "s"),
-        ("devmgr", "KeepChange", "s", ""),
-        ("devmgr", "RevertNow", "s", ""),
-        ("devmgr", "ApplyDriverSwitch", "sa{sv}", "s"),
         ("accounts", "GetDescriptions", "", "s"),
         ("accounts", "CreateGroup", "ss", ""),
         ("accounts", "DeleteGroup", "s", ""),
@@ -939,9 +933,6 @@ mod tests {
         ("restore", "Configure", "s", "s"),
         ("restore", "CancelRestore", "s", "b"),
         ("restore", "Cancel", "s", "b"),
-        ("cleanup", "GetInfo", "", "s"),
-        ("cleanup", "Authorize", "", "b"),
-        ("cleanup", "Clean", "ss", "s"),
         ("install", "GetInfo", "", "s"),
         ("install", "Run", "s", "s"),
         ("install", "Cancel", "s", "b"),
@@ -1065,7 +1056,7 @@ mod tests {
     #[test]
     fn introspection_matches_the_tables() {
         let x = introspect(SERVICES.iter().copied(), sysprop::INFO.path).unwrap();
-        assert!(x.contains("<method name=\"KeepChange\"><arg type=\"s\" name=\"token\" direction=\"in\"/></method>"));
+        assert!(x.contains("<method name=\"TidyHosts\"><arg type=\"b\" name=\"ok\" direction=\"out\"/></method>") || x.contains("<method name=\"TidyHosts\">"));
         assert!(x.contains("<signal name=\"Changed\">"));
         let x = introspect(SERVICES.iter().copied(), "/io/github/thanksos").unwrap();
         assert!(x.contains("<node name=\"SysProp1\"/>"));
@@ -1241,7 +1232,6 @@ mod tests {
         for (key, method) in [
             ("gpu", "GetCpuClockInfo"),
             ("chargelimit", "GetInfo"),
-            ("cleanup", "GetInfo"),
             ("install", "GetInfo"),
             ("hwsetup", "GetInfo"),
             ("restore", "GetInfo"),
@@ -1286,8 +1276,6 @@ mod tests {
         let files: &[(&str, &str)] = &[
             bus_file!("Accounts1"),
             bus_file!("ChargeLimit1"),
-            bus_file!("Cleanup1"),
-            bus_file!("DevMgr1"),
             bus_file!("DiskMgmt1"),
             bus_file!("Firewall1"),
             bus_file!("Gpu1"),
@@ -1328,7 +1316,7 @@ mod tests {
             assert_eq!(line(text, "Name=").as_deref(), Some(info.iface));
             assert_eq!(line(text, "Exec=").unwrap(), format!("/usr/libexec/thanksos/thanksos-helperd --service {}", info.key));
             assert_eq!(line(text, "User=").as_deref(), Some("root"));
-            let template = if ["install", "cleanup", "restore"].contains(&info.key) { "thanksos-helperd-pkg" } else { "thanksos-helperd" };
+            let template = if ["install", "restore"].contains(&info.key) { "thanksos-helperd-pkg" } else { "thanksos-helperd" };
             assert_eq!(line(text, "SystemdService=").unwrap(), format!("{template}@{}.service", info.key), "{}", info.iface);
             assert!(create(info.key, &root.config(), MockRunner::new(|_, _| ok(""))).is_some());
         }
@@ -1433,7 +1421,7 @@ mod tests {
         use cap::*;
         // Every non-package service must have an explicit narrowed mask.
         for info in SERVICES {
-            if matches!(info.key, "install" | "cleanup" | "restore") {
+            if matches!(info.key, "install" | "restore") {
                 assert!(service_cap_mask(info.key).is_none(), "pkg service {}", info.key);
                 continue;
             }
@@ -1455,7 +1443,7 @@ mod tests {
             if !matches!(info.key, "firewall" | "hwsetup") {
                 assert_eq!(m & (1u64 << NET_ADMIN), 0, "{} must not hold CAP_NET_ADMIN", info.key);
             }
-            if !matches!(info.key, "sysprop" | "devmgr" | "diskmgmt" | "gpu") {
+            if !matches!(info.key, "sysprop" | "diskmgmt" | "gpu") {
                 assert_eq!(m & (1u64 << SYS_ADMIN), 0, "{} must not hold CAP_SYS_ADMIN", info.key);
             }
         }

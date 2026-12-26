@@ -2133,6 +2133,13 @@ impl PersonalizeState {
         notify_desktop_daemon_reload();
     }
 
+    pub fn set_live_color(&mut self, key: &str) {
+        self.live_color = crate::live_engine::LiveColor::parse(key).key().to_string();
+        let _ = write_dotted(&app_cfg_path("desktop"), "wallpaper.live_color", json!(self.live_color));
+        self.clear_active_theme_badge();
+        self.mark_session_dirty();
+        notify_desktop_daemon_reload();
+    }
     pub fn set_bg_color(&mut self, hex: &str) {
         if let Some(norm) = theme::parse_hex(hex) {
             self.wp_color = norm.clone();
@@ -2267,14 +2274,6 @@ impl PersonalizeState {
     }
 
     /// Pick the live scenes' colour theme; unknown values fall back to `"default"`.
-    pub fn set_live_color(&mut self, key: &str) {
-        self.live_color = crate::live_engine::LiveColor::parse(key).key().to_string();
-        let _ = write_dotted(&app_cfg_path("desktop"), "wallpaper.live_color", json!(self.live_color));
-        self.clear_active_theme_badge();
-        self.mark_session_dirty();
-        notify_desktop_daemon_reload();
-    }
-
     pub fn set_live_fps(&mut self, fps: i32) {
         self.live_fps = fps.clamp(MIN_LIVE_FPS, MAX_LIVE_FPS);
         let _ = write_dotted(&app_cfg_path("desktop"), "wallpaper.live_fps", json!(self.live_fps));
@@ -2966,10 +2965,6 @@ enum HitId {
     CreatorColorSlot(usize),
     CreatorHexField,
     CreatorSwatch(usize),
-    CreatorWpMode(usize),
-    CreatorWpScene(usize),
-    CreatorWpColor(usize),
-    CreatorWpAsset(usize),
     CreatorWpSolid(usize),
     CreatorAutoFixInk,
     CreatorSaveApply,
@@ -3079,25 +3074,6 @@ pub const CREATOR_ACCENT_SWATCHES: [&str; 10] = [
     "#f59e0b", "#8b5cf6",
 ];
 
-pub const CREATOR_LIVE_SCENES: [(&str, &str); 11] = [
-    ("aurora-silk", "Aurora Silk"),
-    ("polyhedra", "Polyhedra"),
-    ("cozy-embers", "Cozy Embers"),
-    ("digital-rain", "Digital Rain"),
-    ("midnight-rain", "Midnight Rain"),
-    ("sakura-night", "Sakura Night"),
-    ("twilight-comets", "Twilight Comets"),
-    ("synthwave-grid", "Synthwave Grid"),
-    ("bioluminescent", "Bioluminescent"),
-    ("constellation", "Constellation"),
-    ("solar-system", "Solar System"),
-];
-
-pub const CREATOR_STATIC_ASSETS: [(&str, &str); 2] = [
-    ("thanksos-crimson-chevron-4k.jpg", "Crimson Chevron"),
-    ("thanksos-midnight-silk-4k.jpg", "Midnight Silk"),
-];
-
 pub const CREATOR_SOLID_COLORS: [&str; 8] = [
     "#07090c", "#0b1526", "#1b2432", "#2b1c14", "#4a372d", "#3e4a3c", "#334e73", "#181818",
 ];
@@ -3114,9 +3090,6 @@ pub struct ThemeCreatorState {
     pub hex_buf: String,
     pub name_sel: TextFieldCursor,
     pub hex_sel: TextFieldCursor,
-    pub saved_live_scene: String,
-    pub saved_live_color: String,
-    pub saved_static_asset: String,
     pub saved_solid_hex: String,
     pub status_msg: String,
     pub is_error: bool,
@@ -3130,33 +3103,6 @@ impl ThemeCreatorState {
         initial_name: Option<String>,
     ) -> Self {
         let existing_ids: Vec<String> = st.user_themes.iter().map(|t| t.id.clone()).collect();
-        let saved_live_scene = if theme.wallpaper_mode == "live" {
-            theme
-                .wallpaper_scene
-                .clone()
-                .filter(|s| is_procedural_live_scene(s))
-                .unwrap_or_else(|| "aurora-silk".to_string())
-        } else if is_procedural_live_scene(&st.live_mode) {
-            st.live_mode.clone()
-        } else {
-            "aurora-silk".to_string()
-        };
-        let saved_live_color = if theme.wallpaper_mode == "live" {
-            theme
-                .wallpaper_color
-                .clone()
-                .unwrap_or_else(|| st.live_color.clone())
-        } else {
-            st.live_color.clone()
-        };
-        let saved_static_asset = if theme.wallpaper_mode == "static" {
-            theme
-                .wallpaper_scene
-                .clone()
-                .unwrap_or_else(|| "thanksos-crimson-chevron-4k.jpg".to_string())
-        } else {
-            "thanksos-crimson-chevron-4k.jpg".to_string()
-        };
         let saved_solid_hex = if theme.wallpaper_mode == "color" {
             theme
                 .wallpaper_color
@@ -3179,9 +3125,6 @@ impl ThemeCreatorState {
             hex_buf,
             name_sel,
             hex_sel,
-            saved_live_scene,
-            saved_live_color,
-            saved_static_asset,
             saved_solid_hex,
             status_msg: String::new(),
             is_error: false,
@@ -3547,35 +3490,7 @@ impl ThemeCreatorState {
         self.is_error = false;
     }
 
-    pub fn set_wallpaper_mode(&mut self, _mode: &str) {
-        // Live wallpapers and bundled pictures are removed; custom themes use a solid color.
-        self.theme.wallpaper_mode = "color".to_string();
-        self.theme.wallpaper_scene = None;
-        self.theme.wallpaper_color = Some(self.saved_solid_hex.clone());
-        self.sync_derived();
-        self.status_msg.clear();
-        self.is_error = false;
-    }
-
-    pub fn set_live_scene(&mut self, _scene: &str) {
-        self.theme.wallpaper_mode = "color".to_string();
-        self.theme.wallpaper_scene = None;
-        self.theme.wallpaper_color = Some(self.saved_solid_hex.clone());
-        self.sync_derived();
-        self.status_msg.clear();
-        self.is_error = false;
-    }
-
     pub fn set_live_color(&mut self, _color_key: &str) {
-        self.theme.wallpaper_mode = "color".to_string();
-        self.theme.wallpaper_scene = None;
-        self.theme.wallpaper_color = Some(self.saved_solid_hex.clone());
-        self.sync_derived();
-        self.status_msg.clear();
-        self.is_error = false;
-    }
-
-    pub fn set_static_asset(&mut self, _asset: &str) {
         self.theme.wallpaper_mode = "color".to_string();
         self.theme.wallpaper_scene = None;
         self.theme.wallpaper_color = Some(self.saved_solid_hex.clone());
@@ -7036,7 +6951,6 @@ struct ThemeCardSpec<'a> {
 impl<'a> ThemeCardSpec<'a> {
     fn from_preset(p: &'a ThemePreset) -> Self {
         let wp_kind = match p.wallpaper_hint {
-            WallpaperPresetHint::LiveScene { .. } => MiniWpKind::Live,
             WallpaperPresetHint::StaticAsset(_) => MiniWpKind::Static,
             WallpaperPresetHint::SolidColor(_) => MiniWpKind::Solid,
         };
@@ -8690,107 +8604,8 @@ fn draw_theme_creator_overlay(
             &fs,
             dry_run,
         ) + sp(4, scale);
-        let wp_mode_items = [
-            SegItem {
-                label: i18n::tr("Live Scene"),
-                hit: HitId::CreatorWpMode(0),
-                active: cr.theme.wallpaper_mode == "live",
-                dot: None,
-            },
-            SegItem {
-                label: i18n::tr("Static 4K"),
-                hit: HitId::CreatorWpMode(1),
-                active: cr.theme.wallpaper_mode == "static",
-                dot: None,
-            },
-            SegItem {
-                label: i18n::t(MsgKey::SolidColor),
-                hit: HitId::CreatorWpMode(2),
-                active: cr.theme.wallpaper_mode == "color",
-                dot: None,
-            },
-        ];
-        let (_, wpm_h) = draw_segmented_pills(surf, text, &mut raw_hits, lx, ly, lw, &wp_mode_items, &fs, dry_run);
-        ly += wpm_h + sp(6, scale);
 
-        match cr.theme.wallpaper_mode.as_str() {
-            "live" => {
-                let active_scene = cr.theme.wallpaper_scene.as_deref().unwrap_or("aurora-silk");
-                let scene_items: Vec<SegItem<'_>> = CREATOR_LIVE_SCENES
-                    .iter()
-                    .enumerate()
-                    .map(|(i, (k, lbl))| SegItem {
-                        label: tr_personalize(lbl),
-                        hit: HitId::CreatorWpScene(i),
-                        active: active_scene == *k,
-                        dot: None,
-                    })
-                    .collect();
-                let row_slices: [&[SegItem<'_>]; 3] = [
-                    &scene_items[..4],
-                    &scene_items[4..8],
-                    &scene_items[8..],
-                ];
-                for (ri, slice) in row_slices.iter().enumerate() {
-                    if ri > 0 {
-                        ly += sp(4, scale);
-                    }
-                    let (_, rh) = draw_segmented_pills(surf, text, &mut raw_hits, lx, ly, lw, slice, &fs, dry_run);
-                    ly += rh;
-                }
-                ly += sp(6, scale);
-                let dot_sz = sp(18, scale);
-                let dot_gap = sp(6, scale);
-                let active_lcol = cr.theme.wallpaper_color.as_deref().unwrap_or("default");
-                for (ci, (ck, _, dot)) in LIVE_COLORS.iter().enumerate() {
-                    let dr = Rect::new(lx + (ci as i32) * (dot_sz + dot_gap), ly, dot_sz, dot_sz);
-                    if dr.x + dr.w <= lx + lw {
-                        if vis(dr) {
-                            let accent_rgb = theme::hex_to_rgb(&cr.theme.accent_hex).unwrap_or(tok.accent);
-                            let rgb = dot.unwrap_or(accent_rgb);
-                            draw_color_swatch(
-                                surf,
-                                dr,
-                                rgb,
-                                active_lcol == *ck,
-                                hover == Some(HitId::CreatorWpColor(ci)),
-                                &fs,
-                                false,
-                            );
-                        }
-                        if !dry_run {
-                            raw_hits.push((HitId::CreatorWpColor(ci), dr));
-                        }
-                    }
-                }
-                ly += dot_sz;
-            }
-            "static" => {
-                let active_asset = cr
-                    .theme
-                    .wallpaper_scene
-                    .as_deref()
-                    .unwrap_or("thanksos-crimson-chevron-4k.jpg");
-                let asset_items: Vec<SegItem<'_>> = CREATOR_STATIC_ASSETS
-                    .iter()
-                    .enumerate()
-                    .map(|(i, (file, lbl))| SegItem {
-                        label: i18n::tr(lbl),
-                        hit: HitId::CreatorWpAsset(i),
-                        active: active_asset.eq_ignore_ascii_case(file),
-                        dot: None,
-                    })
-                    .collect();
-                for (ri, slice) in asset_items.chunks(3).enumerate() {
-                    if ri > 0 {
-                        ly += sp(4, scale);
-                    }
-                    let (_, rh) = draw_segmented_pills(surf, text, &mut raw_hits, lx, ly, lw, slice, &fs, dry_run);
-                    ly += rh;
-                }
-            }
-            _ => {
-                let cur_solid = cr.theme.wallpaper_color.as_deref().unwrap_or("#07090c");
+                        let cur_solid = cr.theme.wallpaper_color.as_deref().unwrap_or("#07090c");
                 let s_gap = sp(6, scale);
                 let s_sz = sp(26, scale).min((lw - 7 * s_gap) / 8).max(sp(16, scale));
                 for (si, hex) in CREATOR_SOLID_COLORS.iter().enumerate() {
@@ -8812,8 +8627,6 @@ fn draw_theme_creator_overlay(
                     }
                 }
                 ly += s_sz;
-            }
-        }
 
         // ---- Right Column: Live Miniature Preview + WCAG AA Contrast Audit + Auto-Fix Ink ----
         let mut ry = if two_col { ry0 } else { ly + sp(12, scale) };
@@ -10789,30 +10602,6 @@ fn apply_creator_hit(
             cr.set_slot_hex(cr.active_color_slot, hex);
             Some(CreatorAction::Redraw)
         }
-        HitId::CreatorWpMode(idx) => {
-            let mode = match idx {
-                0 => "live",
-                1 => "static",
-                _ => "color",
-            };
-            cr.set_wallpaper_mode(mode);
-            Some(CreatorAction::Redraw)
-        }
-        HitId::CreatorWpScene(idx) => {
-            let (scene, _) = CREATOR_LIVE_SCENES.get(idx)?;
-            cr.set_live_scene(scene);
-            Some(CreatorAction::Redraw)
-        }
-        HitId::CreatorWpColor(idx) => {
-            let (ck, _, _) = LIVE_COLORS.get(idx)?;
-            cr.set_live_color(ck);
-            Some(CreatorAction::Redraw)
-        }
-        HitId::CreatorWpAsset(idx) => {
-            let (file, _) = CREATOR_STATIC_ASSETS.get(idx)?;
-            cr.set_static_asset(file);
-            Some(CreatorAction::Redraw)
-        }
         HitId::CreatorWpSolid(idx) => {
             let hex = CREATOR_SOLID_COLORS.get(idx)?;
             cr.set_solid_color(hex);
@@ -12122,26 +11911,6 @@ mod tests {
     }
 
     #[test]
-    fn test_polyhedra_live_pill_persists_and_reloads() {
-        let _guard = ENV_LOCK.lock().unwrap_or_else(|e| e.into_inner());
-        let _sb = SandboxEnv::new("polyhedra");
-        let idx = LIVE_PRESETS.iter().position(|(k, _)| *k == "polyhedra").expect("Polyhedra pill");
-        assert_eq!(LIVE_PRESETS[idx].1, "Polyhedra");
-        assert_eq!(LIVE_PRESETS[idx - 1].0, "aurora-silk", "sits right after Aurora Silk");
-        let mut st = PersonalizeState::load();
-        st.set_live_mode(LIVE_PRESETS[idx].0);
-        assert_eq!(st.wp_mode, "live");
-        let raw = fs::read_to_string(app_cfg_path("desktop")).unwrap();
-        let v: serde_json::Value = serde_json::from_str(&raw).unwrap();
-        assert_eq!(v["wallpaper"]["live"], json!("polyhedra"));
-        assert_eq!(PersonalizeState::load().live_mode, "polyhedra");
-        assert_eq!(
-            crate::live_engine::LiveScene::parse("polyhedra", "off"),
-            crate::live_engine::LiveScene::Polyhedra
-        );
-    }
-
-    #[test]
     fn test_live_speed_and_fps_pills_persist_and_reload() {
         let _guard = ENV_LOCK.lock().unwrap_or_else(|e| e.into_inner());
         let _sb = SandboxEnv::new("live-speed");
@@ -12360,157 +12129,6 @@ mod tests {
     }
 
     #[test]
-    fn live_presets_offer_the_new_scenes_and_retire_starfield() {
-        let keys: Vec<&str> = LIVE_PRESETS.iter().map(|(k, _)| *k).collect();
-        assert_eq!(
-            keys,
-            [
-                "solar-system",
-                "aurora-silk",
-                "polyhedra",
-                "midnight-rain",
-                "sakura-night",
-                "twilight-comets",
-                "cozy-embers",
-                "synthwave-grid",
-                "bioluminescent",
-                "digital-rain",
-                "constellation",
-                "hue-shift",
-            ]
-        );
-        let labels: Vec<&str> = LIVE_PRESETS.iter().map(|(_, l)| *l).collect();
-        assert_eq!(
-            labels,
-            [
-                "Solar System",
-                "Aurora Silk",
-                "Polyhedra",
-                "Midnight Rain",
-                "Sakura Night",
-                "Twilight Comets",
-                "Cozy Embers",
-                "Synthwave Grid",
-                "Bioluminescent",
-                "Digital Rain",
-                "Constellation",
-                "Ambient Hue-Shift",
-            ]
-        );
-        assert_eq!(LIVE_PRESETS.len(), 12, "3 exact balanced rows of 4");
-        assert!(!keys.contains(&"off"), "redundant Off pill removed; switch modes above");
-        // Starfield is no pill any more, but a config naming it still runs it.
-        assert!(!keys.contains(&"starfield"));
-        assert!(is_procedural_live_scene("starfield"));
-        assert_eq!(crate::live_engine::LiveScene::parse("starfield", "off"), crate::live_engine::LiveScene::Starfield);
-        // Every pill but hue-shift is a procedural scene the engine parses back.
-        for k in keys.iter().filter(|k| **k != "hue-shift") {
-            assert!(is_procedural_live_scene(k), "{k}");
-            let scene = crate::live_engine::LiveScene::parse(k, "off");
-            assert!(scene.is_procedural() && scene.label() == *k, "{k}");
-            assert!(!live_scene_blurb(k).starts_with("Pick"), "{k} has its own blurb");
-        }
-        assert!(live_scene_blurb("hue-shift").contains("Hue-Shift"));
-        assert!(live_scene_blurb("constellation").contains("cursor-reactive"));
-        assert!(live_scene_blurb("solar-system").contains("NASA-mapped planets"));
-        // The hue speeds still live once, under Picture.
-        let hue: Vec<&str> = HUE_SHIFT_MODES.iter().map(|(_, l)| *l).collect();
-        assert_eq!(hue, ["Off", "Slow", "Medium", "Fast"]);
-        let mut seen = HashSet::new();
-        assert!(LIVE_PRESETS.iter().all(|(k, _)| seen.insert(*k)));
-    }
-
-    #[test]
-    fn ambient_hue_shift_pill_animates_the_picture() {
-        let _guard = ENV_LOCK.lock().unwrap_or_else(|e| e.into_inner());
-        let sb = SandboxEnv::new("hue-pill");
-        let dpath = sb.root.join("thanksos/desktop/config.json");
-        let cfg = |k: &str| config::get_in(&config::read(&dpath), k).cloned();
-        let mut st = PersonalizeState::load();
-        st.set_live_mode("sakura-night");
-        assert_eq!(st.wp_mode, "live");
-        // From a scene: stays in Live mode (zero UI jump!) while animating the picture at `slow`.
-        st.set_live_mode("hue-shift");
-        assert_eq!((st.wp_mode.as_str(), st.live_mode.as_str(), st.hue_shift.as_str()), ("live", "hue-shift", "slow"));
-        assert_eq!(cfg("wallpaper.live"), Some(json!("hue-shift")));
-        assert_eq!(cfg("wallpaper_hue_shift"), Some(json!("slow")));
-        // A speed already chosen is kept.
-        st.set_hue_shift("fast");
-        st.set_live_mode("hue-shift");
-        assert_eq!(st.wp_mode, "live");
-        assert_eq!(st.hue_shift, "fast");
-        assert_eq!(crate::live_engine::LiveScene::parse(&st.live_mode, &st.hue_shift), crate::live_engine::LiveScene::HueShift);
-    }
-
-    #[test]
-    fn one_click_switches_between_live_scenes_and_picture() {
-        let _guard = ENV_LOCK.lock().unwrap_or_else(|e| e.into_inner());
-        let sb = SandboxEnv::new("oneclick");
-        let dpath = sb.root.join("thanksos/desktop/config.json");
-        let pic = sb.root.join("wall.png");
-        fs::write(&pic, b"not really a png").unwrap();
-        let pic_s = pic.to_string_lossy().to_string();
-        let cfg = |k: &str| config::get_in(&config::read(&dpath), k).cloned();
-        let mut st = PersonalizeState::load();
-        st.set_picture(&pic_s);
-
-        // Picture + hue shift, then one click on a scene: Live, scene on, hue shift off.
-        st.set_hue_shift("medium");
-        for scene in [
-            "aurora-silk",
-            "polyhedra",
-            "midnight-rain",
-            "sakura-night",
-            "twilight-comets",
-            "cozy-embers",
-            "synthwave-grid",
-            "bioluminescent",
-            "digital-rain",
-            "constellation",
-            "solar-system",
-            "starfield",
-        ] {
-            st.set_live_mode(scene);
-            assert_eq!((st.wp_mode.as_str(), st.live_mode.as_str(), st.hue_shift.as_str()), ("live", scene, "off"));
-            assert_eq!(cfg("wallpaper.live"), Some(json!(scene)));
-            assert_eq!(cfg("wallpaper_hue_shift"), Some(json!("off")));
-            assert_eq!(crate::live_engine::LiveScene::parse(scene, &st.hue_shift).label(), scene);
-        }
-
-        // One click on a hue speed: back to the picture, procedural scene off, hue shift on.
-        st.set_hue_shift("fast");
-        assert_eq!((st.wp_mode.as_str(), st.live_mode.as_str(), st.hue_shift.as_str()), ("picture", "hue-shift", "fast"));
-        assert_eq!(cfg("wallpaper.mode"), Some(json!("picture")));
-        assert_eq!(cfg("wallpaper.image"), Some(json!(pic_s)));
-        assert_eq!(cfg("wallpaper.live"), Some(json!("hue-shift")));
-        assert_eq!(
-            crate::live_engine::LiveScene::parse("hue-shift", &st.hue_shift),
-            crate::live_engine::LiveScene::HueShift
-        );
-        let reloaded = PersonalizeState::load();
-        assert_eq!((reloaded.wp_mode.as_str(), reloaded.hue_shift.as_str()), ("picture", "fast"));
-
-        // One click on a thumbnail from Live: picture, live off.
-        st.set_live_mode("polyhedra");
-        st.set_picture(&pic_s);
-        assert_eq!((st.wp_mode.as_str(), st.live_mode.as_str()), ("picture", "off"));
-        assert_eq!(cfg("wallpaper.live"), Some(json!("off")));
-        assert_eq!(cfg("wallpaper.mode"), Some(json!("picture")));
-
-        // `Off` while Live: back to the picture, not a "live" mode with nothing running.
-        st.set_live_mode("starfield");
-        st.set_live_mode("off");
-        assert_eq!((st.wp_mode.as_str(), st.live_mode.as_str()), ("picture", "off"));
-        assert_eq!(cfg("wallpaper.live"), Some(json!("off")));
-
-        // The Live mode pill after a picture hue shift starts a real scene, never "hue-shift".
-        st.set_hue_shift("slow");
-        st.set_wp_mode("live");
-        assert_eq!((st.live_mode.as_str(), st.hue_shift.as_str()), ("aurora-silk", "off"));
-        assert_eq!(cfg("wallpaper.live"), Some(json!("aurora-silk")));
-    }
-
-    #[test]
     fn picture_strip_lists_each_file_once() {
         let dir = env::temp_dir().join(format!("thanksos-rust-lab-pers-dedup-{}", std::process::id()));
         let _ = fs::remove_dir_all(&dir);
@@ -12664,10 +12282,10 @@ mod tests {
         assert_eq!(tcfg.get("shell"), Some(&json!("dark")));
         assert_eq!(tcfg.get("accent"), Some(&json!("#3898ff")));
 
-        // Verify C6 Titanium Neon tokens from ModernTokens::current(ThemeTarget::Apps)
+        // Verify Carbon Pitch tokens from ModernTokens::current(ThemeTarget::Apps)
         let dark_tok = ModernTokens::current(ThemeTarget::Apps);
-        assert_eq!(dark_tok.canvas, (0x06, 0x07, 0x09));
-        assert_eq!(dark_tok.card, (0x12, 0x15, 0x1c));
+        assert_eq!(dark_tok.canvas, (0x0a, 0x0a, 0x0c));
+        assert_eq!(dark_tok.card, (0x17, 0x17, 0x1b));
         assert_eq!(dark_tok.r_card, 12);
         assert_eq!(dark_tok.r_input, 10);
         assert_eq!(dark_tok.r_pill, 999);
@@ -13012,141 +12630,6 @@ mod tests {
     }
 
     #[test]
-    fn test_live_color_pills_fit_the_live_wallpapers_tab_without_overlap() {
-        let _g = ENV_LOCK.lock().unwrap_or_else(|e| e.into_inner());
-        let _sb = SandboxEnv::new("studio-live-color");
-        let Some(mut text) = TextEngine::new(None) else {
-            return;
-        };
-        let mut st = PersonalizeState::load();
-        st.set_wp_mode("live");
-        for scene in [
-            "hue-shift",
-            "aurora-silk",
-            "polyhedra",
-            "midnight-rain",
-            "sakura-night",
-            "twilight-comets",
-            "cozy-embers",
-            "synthwave-grid",
-            "bioluminescent",
-            "digital-rain",
-            "constellation",
-            "solar-system",
-        ] {
-            st.set_live_mode(scene);
-            for (color, _, _) in LIVE_COLORS {
-                st.live_color = color.to_string();
-                for mode in [ThemeMode::Dark, ThemeMode::Light] {
-                    st.apps_mode = mode;
-                    for scale in [1.0f32, 2.0] {
-                        let w = sp(STUDIO_W_LPX, scale);
-                        let tall = sp(1600, scale);
-                        let ctx = format!("{scene} {color} @ {scale}x {mode:?}");
-                        let out = render_tab(&mut text, &st, w, tall, scale, 2);
-                        assert_no_overlap(&out.hits, w, tall, &ctx);
-                        // All eight Color theme pills, two rows of four, directly below the 4x3 gallery.
-                        let pills: Vec<Rect> = (0..LIVE_COLORS.len())
-                            .map(|i| out.hits.iter().find(|(id, _)| *id == HitId::LiveColor(i)).map(|(_, r)| *r).unwrap_or_else(|| panic!("pill {i} ({ctx})")))
-                            .collect();
-                        assert!(pills[..4].iter().all(|r| r.y == pills[0].y) && pills[4..].iter().all(|r| r.y == pills[4].y), "{ctx}");
-                        assert!(pills[4].y >= pills[0].y + pills[0].h, "second row below the first ({ctx})");
-                        let gallery_bot = out.hits.iter().filter(|(id, _)| matches!(id, HitId::LivePreset(_))).map(|(_, r)| r.y + r.h).max().unwrap();
-                        assert!(pills[0].y > gallery_bot, "color pills below 4x3 gallery ({ctx})");
-                    }
-                }
-            }
-        }
-        // Background tab (tab 1) has ZERO live-wallpaper clutter, and puts Ambient hue shift right on Card 1!
-        st.set_wp_mode("picture");
-        let bg_out = render_tab(&mut text, &st, sp(STUDIO_W_LPX, 1.0), sp(STUDIO_H_LPX, 1.0), 1.0, 1);
-        assert!(!bg_out.hits.iter().any(|(id, _)| matches!(id, HitId::LiveColor(_) | HitId::LivePreset(_) | HitId::LiveSpeed(_) | HitId::LiveFps(_))));
-        assert_eq!(bg_out.hits.iter().filter(|(id, _)| matches!(id, HitId::BgMode(_))).count(), 3);
-        assert_eq!(bg_out.hits.iter().filter(|(id, _)| matches!(id, HitId::HueShift(_))).count(), 4);
-    }
-
-    #[test]
-    fn test_live_scene_cards_sit_in_four_by_three_visual_gallery_without_overlap() {
-        let _g = ENV_LOCK.lock().unwrap_or_else(|e| e.into_inner());
-        let _sb = SandboxEnv::new("studio-live-scenes");
-        let Some(mut text) = TextEngine::new(None) else {
-            return;
-        };
-        let mut st = PersonalizeState::load();
-        for (scene, _) in LIVE_PRESETS {
-            st.wp_mode = "live".to_string();
-            st.live_mode = scene.to_string();
-            st.live_color = "borealis".into();
-            for mode in [ThemeMode::Dark, ThemeMode::Light] {
-                st.apps_mode = mode;
-                for scale in [1.0f32, 2.0] {
-                    let w = sp(STUDIO_W_LPX, scale);
-                    let tall = sp(1600, scale);
-                    let ctx = format!("{scene} @ {scale}x {mode:?}");
-                    let out = render_tab(&mut text, &st, w, tall, scale, 2);
-                    assert_no_overlap(&out.hits, w, tall, &ctx);
-                    let cards: Vec<Rect> = (0..LIVE_PRESETS.len())
-                        .filter_map(|i| out.hits.iter().find(|(id, _)| *id == HitId::LivePreset(i)).map(|(_, r)| *r))
-                        .collect();
-                    // Three exact, balanced rows of 4 visual cards each (12 scenes, zero orphan row).
-                    let n = LIVE_PRESETS_PER_ROW;
-                    assert_eq!(cards.len(), 12, "{ctx}");
-                    let rows: Vec<&[Rect]> = cards.chunks(n).collect();
-                    assert_eq!(rows.len(), 3, "exactly 3 rows of 4 ({ctx})");
-                    for (ri, row) in rows.iter().enumerate() {
-                        assert_eq!(row.len(), n, "row {ri} has 4 cards ({ctx})");
-                        assert!(row.iter().all(|r| r.y == row[0].y), "row {ri} aligned ({ctx})");
-                        assert!(row.windows(2).all(|w| w[0].x + w[0].w < w[1].x), "row {ri} ordered ({ctx})");
-                    }
-                    for pair in rows.windows(2) {
-                        assert!(pair[1][0].y >= pair[0][0].y + pair[0][0].h, "next row below previous ({ctx})");
-                    }
-                    // At the default 840x620 viewport, all 12 gallery cards + all 8 Color theme pills + Speed + FPS fit above the fold!
-                    let default_view_h = sp(STUDIO_H_LPX - FOOTER_LPX, scale);
-                    let fold_bot = out
-                        .hits
-                        .iter()
-                        .filter(|(id, _)| matches!(id, HitId::LivePreset(_) | HitId::LiveColor(_) | HitId::LiveSpeed(_) | HitId::LiveFps(_)))
-                        .map(|(_, r)| r.y + r.h)
-                        .max()
-                        .unwrap();
-                    assert!(
-                        fold_bot <= default_view_h,
-                        "gallery + Color theme + Speed + FPS must fit above the fold at default 840x620 ({fold_bot} <= {default_view_h}, {ctx})"
-                    );
-                    // Screensaver card controls sit below the gallery card.
-                    let ss_top = out.hits.iter().filter(|(id, _)| matches!(id, HitId::ScreensaverMinutes(_))).map(|(_, r)| r.y).min().unwrap();
-                    let last_card_bot = cards.iter().map(|r| r.y + r.h).max().unwrap();
-                    assert!(ss_top > last_card_bot, "screensaver card below gallery ({ctx})");
-                    assert!(out.hits.iter().any(|(id, _)| *id == HitId::ScreensaverPreview), "preview btn ({ctx})");
-                    assert!(out.hits.iter().any(|(id, _)| *id == HitId::Dropdown(DropdownKind::ScreensaverScene)), "scene dropdown ({ctx})");
-                }
-            }
-        }
-    }
-
-    #[test]
-    fn test_live_color_pills_persist_validate_and_reload() {
-        let _g = ENV_LOCK.lock().unwrap_or_else(|e| e.into_inner());
-        let _sb = SandboxEnv::new("live-color");
-        assert_eq!(PersonalizeState::load().live_color, "default", "default theme");
-        assert_eq!(LIVE_COLORS.map(|c| c.0), ["default", "borealis", "accent", "hue_shift", "crimson", "emerald", "violet", "gold"]);
-        for (idx, (key, _, _)) in LIVE_COLORS.iter().enumerate() {
-            let mut st = PersonalizeState::load();
-            assert!(apply_setting_hit(&mut st, HitId::LiveColor(idx)).is_some());
-            let v: Value = serde_json::from_str(&fs::read_to_string(app_cfg_path("desktop")).unwrap()).unwrap();
-            assert_eq!(v["wallpaper"]["live_color"], json!(key));
-            assert_eq!(PersonalizeState::load().live_color, *key, "round-trip");
-            assert_eq!(crate::live_engine::LiveColor::parse(key).key(), *key);
-        }
-        let _ = write_dotted(&app_cfg_path("desktop"), "wallpaper.live_color", json!("plaid"));
-        assert_eq!(PersonalizeState::load().live_color, "default", "unknown value");
-        let mut st = PersonalizeState::load();
-        st.set_live_color("Hue-Shift");
-        assert_eq!(PersonalizeState::load().live_color, "hue_shift");
-    }
-
-    #[test]
     fn test_studio_narrow_window_stacks_cards_in_one_column() {
         let _g = ENV_LOCK.lock().unwrap_or_else(|e| e.into_inner());
         let _sb = SandboxEnv::new("studio-narrow");
@@ -13174,9 +12657,9 @@ mod tests {
                         .collect();
                     assert!(cards.windows(2).all(|w| w[0].y + w[0].h <= w[1].y), "theme cards stack vertically ({ctx})");
                 } else if tab == 2 {
-                    let gallery_bot = out.hits.iter().filter(|(id, _)| matches!(id, HitId::LivePreset(_))).map(|(_, r)| r.y + r.h).max().unwrap();
+                    let gallery_bot = out.hits.iter().filter(|(id, _)| matches!(id, HitId::BgSwatch(_) | HitId::HueShift(_))).map(|(_, r)| r.y + r.h).max().unwrap_or(0);
                     let ss_top = out.hits.iter().filter(|(id, _)| matches!(id, HitId::ScreensaverMinutes(_))).map(|(_, r)| r.y).min().unwrap();
-                    assert!(gallery_bot <= ss_top, "screensaver stacks below gallery ({ctx})");
+                    assert!(gallery_bot <= ss_top, "screensaver stacks below background controls ({ctx})");
                 } else {
                     let (is_left, is_right) = tab_markers(tab);
                     let left_bottom = out.hits.iter().filter(|(id, _)| is_left(*id)).map(|(_, r)| r.y + r.h).max().unwrap();
@@ -13340,7 +12823,7 @@ mod tests {
             (1, "picture", false),
             (1, "slideshow", false),
             (1, "color", false),
-            (2, "live", true),
+            (2, "color", true),
             (3, "picture", true),
             (4, "picture", false),
             (5, "picture", false),
@@ -13349,9 +12832,6 @@ mod tests {
             let mut st = PersonalizeState::load();
             st.set_wp_mode(wp_mode);
             st.custom_mode_open = custom_open;
-            if custom_open && tab == 2 {
-                st.set_live_fps(160);
-            }
             let h_render = if tab == 2 { sp(1600, scale) } else { h };
             let out = render_tab(&mut text, &st, w, h_render, scale, tab);
             for &(id, _) in &out.hits {
@@ -13379,11 +12859,6 @@ mod tests {
         for sample in [
             HitId::ThemeCard(0),
             HitId::BgMode(0),
-            HitId::LivePreset(0),
-            HitId::LiveSpeed(0),
-            HitId::LiveColor(0),
-            HitId::LiveFps(0),
-            HitId::LiveFpsInc,
             HitId::PauseCovered,
             HitId::ScreensaverMinutes(1),
             HitId::ColorMode(0),
@@ -13707,15 +13182,14 @@ mod tests {
         assert_eq!(warm_tok.canvas, (0xfa, 0xf5, 0xeb));
         assert_eq!(warm_tok.card, (0xff, 0xfd, 0xf8));
 
-        // Click Amber Dusk -> switches to dark cozy theme, live scene, and dark tokens
+        // Click Amber Dusk -> switches to dark cozy theme with solid background and dark tokens
         let amber_idx = all_themes().iter().position(|p| p.id == "amber-dusk").expect("amber-dusk");
         assert_eq!(apply_setting_hit(&mut st, HitId::ThemeCard(amber_idx)), Some(true));
         assert_eq!(st.active_theme_id.as_deref(), Some("amber-dusk"));
         assert_eq!(st.apps_mode, ThemeMode::Dark);
         assert_eq!(st.accent, "#f59e0b");
-        assert_eq!(st.wp_mode, "live");
-        assert_eq!(st.live_mode, "twilight-comets");
-        assert_eq!(st.live_color, "gold");
+        assert_eq!(st.wp_mode, "color");
+        assert_eq!(st.wp_color, "#2b1c14");
         let amber_tok = resolve_studio_tokens(&st);
         assert!(!amber_tok.is_light);
         assert_eq!(amber_tok.canvas, (0x1c, 0x17, 0x14));
@@ -13876,54 +13350,6 @@ mod tests {
     }
 
     #[test]
-    fn test_wave6_five_new_live_scenes_render_and_click_roundtrip() {
-        let _g = ENV_LOCK.lock().unwrap_or_else(|e| e.into_inner());
-        let sb = SandboxEnv::new("wave6-live-roundtrip");
-        let Some(mut text) = TextEngine::new(None) else {
-            return;
-        };
-
-        let expected_wave6 = [
-            ("cozy-embers", "Cozy Embers"),
-            ("synthwave-grid", "Synthwave Grid"),
-            ("bioluminescent", "Bioluminescent"),
-            ("digital-rain", "Digital Rain"),
-            ("constellation", "Constellation"),
-            ("solar-system", "Solar System"),
-        ];
-
-        for scale in [1.0f32, 2.0] {
-            let w = sp(STUDIO_W_LPX, scale);
-            let tall = sp(1600, scale);
-            let mut st = PersonalizeState::load();
-            st.set_wp_mode("live");
-            for &(key, label) in &expected_wave6 {
-                let idx = LIVE_PRESETS
-                    .iter()
-                    .position(|(k, l)| *k == key && *l == label)
-                    .unwrap_or_else(|| panic!("missing Wave 6 preset {key} ({label})"));
-                let out = render_tab(&mut text, &st, w, tall, scale, 2);
-                let ctx = format!("wave6 {key} @ {scale}x");
-                assert_no_overlap(&out.hits, w, tall, &ctx);
-                let _card_r = out
-                    .hits
-                    .iter()
-                    .find(|(id, _)| *id == HitId::LivePreset(idx))
-                    .map(|(_, r)| *r)
-                    .unwrap_or_else(|| panic!("card {idx} ({key}) rendered ({ctx})"));
-
-                assert_eq!(apply_setting_hit(&mut st, HitId::LivePreset(idx)), Some(true));
-                assert_eq!(st.wp_mode, "live");
-                assert_eq!(st.live_mode, key);
-                let dcfg = config::read(&sb.root.join("thanksos/desktop/config.json"));
-                assert_eq!(config::get_in(&dcfg, "wallpaper.live"), Some(&json!(key)));
-                assert_eq!(PersonalizeState::load().live_mode, key);
-                assert_eq!(crate::live_engine::LiveScene::parse(key, "off").label(), key);
-            }
-        }
-    }
-
-    #[test]
     fn test_save_current_as_custom_theme_roundtrip_and_delete() {
         let _g = ENV_LOCK.lock().unwrap_or_else(|e| e.into_inner());
         let sb = SandboxEnv::new("save-current-theme");
@@ -13934,7 +13360,6 @@ mod tests {
         let mut st = PersonalizeState::load();
         st.set_color_mode(1); // Dark
         st.pick_palette_color(Some("#ff2e63"));
-        st.set_live_mode("cozy-embers");
         st.set_live_color("gold");
         st.set_corner_radius(12);
         st.set_ui_style(UiStyle::Modern);
@@ -13983,8 +13408,7 @@ mod tests {
         assert_eq!(apply_setting_hit(&mut st, HitId::CustomThemeCard(first_idx)), Some(true));
         assert_eq!(st.active_theme_id.as_deref(), Some("my-custom-look"));
         assert_eq!(st.accent, "#ff2e63");
-        assert_eq!(st.wp_mode, "live");
-        assert_eq!(st.live_mode, "cozy-embers");
+        assert_eq!(st.wp_mode, "color");
         assert_eq!(st.live_color, "gold");
 
         // Deleting requires 2-click confirmation: first click arms "Delete?" (file stays),
@@ -14109,10 +13533,15 @@ mod tests {
         }
         assert_eq!(cr.theme.accent_hex, "#14f195");
 
-        // Exercise all 3 wallpaper modes inside the creator renderer (`live`, `static`, `color`)
-        for (mode_idx, expected_mode) in [(1, "static"), (2, "color"), (0, "live")] {
-            assert_eq!(apply_creator_hit(&mut st, &mut cr, HitId::CreatorWpMode(mode_idx)), Some(CreatorAction::Redraw));
-            assert_eq!(cr.theme.wallpaper_mode, expected_mode);
+        // Custom themes use a solid background colour; pick a solid swatch in the creator.
+        assert_eq!(cr.theme.wallpaper_mode, "color");
+        assert_eq!(
+            apply_creator_hit(&mut st, &mut cr, HitId::CreatorWpSolid(1)),
+            Some(CreatorAction::Redraw)
+        );
+        assert_eq!(cr.theme.wallpaper_mode, "color");
+        assert_eq!(cr.theme.wallpaper_color.as_deref(), Some("#0b1526"));
+        {
             let (w, h) = (sp(STUDIO_W_LPX, 2.0), sp(STUDIO_H_LPX, 2.0));
             let mut surf = ShmSurface::new_offscreen(w as u32, h as u32);
             let mut thumbs = HashMap::new();
@@ -14128,19 +13557,8 @@ mod tests {
                 None,
                 Some(&cr),
             );
-            assert_no_overlap(&out.hits, w, h, &format!("creator wp_mode={expected_mode} @ 2.0x"));
+            assert_no_overlap(&out.hits, w, h, "creator solid wallpaper @ 2.0x");
         }
-
-        // Select Wave 6 Constellation scene & Northern Lights color in Creator
-        let const_idx = CREATOR_LIVE_SCENES
-            .iter()
-            .position(|(k, _)| *k == "constellation")
-            .expect("constellation in CREATOR_LIVE_SCENES");
-        assert_eq!(
-            apply_creator_hit(&mut st, &mut cr, HitId::CreatorWpScene(const_idx)),
-            Some(CreatorAction::Redraw)
-        );
-        assert_eq!(cr.theme.wallpaper_scene.as_deref(), Some("constellation"));
         assert_eq!(apply_creator_hit(&mut st, &mut cr, HitId::CreatorAutoFixInk), Some(CreatorAction::Redraw));
         assert!(cr.contrast_report().passes_aa);
 
@@ -14151,10 +13569,9 @@ mod tests {
         );
         assert_eq!(st.active_theme_id.as_deref(), Some("neon-ocean"));
         assert_eq!(st.accent, "#14f195");
-        assert_eq!(st.wp_mode, "live");
-        assert_eq!(st.live_mode, "constellation");
+        assert_eq!(st.wp_mode, "color");
+        assert_eq!(st.wp_color, "#0b1526");
         assert_eq!(st.frames_corner_radius, 0);
-        assert_eq!(PersonalizeState::load().live_mode, "constellation");
 
         // Export to file -> delete saved copy -> Import .thanksos-theme.json -> re-applied and restored
         let export_path = sb.root.join("exported-neon-ocean.thanksos-theme.json");
@@ -14169,7 +13586,8 @@ mod tests {
         assert_eq!(imported.id, "neon-ocean");
         assert_eq!(st.user_themes.len(), 1);
         assert_eq!(st.active_theme_id.as_deref(), Some("neon-ocean"));
-        assert_eq!(st.live_mode, "constellation");
+        assert_eq!(st.wp_mode, "color");
+        assert_eq!(st.wp_color, "#0b1526");
     }
 
     #[test]
@@ -14291,104 +13709,6 @@ mod tests {
     }
 
     #[test]
-    fn test_switching_live_scenes_never_shifts_color_pills_or_cards_vertically() {
-        let _g = ENV_LOCK.lock().unwrap_or_else(|e| e.into_inner());
-        let _sb = SandboxEnv::new("live-scene-no-jump");
-        let Some(mut text) = TextEngine::new(None) else {
-            return;
-        };
-
-        for scale in [1.0f32, 2.0] {
-            let w = sp(STUDIO_W_LPX, scale);
-            let tall = sp(1600, scale);
-            let mut st = PersonalizeState::load();
-            // Background tab (tab 1) must have only 3 modes and ZERO live scene cards.
-            st.set_wp_mode("color");
-            let bg_out = render_tab(&mut text, &st, w, sp(STUDIO_H_LPX, scale), scale, 1);
-            assert_eq!(
-                bg_out.hits.iter().filter(|(id, _)| matches!(id, HitId::BgMode(_))).count(),
-                3,
-                "Background tab has exactly 3 mode pills"
-            );
-            assert!(
-                !bg_out.hits.iter().any(|(id, _)| matches!(id, HitId::LivePreset(_))),
-                "Background tab must not render Live scene cards"
-            );
-
-            // Live Wallpapers tab (tab 2): 12 visual cards + 8 Color theme pills + Speed/FPS/Screensaver.
-            st.set_live_mode("aurora-silk");
-            let baseline_out = render_tab(&mut text, &st, w, tall, scale, 2);
-            let baseline_cards: Vec<(i32, i32)> = (0..LIVE_PRESETS.len())
-                .map(|i| {
-                    let r = baseline_out
-                        .hits
-                        .iter()
-                        .find(|(id, _)| *id == HitId::LivePreset(i))
-                        .map(|(_, r)| *r)
-                        .unwrap_or_else(|| panic!("card {i} missing at {scale}x"));
-                    (r.x, r.y)
-                })
-                .collect();
-            let baseline_colors: Vec<(i32, i32)> = (0..LIVE_COLORS.len())
-                .map(|i| {
-                    let r = baseline_out
-                        .hits
-                        .iter()
-                        .find(|(id, _)| *id == HitId::LiveColor(i))
-                        .map(|(_, r)| *r)
-                        .unwrap_or_else(|| panic!("color {i} missing at {scale}x"));
-                    (r.x, r.y)
-                })
-                .collect();
-            let baseline_speed_y = baseline_out
-                .hits
-                .iter()
-                .find(|(id, _)| *id == HitId::LiveSpeed(0))
-                .map(|(_, r)| r.y)
-                .unwrap();
-
-            // Clicking every single scene card (including Ambient Hue-Shift and Solar System)
-            // must keep wp_mode == "live" and keep EVERY card, Color theme pill, and Speed row at the exact same y!
-            for (idx, preset) in LIVE_PRESETS.iter().enumerate() {
-                assert_eq!(apply_setting_hit(&mut st, HitId::LivePreset(idx)), Some(true));
-                assert_eq!(st.wp_mode, "live", "preset {} must stay in live mode", preset.0);
-                let out = render_tab(&mut text, &st, w, tall, scale, 2);
-                let now_cards: Vec<(i32, i32)> = (0..LIVE_PRESETS.len())
-                    .map(|i| {
-                        let r = out
-                            .hits
-                            .iter()
-                            .find(|(id, _)| *id == HitId::LivePreset(i))
-                            .map(|(_, r)| *r)
-                            .unwrap_or_else(|| panic!("card {i} vanished after clicking {idx}"));
-                        (r.x, r.y)
-                    })
-                    .collect();
-                let now_colors: Vec<(i32, i32)> = (0..LIVE_COLORS.len())
-                    .map(|i| {
-                        let r = out
-                            .hits
-                            .iter()
-                            .find(|(id, _)| *id == HitId::LiveColor(i))
-                            .map(|(_, r)| *r)
-                            .unwrap_or_else(|| panic!("color {i} vanished after clicking {idx}"));
-                        (r.x, r.y)
-                    })
-                    .collect();
-                let now_speed_y = out
-                    .hits
-                    .iter()
-                    .find(|(id, _)| *id == HitId::LiveSpeed(0))
-                    .map(|(_, r)| r.y)
-                    .unwrap();
-                assert_eq!(now_cards, baseline_cards, "gallery cards shifted after {} at {scale}x", preset.0);
-                assert_eq!(now_colors, baseline_colors, "color theme pills shifted after {} at {scale}x", preset.0);
-                assert_eq!(now_speed_y, baseline_speed_y, "speed controls shifted after {} at {scale}x", preset.0);
-            }
-        }
-    }
-
-    #[test]
     fn test_window_frames_reset_writes_null_and_preview_matches_theme_default() {
         let _g = ENV_LOCK.lock().unwrap_or_else(|e| e.into_inner());
         let sb = SandboxEnv::new("frames-reset-null");
@@ -14408,9 +13728,12 @@ mod tests {
         assert_eq!(fcfg.get("title_follow_accent"), Some(&json!(false)));
 
         // 2. Follow accent -> preview follows accent.
-        st.accent = "#000000".into();
+        st.accent = thanksos_common_rs::theme::DEFAULT_ACCENT.into();
         st.pick_palette_color(Some("follow"));
-        assert_eq!(st.target_bar_color(PaletteTarget::Frames), (0x00, 0x78, 0xd7));
+        assert_eq!(
+            st.target_bar_color(PaletteTarget::Frames),
+            thanksos_common_rs::theme::DEFAULT_ACCENT_RGB
+        );
         assert!(st.frames_follow_accent);
         assert!(st.can_reset_target());
 
@@ -14428,42 +13751,15 @@ mod tests {
         assert_eq!(st.frames_title_active, "#000000");
         assert_eq!(st.target_bar_color(PaletteTarget::Frames), (0x00, 0x00, 0x00));
 
-        // 5. Switch to Modern Dark (Titanium Neon) -> preview tracks Modern default (#0d1420).
+        // 5. Switch to Modern Dark (Carbon Pitch) -> preview tracks Modern default (#111114).
         st.set_ui_style(UiStyle::Modern);
-        assert_eq!(st.frames_title_active, "#0d1420");
-        assert_eq!(st.target_bar_color(PaletteTarget::Frames), (0x0d, 0x14, 0x20));
+        assert_eq!(st.frames_title_active, "#111114");
+        assert_eq!(st.target_bar_color(PaletteTarget::Frames), (0x11, 0x11, 0x14));
 
         // Reloading from disk with `title_active: null` preserves Modern default cleanly.
         let reloaded = PersonalizeState::load();
         assert_eq!(reloaded.frames_title_custom, None);
-        assert_eq!(reloaded.target_bar_color(PaletteTarget::Frames), (0x0d, 0x14, 0x20));
-    }
-
-    #[test]
-    fn test_live_wallpapers_gallery_lazy_thumb_cache_and_color_retint() {
-        let _g = ENV_LOCK.lock().unwrap_or_else(|e| e.into_inner());
-        let _sb = SandboxEnv::new("live-thumb-cache");
-        let accent = [0x38, 0xbd, 0xf8];
-        // Every one of the 12 scenes (including Ambient Hue-Shift) renders a crisp non-empty 16:9 thumbnail.
-        for (scene_key, _) in LIVE_PRESETS {
-            let (w, h, non_zero) = with_live_thumb(scene_key, "default", accent, 160, 90, |pix| {
-                (pix.w, pix.h, pix.rgba.as_chunks::<4>().0.iter().any(|p| p[0] > 20 || p[1] > 20 || p[2] > 20))
-            });
-            assert_eq!((w, h), (160, 90), "exact thumbnail size for {scene_key}");
-            assert!(non_zero, "thumbnail for {scene_key} must contain visible pixels");
-        }
-        // Cache hit keeps exact count without growing.
-        let count_after_first = live_thumb_cache().lock().unwrap().entries.len();
-        let _ = with_live_thumb("aurora-silk", "default", accent, 160, 90, |p| p.rgba[0]);
-        assert_eq!(
-            live_thumb_cache().lock().unwrap().entries.len(),
-            count_after_first,
-            "second lookup must hit cache"
-        );
-        // Changing Color theme re-tints the cached thumbnail cleanly.
-        let def_rgba = with_live_thumb("cozy-embers", "default", accent, 160, 90, |p| p.rgba.clone());
-        let crim_rgba = with_live_thumb("cozy-embers", "violet", accent, 160, 90, |p| p.rgba.clone());
-        assert_ne!(def_rgba, crim_rgba, "Color theme change must re-tint live gallery thumbnail");
+        assert_eq!(reloaded.target_bar_color(PaletteTarget::Frames), (0x11, 0x11, 0x14));
     }
 
     #[test]
@@ -14728,7 +14024,6 @@ mod tests {
         st.pick_palette_color(Some("#38bdf8"));
         st.set_ui_style(UiStyle::Modern);
         st.set_corner_radius(12);
-        st.set_live_mode("aurora-silk");
 
         // Capture initial session snapshot (like opening Personalize)
         st.capture_session_snapshot();
@@ -14761,14 +14056,12 @@ mod tests {
         assert_eq!(st.accent, "#38bdf8");
         assert_eq!(st.ui_style, UiStyle::Modern);
         assert_eq!(st.frames_corner_radius, 12);
-        assert_eq!(st.wp_mode, "live");
-        assert_eq!(st.live_mode, "aurora-silk");
+        assert_eq!(st.wp_mode, "color");
         assert!(st.active_theme_id.is_none());
 
         let reloaded = PersonalizeState::load();
         assert_eq!(reloaded.apps_mode, ThemeMode::Dark);
         assert_eq!(reloaded.accent, "#38bdf8");
-        assert_eq!(reloaded.live_mode, "aurora-silk");
     }
 
     #[test]

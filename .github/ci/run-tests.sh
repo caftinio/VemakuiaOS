@@ -13,7 +13,7 @@ apt-get install -y --no-install-recommends \
   zstd xz-utils unzip tar zip p7zip-full squashfs-tools fdisk \
   xvfb xauth xdotool dbus-daemon \
   fonts-liberation fonts-croscore fonts-dejavu-core \
-  fonts-noto-core fonts-noto-ui-core fonts-noto-color-emoji
+  fonts-noto-core fonts-noto-ui-core fonts-noto-color-emoji fonts-noto-cjk
 
 # Several tests require an unprivileged user.
 useradd -m -s /bin/bash builder
@@ -32,6 +32,7 @@ su builder -c '
   export THANKSOS_LOCALE_PACKS_DIR=/work/data/locales
   export LANG=C.UTF-8
   cd /work
+  cargo build --locked --workspace
   cargo test --locked --workspace --no-fail-fast -- --test-threads=2 2>&1 | tee test-out/cargo-test.log
   exit ${PIPESTATUS[0]}
 '

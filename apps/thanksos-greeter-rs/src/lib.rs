@@ -3647,7 +3647,11 @@ mod tests {
 
         let model = GreeterModel::new(1280, 720, 1.0, GreeterConfig::default());
         assert_eq!(LOCALES.len(), 111);
-        assert_eq!(model.filtered_locales().len(), 111);
+        let shipped = model.filtered_locales();
+        assert!(shipped.len() < LOCALES.len(), "only shipped languages are listed");
+        for code in ["en", "ar", "uk", "de", "ja"] {
+            assert!(shipped.iter().any(|m| m.code == code), "{code} must be listed");
+        }
 
         // Strictly zero Russian across all 50 language rows and greeter localized strings!
         for meta in model.filtered_locales() {

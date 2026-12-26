@@ -4999,7 +4999,7 @@ mod tests {
             assert_eq!(adv.node, AdvNode::Outbound);
         }
         let src = include_str!("lib.rs");
-        let code = src.split("#[cfg(test)]").next().unwrap();
+        let code = src.split("#[cfg(test)]\nmod tests").next().unwrap();
         assert!(code.contains("WindowScale::attach(conn, win.root, win.window, scale)"));
         assert!(code.contains("win_scale.on_event(&self.conn, &ev)"));
     }

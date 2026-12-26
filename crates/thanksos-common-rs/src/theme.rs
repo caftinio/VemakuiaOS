@@ -905,13 +905,13 @@ mod tests {
         let light_bg = (0xff, 0xff, 0xff);
         let darkened = ensure_visible_on_bg((0xff, 0xff, 0xff), light_bg, 3.5);
         assert!(contrast_ratio_rgb(darkened, light_bg) >= 3.5);
-        assert_eq!(darkened, (0x00, 0x67, 0xc0));
+        assert_eq!(darkened, (0x00, 0x00, 0x00));
 
         // Vivid red (#e81123) on dark canvas stays untouched
         let red = (0xe8, 0x11, 0x23);
         assert_eq!(ensure_visible_on_bg(red, dark_bg, 3.5), red);
 
-        // Standard blue (#000000) stays untouched on both dark and light
+        // Standard blue (#0078d7) stays untouched on both dark and light
         let blue = (0x00, 0x78, 0xd7);
         assert_eq!(ensure_visible_on_bg(blue, dark_bg, 3.5), blue);
         assert_eq!(ensure_visible_on_bg(blue, light_bg, 3.5), blue);

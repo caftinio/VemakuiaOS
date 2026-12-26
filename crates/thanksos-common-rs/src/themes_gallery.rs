@@ -85,11 +85,6 @@ impl ThemeCategory {
 pub enum WallpaperPresetHint {
     /// Bundled static 4K wallpaper filename or stem under `/usr/share/backgrounds/thanksos/`.
     StaticAsset(&'static str),
-    /// Built-in procedural live wallpaper scene (`wallpaper.live` + `wallpaper.live_color`).
-    LiveScene {
-        scene: &'static str,
-        color: &'static str,
-    },
     /// Calm solid background colour (`wallpaper.mode = "color"`).
     SolidColor(Rgb),
 }
@@ -101,11 +96,6 @@ impl WallpaperPresetHint {
             Self::StaticAsset(asset) => json!({
                 "kind": "static_asset",
                 "asset": asset,
-            }),
-            Self::LiveScene { scene, color } => json!({
-                "kind": "live_scene",
-                "scene": scene,
-                "color": color,
             }),
             Self::SolidColor(rgb) => json!({
                 "kind": "solid_color",
@@ -230,7 +220,7 @@ pub const BUILTIN_THEMES: &[ThemePreset] = &[
         tagline: "Signature deep obsidian dark with electric THANKSOS blue and Crimson Chevron 4K",
         category: ThemeCategory::Signature,
         dark_mode: true,
-        accent_hex: "#000000",
+        accent_hex: "#0063b1",
         frame_tint_hex: None,
         taskbar_tint_hex: None,
         surface_bg: (0x0b, 0x10, 0x18),
@@ -244,7 +234,7 @@ pub const BUILTIN_THEMES: &[ThemePreset] = &[
             (0x8c, 0x16, 0x2a),
             (0x0b, 0x10, 0x18),
             (0x10, 0x18, 0x26),
-            (0x00, 0x78, 0xd7),
+            (0x00, 0x63, 0xb1),
         ],
     },
     ThemePreset {
@@ -262,10 +252,7 @@ pub const BUILTIN_THEMES: &[ThemePreset] = &[
         muted_fg: (0x94, 0xa3, 0xc8),
         accent_on_bars: false,
         rounded_corners: true,
-        wallpaper_hint: WallpaperPresetHint::LiveScene {
-            scene: "aurora-silk",
-            color: "accent",
-        },
+        wallpaper_hint: WallpaperPresetHint::SolidColor((0x0c, 0x18, 0x38)),
         preview_swatches: [
             (0x0c, 0x18, 0x38),
             (0x0a, 0x0b, 0x16),
@@ -334,10 +321,7 @@ pub const BUILTIN_THEMES: &[ThemePreset] = &[
         muted_fg: (0x68, 0x54, 0x62),
         accent_on_bars: false,
         rounded_corners: true,
-        wallpaper_hint: WallpaperPresetHint::LiveScene {
-            scene: "sakura-night",
-            color: "default",
-        },
+        wallpaper_hint: WallpaperPresetHint::SolidColor((0xf6, 0xd7, 0xe4)),
         preview_swatches: [
             (0xf6, 0xd7, 0xe4),
             (0xfd, 0xf5, 0xf7),
@@ -383,10 +367,7 @@ pub const BUILTIN_THEMES: &[ThemePreset] = &[
         muted_fg: (0x9b, 0xab, 0xbd),
         accent_on_bars: false,
         rounded_corners: true,
-        wallpaper_hint: WallpaperPresetHint::LiveScene {
-            scene: "aurora-silk",
-            color: "borealis",
-        },
+        wallpaper_hint: WallpaperPresetHint::SolidColor((0x09, 0x2a, 0x38)),
         preview_swatches: [
             (0x09, 0x2a, 0x38),
             (0x1c, 0x23, 0x2b),
@@ -432,10 +413,7 @@ pub const BUILTIN_THEMES: &[ThemePreset] = &[
         muted_fg: (0xb5, 0xa4, 0x92),
         accent_on_bars: false,
         rounded_corners: true,
-        wallpaper_hint: WallpaperPresetHint::LiveScene {
-            scene: "twilight-comets",
-            color: "gold",
-        },
+        wallpaper_hint: WallpaperPresetHint::SolidColor((0x2b, 0x1c, 0x14)),
         preview_swatches: [
             (0x2b, 0x1c, 0x14),
             (0x1c, 0x17, 0x14),
@@ -449,7 +427,7 @@ pub const BUILTIN_THEMES: &[ThemePreset] = &[
         tagline: "Timeless crisp 90-degree graphite workspace with steel blue accents",
         category: ThemeCategory::ClassicCrisp,
         dark_mode: true,
-        accent_hex: "#000000",
+        accent_hex: "#0063b1",
         frame_tint_hex: None,
         taskbar_tint_hex: None,
         surface_bg: (0x18, 0x18, 0x18),
@@ -463,7 +441,7 @@ pub const BUILTIN_THEMES: &[ThemePreset] = &[
             (0x14, 0x24, 0x3c),
             (0x18, 0x18, 0x18),
             (0x22, 0x22, 0x22),
-            (0x00, 0x78, 0xd7),
+            (0x00, 0x63, 0xb1),
         ],
     },
 ];
@@ -652,7 +630,6 @@ fn build_modern_colors_map(
 
 enum ResolvedWallpaper<'a> {
     Static(&'a str),
-    Live { scene: &'a str, color: &'a str },
     Color(Rgb),
 }
 
@@ -779,11 +756,6 @@ fn apply_resolved_theme_to_config_dir(
             desktop_patch.insert("wallpaper.style".into(), json!("fill"));
             desktop_patch.insert("wallpaper.live".into(), json!("off"));
         }
-        ResolvedWallpaper::Live { scene, color } => {
-            desktop_patch.insert("wallpaper.mode".into(), json!("live"));
-            desktop_patch.insert("wallpaper.live".into(), json!(scene));
-            desktop_patch.insert("wallpaper.live_color".into(), json!(color));
-        }
         ResolvedWallpaper::Color(rgb) => {
             desktop_patch.insert("wallpaper.mode".into(), json!("color"));
             desktop_patch.insert("wallpaper.color".into(), json!(rgb_to_hex(rgb)));
@@ -805,7 +777,6 @@ fn apply_resolved_theme_to_config_dir(
 pub fn apply_theme_to_config_dir(preset: &ThemePreset, config_root: &Path) -> Result<(), String> {
     let wallpaper = match preset.wallpaper_hint {
         WallpaperPresetHint::StaticAsset(asset) => ResolvedWallpaper::Static(asset),
-        WallpaperPresetHint::LiveScene { scene, color } => ResolvedWallpaper::Live { scene, color },
         WallpaperPresetHint::SolidColor(rgb) => ResolvedWallpaper::Color(rgb),
     };
     let spec = ResolvedThemeSpec {
@@ -1332,19 +1303,7 @@ pub fn validate_custom_theme(theme: &CustomTheme) -> Result<ThemeContrastReport,
                 }
             }
         }
-        "live" => {
-            let scene = theme
-                .wallpaper_scene
-                .as_deref()
-                .ok_or_else(|| "wallpaper_scene is required when wallpaper_mode is \"live\"".to_string())?;
-            validate_slug(scene, "wallpaper_scene", 48, true)?;
-            if let Some(ref col) = theme.wallpaper_color {
-                if parse_strict_hex(col).is_none() {
-                    validate_slug(col, "wallpaper_color", 32, true)?;
-                }
-            }
-        }
-        "color" => {
+        "color" | "live" => {
             if let Some(ref scene) = theme.wallpaper_scene {
                 validate_asset_name(scene, "wallpaper_scene", 64)?;
             }
@@ -1514,11 +1473,6 @@ impl CustomTheme {
             WallpaperPresetHint::StaticAsset(asset) => {
                 ("static".to_string(), Some(asset.to_string()), None)
             }
-            WallpaperPresetHint::LiveScene { scene, color } => (
-                "live".to_string(),
-                Some(scene.to_string()),
-                Some(color.to_string()),
-            ),
             WallpaperPresetHint::SolidColor(rgb) => {
                 ("color".to_string(), None, Some(rgb_to_hex(rgb)))
             }
@@ -1644,39 +1598,11 @@ impl CustomTheme {
             .and_then(parse_strict_hex);
 
         let raw_wp_mode = read_desktop_str(&desktop_map, "wallpaper.mode").to_ascii_lowercase();
-        let raw_live = read_desktop_str(&desktop_map, "wallpaper.live");
-        let raw_live_color = read_desktop_str(&desktop_map, "wallpaper.live_color");
         let raw_image = read_desktop_str(&desktop_map, "wallpaper.image");
         let raw_color = read_desktop_str(&desktop_map, "wallpaper.color");
 
-        let live_low = raw_live.to_ascii_lowercase();
         let (wallpaper_mode, wallpaper_scene, wallpaper_color) =
-            if raw_wp_mode == "live"
-                || (!live_low.is_empty() && live_low != "off" && live_low != "hue-shift")
-            {
-                let mut scene = slugify_theme_id(&live_low);
-                if live_low.bytes().all(|b| b.is_ascii_lowercase() || b.is_ascii_digit() || b == b'-' || b == b'_')
-                    && validate_slug(&live_low, "wallpaper_scene", 48, true).is_ok()
-                {
-                    scene = live_low;
-                }
-                if scene.is_empty() {
-                    scene = "aurora-silk".to_string();
-                }
-                let live_color_clean = if raw_live_color.is_empty() {
-                    None
-                } else if let Some(h) = parse_strict_hex(&raw_live_color) {
-                    Some(h)
-                } else {
-                    let lc = raw_live_color.to_ascii_lowercase();
-                    if validate_slug(&lc, "wallpaper_color", 32, true).is_ok() {
-                        Some(lc)
-                    } else {
-                        Some("default".to_string())
-                    }
-                };
-                ("live".to_string(), Some(scene), live_color_clean)
-            } else if raw_wp_mode == "color" || (raw_wp_mode.is_empty() && raw_image.is_empty()) {
+            if raw_wp_mode == "color" || raw_wp_mode == "live" || (raw_wp_mode.is_empty() && raw_image.is_empty()) {
                 let col_hex = parse_strict_hex(&raw_color).unwrap_or_else(|| rgb_to_hex(surface_bg));
                 ("color".to_string(), None, Some(col_hex))
             } else {
@@ -1699,7 +1625,6 @@ impl CustomTheme {
         );
 
         let wp_desc = match wallpaper_mode.as_str() {
-            "live" => wallpaper_scene.as_deref().unwrap_or("live"),
             "color" => wallpaper_color.as_deref().unwrap_or("solid"),
             _ => wallpaper_scene.as_deref().unwrap_or("wallpaper"),
         };
@@ -2212,18 +2137,7 @@ pub fn apply_custom_theme_to_config_dir(
                 .filter(|s| !s.is_empty())
                 .unwrap_or(DEFAULT_STATIC_WALLPAPER),
         ),
-        "live" => ResolvedWallpaper::Live {
-            scene: normalized
-                .wallpaper_scene
-                .as_deref()
-                .ok_or_else(|| "missing wallpaper_scene for live mode".to_string())?,
-            color: normalized
-                .wallpaper_color
-                .as_deref()
-                .filter(|s| !s.is_empty())
-                .unwrap_or("default"),
-        },
-        "color" => {
+        "color" | "live" => {
             let rgb = normalized
                 .wallpaper_color
                 .as_deref()
@@ -2462,7 +2376,7 @@ mod tests {
         );
         assert_eq!(config::get_in(&dk, "wallpaper.live"), Some(&json!("off")));
 
-        // 2. Switch to live-scene dark theme (nordic-slate)
+        // 2. Switch to solid dark theme (nordic-slate)
         let nordic = find_theme("nordic-slate").unwrap();
         apply_theme_to_config_dir(nordic, &root).unwrap();
 
@@ -2470,15 +2384,12 @@ mod tests {
         assert_eq!(th2.get("apps"), Some(&json!("dark")));
         assert_eq!(th2.get("accent"), Some(&json!("#64b5f6")));
         let dk2 = config::read(&desktop_dir.join("config.json"));
-        assert_eq!(config::get_in(&dk2, "wallpaper.mode"), Some(&json!("live")));
+        assert_eq!(config::get_in(&dk2, "wallpaper.mode"), Some(&json!("color")));
         assert_eq!(
-            config::get_in(&dk2, "wallpaper.live"),
-            Some(&json!("aurora-silk"))
+            config::get_in(&dk2, "wallpaper.color"),
+            Some(&json!("#092a38"))
         );
-        assert_eq!(
-            config::get_in(&dk2, "wallpaper.live_color"),
-            Some(&json!("borealis"))
-        );
+        assert_eq!(config::get_in(&dk2, "wallpaper.live"), Some(&json!("off")));
 
         // 3. Switch to sharp classic static-asset theme (classic-sharp) -> clears custom tints!
         let classic = find_theme("classic-sharp").unwrap();
@@ -2697,9 +2608,6 @@ mod tests {
         custom.author = "Community".to_string();
         custom.tagline = "Deep indigo shell with bioluminescent live backdrop".to_string();
         custom.accent_hex = "#14f195".to_string();
-        custom.wallpaper_mode = "live".to_string();
-        custom.wallpaper_scene = Some("bioluminescent".to_string());
-        custom.wallpaper_color = Some("accent".to_string());
         custom.preview_swatches[3] = (0x14, 0xf1, 0x95);
 
         let saved_path = save_user_theme_to(&custom, &xdg_root).unwrap();
@@ -2728,11 +2636,12 @@ mod tests {
             Some("cyber-biolume-2026")
         );
         let dk = config::read(&thanksos_root.join("desktop").join("config.json"));
-        assert_eq!(config::get_in(&dk, "wallpaper.mode"), Some(&json!("live")));
+        assert_eq!(config::get_in(&dk, "wallpaper.mode"), Some(&json!("color")));
         assert_eq!(
-            config::get_in(&dk, "wallpaper.live"),
-            Some(&json!("bioluminescent"))
+            config::get_in(&dk, "wallpaper.color"),
+            Some(&json!("#0c1838"))
         );
+        assert_eq!(config::get_in(&dk, "wallpaper.live"), Some(&json!("off")));
 
         // Delete removes existing file and returns false on second attempt.
         assert!(delete_user_theme_from("cyber-biolume-2026", &xdg_root).unwrap());
@@ -2958,9 +2867,9 @@ mod tests {
         hand_tuned.card_bg = (0x17, 0x11, 0x24);
         hand_tuned.text_fg = (0xf6, 0xf2, 0xff);
         hand_tuned.muted_fg = (0xa8, 0x99, 0xc4);
-        hand_tuned.wallpaper_mode = "live".to_string();
-        hand_tuned.wallpaper_scene = Some("twilight-comets".to_string());
-        hand_tuned.wallpaper_color = Some("gold".to_string());
+        hand_tuned.wallpaper_mode = "color".to_string();
+        hand_tuned.wallpaper_scene = None;
+        hand_tuned.wallpaper_color = Some("#0d0915".to_string());
         apply_custom_theme_to_config_dir(&hand_tuned, &thanksos_root).unwrap();
 
         // User captures current setup (even if name has naughty chars, capture sanitizes cleanly)
@@ -2977,9 +2886,9 @@ mod tests {
         assert_eq!(captured.muted_fg, (0xa8, 0x99, 0xc4));
         assert!(captured.rounded_corners);
         assert!(!captured.accent_on_bars);
-        assert_eq!(captured.wallpaper_mode, "live");
-        assert_eq!(captured.wallpaper_scene.as_deref(), Some("twilight-comets"));
-        assert_eq!(captured.wallpaper_color.as_deref(), Some("gold"));
+        assert_eq!(captured.wallpaper_mode, "color");
+        assert!(captured.wallpaper_scene.is_none());
+        assert_eq!(captured.wallpaper_color.as_deref(), Some("#0d0915"));
 
         // Save captured preset into <xdg_root>/thanksos/themes/
         save_user_theme_to(&captured, &xdg_root).unwrap();
@@ -3022,9 +2931,9 @@ mod tests {
         assert_eq!(config::get_in(&tb, "colors.text"), Some(&json!("#f6f2ff")));
 
         let dk = config::read(&thanksos_root.join("desktop").join("config.json"));
-        assert_eq!(config::get_in(&dk, "wallpaper.mode"), Some(&json!("live")));
-        assert_eq!(config::get_in(&dk, "wallpaper.live"), Some(&json!("twilight-comets")));
-        assert_eq!(config::get_in(&dk, "wallpaper.live_color"), Some(&json!("gold")));
+        assert_eq!(config::get_in(&dk, "wallpaper.mode"), Some(&json!("color")));
+        assert_eq!(config::get_in(&dk, "wallpaper.color"), Some(&json!("#0d0915")));
+        assert_eq!(config::get_in(&dk, "wallpaper.live"), Some(&json!("off")));
 
         let _ = fs::remove_dir_all(&xdg_root);
     }
@@ -3144,7 +3053,7 @@ mod tests {
         assert_eq!(th.get("shell"), Some(&json!("dark")));
         assert_eq!(th.get("ui_style"), Some(&json!("classic")));
         assert_eq!(th.get("modern_palette"), Some(&json!("oled_obsidian")));
-        assert_eq!(th.get("accent"), Some(&json!("#000000")));
+        assert_eq!(th.get("accent"), Some(&json!(theme::DEFAULT_ACCENT)));
         assert_eq!(th.get("glass_enabled"), Some(&json!(false)));
         assert_eq!(th.get("glass_strength"), Some(&json!("balanced")));
         assert_eq!(th.get("glass_live_wallpaper"), Some(&json!("static_snapshot")));
@@ -3156,11 +3065,10 @@ mod tests {
         assert!(!theme::window_shadows_from(&th_path));
 
         let dk = config::read(&fresh_root.join("desktop/config.json"));
-        assert_eq!(config::get_in(&dk, "wallpaper.mode"), Some(&json!("picture")));
-        assert!(
-            config::get_in(&dk, "wallpaper.image")
-                .and_then(Value::as_str)
-                .is_some_and(|s| s.contains("thanksos-crimson-chevron-4k"))
+        assert_eq!(config::get_in(&dk, "wallpaper.mode"), Some(&json!("color")));
+        assert_eq!(
+            config::get_in(&dk, "wallpaper.color"),
+            Some(&json!(theme::DEFAULT_ACCENT))
         );
         assert_eq!(config::get_in(&dk, "wallpaper.live"), Some(&json!("off")));
         assert_eq!(config::get_in(&dk, "wallpaper_hue_shift"), Some(&json!("off")));

@@ -1729,15 +1729,15 @@ mod tests {
 
     #[test]
     fn test_color_swatch_inspector_hex_rgb_hsl_and_contrast() {
-        let blue = evaluate_color_inspector("#000000").expect("#000000");
+        let blue = evaluate_color_inspector("#0063b1").expect("#0063b1");
         assert_eq!(blue.item_type, "color");
-        assert_eq!(blue.name, "#000000");
-        assert_eq!(blue.value, "#000000");
-        assert_eq!(blue.color_rgb, Some([0, 120, 215]));
-        assert_eq!(blue.alt_value, "rgb(0, 120, 215)");
-        assert_eq!(blue.third_value, "hsl(207°, 100%, 42%)");
-        assert!(blue.sub.contains("rgb(0, 120, 215)"));
-        assert!(blue.sub.contains("hsl(207°, 100%, 42%)"));
+        assert_eq!(blue.name, "#0063B1");
+        assert_eq!(blue.value, "#0063B1");
+        assert_eq!(blue.color_rgb, Some([0, 99, 177]));
+        assert_eq!(blue.alt_value, "rgb(0, 99, 177)");
+        assert_eq!(blue.third_value, "hsl(206°, 100%, 35%)");
+        assert!(blue.sub.contains("rgb(0, 99, 177)"));
+        assert!(blue.sub.contains("hsl(206°, 100%, 35%)"));
         assert!(blue.sub.contains("dark"));
         assert!(blue.sub.contains("light"));
 
@@ -1745,10 +1745,10 @@ mod tests {
         assert_eq!(cream.color_rgb, Some([250, 245, 235]));
         assert_eq!(cream.alt_value, "rgb(250, 245, 235)");
 
-        let via_rgb = evaluate_color_inspector("rgb(0, 120, 215)").expect("rgb(...)");
-        assert_eq!(via_rgb.name, "#000000");
-        assert_eq!(via_rgb.color_rgb, Some([0, 120, 215]));
-        assert_eq!(via_rgb.third_value, "hsl(207°, 100%, 42%)");
+        let via_rgb = evaluate_color_inspector("rgb(0, 99, 177)").expect("rgb(...)");
+        assert_eq!(via_rgb.name, "#0063B1");
+        assert_eq!(via_rgb.color_rgb, Some([0, 99, 177]));
+        assert_eq!(via_rgb.third_value, "hsl(206°, 100%, 35%)");
 
         // Shorthand 3-digit hex & out-of-range rejection
         let short = evaluate_color_inspector("#f80").expect("#f80");

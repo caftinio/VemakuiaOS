@@ -1114,8 +1114,15 @@ mod tests {
             let mut pfd = libc::pollfd { fd: s.fd(), events: libc::POLLIN, revents: 0 };
             // SAFETY: one valid pollfd.
             assert_eq!(unsafe { libc::poll(&mut pfd, 1, 2000) }, 1, "the rest wakes poll again");
+            // Packets already buffered (for example from the handshake read) come out
+            // with the first call, so the bound counts those bytes too.
+            let buffered = s.core.rx.pending();
             let got = s.read_within(budget).unwrap();
-            assert!(got.len() <= budget / flen + 1, "{} events in one call", got.len());
+            assert!(
+                got.len() <= (buffered + budget) / flen + 1,
+                "{} events in one call",
+                got.len()
+            );
             assert!(s.core.rx.pending() < flen, "everything read was decoded");
             seen += got.len();
             calls += 1;

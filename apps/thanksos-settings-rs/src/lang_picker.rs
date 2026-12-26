@@ -327,7 +327,8 @@ pub fn format_locale_label(meta: &LocaleMeta) -> String {
 
 /// `true` when `code` is English or a language pack ships with the system.
 fn shipped_locale(code: &str) -> bool {
-    code == "en" || i18n::has_external_pack(code)
+    // English and Arabic are built into the phrase table; every other language needs its pack.
+    code == "en" || code == "ar" || i18n::has_external_pack(code)
 }
 
 /// Dropdown options: only languages that this system ships.
@@ -552,7 +553,11 @@ pub(crate) mod tests {
 
     #[test]
     fn filter_searches_native_english_bcp47_and_rtl_badges() {
-        assert_eq!(filter_locales("").len(), 111);
+        let all = filter_locales("");
+        assert!(all.len() < 111, "only shipped languages are listed");
+        for code in ["en", "ar", "uk", "de", "ja"] {
+            assert!(all.iter().any(|m| m.code == code), "{code} must be listed");
+        }
 
         let uk = filter_locales("uk");
         assert_eq!(uk[0].code, "uk");
@@ -571,7 +576,7 @@ pub(crate) mod tests {
 
         let rtl = filter_locales("rtl");
         let rtl_codes: Vec<&str> = rtl.iter().map(|m| m.code).collect();
-        assert_eq!(rtl_codes, ["ar", "he", "ur", "fa", "ps", "ckb", "sd"]);
+        assert_eq!(rtl_codes, ["ar", "he", "fa"]);
         for code in rtl_codes {
             assert!(is_rtl(code));
             assert!(preview_for(code).rtl);

@@ -3551,9 +3551,9 @@ mod tests {
         let snippets = HashMap::new();
         let (w, h, lw) = (790, 646, 371);
 
-        // 1. Color swatch renders prominent #000000 square + metadata table cleanly
+        // 1. Color swatch renders prominent #0063b1 square + metadata table cleanly
         let col_item = crate::model::SearchItem::from_palette(
-            &crate::power_cmd::evaluate_color_inspector("#000000").unwrap(),
+            &crate::power_cmd::evaluate_color_inspector("#0063b1").unwrap(),
         );
         let acts = crate::model::build_actions(Some(&col_item), None);
         let resp = crate::model::SearchResponse {
@@ -3561,7 +3561,7 @@ mod tests {
             ..Default::default()
         };
         let (rows, content_h) = crate::model::build_rows(
-            "#000000",
+            "#0063b1",
             0,
             LayoutMode::Full,
             FULL_METRICS,
@@ -3581,7 +3581,7 @@ mod tests {
             box_top: true,
             has_box: true,
             metrics: FULL_METRICS,
-            query: "#000000",
+            query: "#0063b1",
             cur: 7,
             anchor: None,
             blink: false,
@@ -3608,8 +3608,8 @@ mod tests {
         };
         let (hits, _) = render_flyout(&mut surf, &mut text, &mut icons, &mut thumbs, &ctx);
         assert!(
-            count_px(&surf, (0, 120, 215)) > 15_000,
-            "color preview square must draw crisp #000000 pixels in both list & inspector"
+            count_px(&surf, (0, 99, 177)) > 15_000,
+            "color preview square must draw crisp #0063b1 pixels in both list & inspector"
         );
         assert!(hits.iter().any(|hz| hz.kind == HitKind::Act(0)));
         assert!(hits.iter().any(|hz| hz.kind == HitKind::Act(2)));

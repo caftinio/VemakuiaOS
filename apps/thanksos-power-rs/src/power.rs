@@ -464,10 +464,26 @@ fn lexical_normalize(p: &Path) -> PathBuf {
 /// Resolve a socket path as far as the filesystem allows: the full path when it exists, else
 /// the canonical parent directory plus the file name, else a lexical normalisation.
 fn resolve_socket_path(p: &Path) -> PathBuf {
-    if let Ok(c) = fs::canonicalize(p) {
-        return c;
+    let mut cur = p.to_path_buf();
+    for _ in 0..16 {
+        if let Ok(c) = fs::canonicalize(&cur) {
+            return c;
+        }
+        // A dangling symlink still names its target: follow it so a link into the host bus
+        // directory is refused even when the target socket does not exist.
+        match fs::symlink_metadata(&cur) {
+            Ok(m) if m.file_type().is_symlink() => {
+                let Ok(target) = fs::read_link(&cur) else { break };
+                cur = if target.is_absolute() {
+                    target
+                } else {
+                    cur.parent().unwrap_or(Path::new("/")).join(target)
+                };
+            }
+            _ => break,
+        }
     }
-    let lex = lexical_normalize(p);
+    let lex = lexical_normalize(&cur);
     match (lex.parent(), lex.file_name()) {
         (Some(dir), Some(name)) => fs::canonicalize(dir)
             .map(|d| d.join(name))

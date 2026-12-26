@@ -1652,7 +1652,7 @@ mod tests {
         t.program("extra");
         let list = build_services(&cfg(json!({})), &bins);
         assert_eq!((list[0].name.as_str(), list[0].argv[0].as_str()), (WM, "xfwm4"));
-        assert_eq!(list.len(), 13);
+        assert_eq!(list.len(), 11);
         assert_eq!(list[1].state, State::Missing);
         assert_eq!((list[2].name.as_str(), list[2].state), ("thanksos-taskbar", State::Waiting));
 
@@ -1830,7 +1830,6 @@ mod tests {
         t.program("thanksos-wm");
         let auto = t.0.join("autostart");
         for masked in [
-            "thanksos-cad.desktop",
             "thanksos-osd.desktop",
             "thanksos-startmenu.desktop",
             "thanksos-search-service.desktop",
@@ -1847,7 +1846,6 @@ mod tests {
         apply_optional_service_skips(&mut list, &[], &auto, &|_| false);
 
         let state_of = |name: &str| list.iter().find(|s| s.name == name).unwrap().state;
-        assert_eq!(state_of("thanksos-cad"), State::Stopped);
         assert_eq!(state_of("thanksos-osd"), State::Stopped);
         assert_eq!(state_of("thanksos-startmenu"), State::Stopped);
         assert_eq!(state_of("thanksos-searchd"), State::Stopped);

@@ -2136,7 +2136,7 @@ mod tests {
     fn test_osc52_base64_and_osc8_url_detection() {
         let mut vt = TerminalGrid::new(80, 6, true);
         // OSC 52 clipboard write ("hello THANKSOS")
-        vt.feed(b"\x1b]52;c;aGVsbG8gTkZVQQ==\x07");
+        vt.feed(b"\x1b]52;c;aGVsbG8gVEhBTktTT1M=\x07");
         assert_eq!(vt.pending_clipboard.take().as_deref(), Some("hello THANKSOS"));
 
         // OSC 52 '?' read query MUST be ignored for security (no reply, no clipboard clobber)

@@ -757,10 +757,13 @@ fn identify_program_warns_about_interpreters_and_system_programs() {
 fn replaced_and_missing_programs_show_in_the_list() {
     let g = rig("ag-health");
     verdict(&g, CURL, "block");
-    // An update writes a new file (new inode).
+    // An update writes a new file (new inode). Keep the old file open so the
+    // kernel cannot hand the freed inode number to the new build.
     let p = g.r.path(CURL);
+    let old = std::fs::File::open(&p).unwrap();
     std::fs::remove_file(&p).unwrap();
     g.r.write(CURL, "curl build 2");
+    drop(old);
     assert_eq!(g.b.json("ListAppRules", &())[0]["health"], "replaced");
     // The refresh job takes the new inode in.
     g.fw.refresh().unwrap();

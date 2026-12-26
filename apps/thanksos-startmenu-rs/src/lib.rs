@@ -7189,11 +7189,11 @@ mod tests {
             .collect();
         let labels: Vec<&str> = places.iter().map(|p| p.0).take(5).collect();
         assert_eq!(labels, ["user", "Documents", "Pictures", "Videos", "Downloads"]);
-        // Every right-column row (incl. "Run...") still fits inside the window.
+        // Every right-column row still fits inside the window.
         let last = hbs
             .iter()
-            .rfind(|b| matches!(&b.action, HitAction::RightItem(l) if l == "Run..."))
-            .expect("Run... row present");
+            .rfind(|b| matches!(&b.action, HitAction::RightItem(_)))
+            .expect("right column rows present");
         assert!(last.y + last.h <= h, "right column overflows: {:?} vs h={h}", (last.y, last.h));
     }
 
@@ -7518,22 +7518,22 @@ mod tests {
                 assert_eq!((pix.w, pix.h), (48, 48));
             }
         }
-        // All Programs category classification includes THANKSOS Administrative Tools & THANKSOS System & all_order
+        // All Programs category classification includes THANKSOS System, Settings & all_order
         let sample = vec![
             mk_app("thanksos-devmgr.desktop", "Device Manager", &["System", "Settings"]),
             mk_app("thanksos-taskmgr.desktop", "Task Manager", &["System"]),
             mk_app("mystery.desktop", "Mystery Tool", &[]),
         ];
-        assert_eq!(sample[0].category, "THANKSOS Administrative Tools");
+        assert_eq!(sample[0].category, "Settings");
         assert_eq!(sample[1].category, "THANKSOS System");
         assert_eq!(sample[2].category, "Lost & Found");
         let custom_order = vec![
             "folder:/THANKSOS System".to_string(),
-            "folder:/THANKSOS Administrative Tools".to_string(),
+            "folder:/Settings".to_string(),
         ];
         let cats = crate::catalog::ordered_all_categories(&sample, &custom_order);
         assert_eq!(cats[0], "THANKSOS System");
-        assert_eq!(cats[1], "THANKSOS Administrative Tools");
+        assert_eq!(cats[1], "Settings");
         assert_eq!(cats[2], "Lost & Found");
     }
 

@@ -17,29 +17,6 @@ pub const USB_PAGE_ID: &str = "usb";
 pub const USB_LINK_MOUSE: &str = "USB Ports & Controller Cleanliness (Spot shared hubs & CPU-direct ports)";
 pub const USB_LINK_LATENCY: &str = "USB Ports & Controller Cleanliness";
 /// System → GPU Tuning and the links to it.
-/// Custom live wallpaper frame cap (`wallpaper.live_fps`): same range as the desktop's
-/// `MIN_LIVE_FPS..=MAX_LIVE_FPS`.
-pub const LIVE_FPS_CUSTOM_KEY: &str = "wallpaper.live_fps_custom";
-pub const LIVE_FPS_MIN: i64 = 5;
-pub const LIVE_FPS_MAX: i64 = 2000;
-/// Stepper stops for the custom cap: every common refresh rate is one or two clicks away, and a
-/// value set elsewhere steps to its nearest neighbour.
-pub const LIVE_FPS_STEPS: [i64; 38] = [
-    5, 10, 15, 20, 24, 25, 30, 40, 48, 50, 60, 72, 75, 90, 100, 120, 144, 160, 165, 180, 200, 240,
-    280, 300, 360, 400, 480, 500, 540, 600, 720, 750, 1000, 1024, 1200, 1440, 1500, 2000,
-];
-
-/// Next custom-cap stop strictly above (`dir > 0`) or below (`dir < 0`) `cur`, inside the range.
-pub fn step_live_fps(cur: i64, dir: i64) -> i64 {
-    let cur = cur.clamp(LIVE_FPS_MIN, LIVE_FPS_MAX);
-    let next = if dir > 0 {
-        LIVE_FPS_STEPS.iter().copied().find(|&v| v > cur)
-    } else {
-        LIVE_FPS_STEPS.iter().rev().copied().find(|&v| v < cur)
-    };
-    next.unwrap_or(cur)
-}
-
 pub const GPU_TUNING_PAGE: &str = "gpu-tuning";
 pub const GPU_TUNING_TITLE: &str = "GPU Tuning";
 pub const GPU_TUNING_ITEM: &str = "gput.cockpit";
@@ -1283,7 +1260,6 @@ pub fn build_page_items(page_id: &str, hw: &crate::sysdata::HardwareInfo) -> Vec
                 .kw("font family typeface ui system interface monospace mono terminal code fixed width reset default"),
             PageItem::base("font-smoothing", "Smooth edges of screen fonts", ItemKind::Custom { kind: CustomKind::FontSmoothing })
                 .kw("font smoothing antialias cleartype hard pixels crisp sharp text"),
-            PageItem::base("fonts.related", "Related settings", ItemKind::Header { desc: "" }),
         ],
 
         // ============================================================ SYSTEM
@@ -2729,26 +2705,6 @@ pub fn list_pages_json() -> Value {
 mod tests {
     use super::*;
     use crate::sysdata::load_hardware_info;
-
-    #[test]
-    fn live_wallpaper_custom_cap_spans_5_to_2000_fps() {
-        let hw = crate::sysdata::HardwareInfo::default();
-        let page = PAGES.iter().find(|p| build_page_items(p.id, &hw).iter().any(|i| i.key == LIVE_FPS_CUSTOM_KEY));
-        let items = build_page_items(page.expect("a page offers the custom cap").id, &hw);
-        let item = items.iter().find(|i| i.key == LIVE_FPS_CUSTOM_KEY).unwrap();
-        let ItemKind::Number { min, max, binding, .. } = &item.kind else { panic!("custom cap is a number") };
-        assert_eq!((*min, *max, binding.key), (5, 2000, "wallpaper.live_fps"));
-        assert!(LIVE_FPS_STEPS.windows(2).all(|w| w[0] < w[1]));
-        assert_eq!((LIVE_FPS_STEPS[0], *LIVE_FPS_STEPS.last().unwrap()), (LIVE_FPS_MIN, LIVE_FPS_MAX));
-        assert_eq!(step_live_fps(144, 1), 160);
-        assert_eq!(step_live_fps(500, 1), 540);
-        assert_eq!(step_live_fps(1500, 1), 2000);
-        assert_eq!(step_live_fps(2000, 1), 2000);
-        assert_eq!(step_live_fps(5, -1), 5);
-        assert_eq!(step_live_fps(170, -1), 165, "a typed value steps to its neighbour");
-        assert_eq!(step_live_fps(170, 1), 180);
-        assert_eq!(step_live_fps(9000, -1), 1500, "out-of-range values come back inside");
-    }
 
     #[test]
     fn fast_refresh_rates_find_the_display_pages() {

@@ -34,7 +34,6 @@ const RESIDENT_THANKSOS_APPS: &[&str] = &[
     "thanksos-clipboard",
     "thanksos-alttab",
     "thanksos_alttab",
-    "thanksos-cad",
     "thanksos-osd",
     "thanksos-power",
     "thanksos-lockscreen",
@@ -771,8 +770,7 @@ mod tests {
     fn resident_daemons_never_go_on_the_wall() {
         for app in [
             "thanksos-snip", "thanksos-clipboard", "thanksos-taskmgr", "thanksos-search-ui", "thanksos-filedialog",
-            "thanksos-startmenu", "thanksos-actioncenter", "thanksos-alttab",
-            "thanksos-cad", "thanksos-osd",
+            "thanksos-startmenu", "thanksos-alttab", "thanksos-osd",
         ] {
             assert!(is_resident_shell_daemon(0, app), "{app} by window class");
             // The kernel keeps 15 characters of a process name.

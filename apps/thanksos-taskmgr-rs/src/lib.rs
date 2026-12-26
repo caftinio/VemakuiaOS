@@ -7160,12 +7160,12 @@ Memory Device
         );
         assert_eq!(
             crate::telemetry::derive_friendly_name_and_icon(
-                "thanksos-clock-rs",
-                "/usr/bin/thanksos-clock-rs",
-                "/usr/bin/thanksos-clock-rs",
+                "thanksos-sound-rs",
+                "/usr/bin/thanksos-sound-rs",
+                "/usr/bin/thanksos-sound-rs",
                 &reg,
             ),
-            ("Clock".to_string(), "thanksos-clock".to_string())
+            ("Sound".to_string(), "thanksos-sound".to_string())
         );
         assert_eq!(
             crate::telemetry::derive_friendly_name_and_icon(
@@ -7223,12 +7223,12 @@ Memory Device
         // Truncated 15-char comm still resolves via argv[0] symlink basename
         assert_eq!(
             crate::telemetry::derive_friendly_name_and_icon(
-                "thanksos-eventviewe",
-                "/usr/bin/thanksos-eventviewer",
+                "thanksos-clipb",
+                "/usr/bin/thanksos-clipboard",
                 "/usr/lib/thanksos-os/thanksos-shell-bin",
                 &reg,
             ),
-            ("Event Viewer".to_string(), "thanksos-eventviewer".to_string())
+            ("Clipboard".to_string(), "thanksos-clipboard".to_string())
         );
         // DesktopRegistry lookup with canonical name and Exec=thanksos-shell-bin <applet>
         let d = std::env::temp_dir().join(format!(
@@ -7259,25 +7259,24 @@ Memory Device
     #[test]
     fn test_t108_truncated_comm_and_deleted_multicall_thanksos_daemons() {
         let reg = crate::telemetry::DesktopRegistry::default();
-        // 1. Bare 15-char truncated comm with empty exe/cmdline -> Action Center + valid icon
+        // 1. Bare 15-char truncated comm with empty exe/cmdline -> Firewall + valid icon
         assert_eq!(
-            crate::telemetry::derive_friendly_name_and_icon("thanksos-action", "", "", &reg),
-            ("Action Center".to_string(), "thanksos-actioncenter".to_string())
+            crate::telemetry::derive_friendly_name_and_icon("thanksos-firewa", "", "", &reg),
+            ("Firewall".to_string(), "thanksos-firewall".to_string())
         );
         // 2. Live in-place-upgraded multicall daemon with ` (deleted)` suffix on /proc/<pid>/exe
         assert_eq!(
             crate::telemetry::derive_friendly_name_and_icon(
-                "thanksos-action",
-                "thanksos-actioncenter --daemon",
+                "thanksos-powerd",
+                "thanksos-powerd --daemon",
                 "/home/user/.local/libexec/thanksos/thanksos-shell-bin (deleted)",
                 &reg,
             ),
-            ("Action Center".to_string(), "thanksos-actioncenter".to_string())
+            ("Power Service".to_string(), "thanksos-power".to_string())
         );
         // 3. Other 15-char truncated comm prefixes + daemon binaries
         let cases: &[(&str, &str, &str, &str)] = &[
             ("thanksos-polkit", "", "Authentication Agent", "thanksos-accounts"),
-            ("thanksos-input-", "", "Input Guard", "thanksos-keybinder"),
             ("thanksos-scroll", "", "Scroll Watch", "thanksos-settings"),
             ("thanksos-window", "", "Window Memory", "thanksos-settings"),
             ("thanksos-lockscreen", "", "Lock Screen", "thanksos-lockscreen"),
