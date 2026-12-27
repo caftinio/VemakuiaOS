@@ -21,13 +21,11 @@ mod borealis;
 mod palette;
 mod polyhedra;
 mod sky_catalog;
-mod solar_system;
 mod wave6;
 pub use anime::{MidnightRainEngine, SakuraNightEngine, TwilightCometsEngine};
 pub use borealis::BorealisEngine;
 pub use palette::LiveColor;
 pub use polyhedra::PolyhedraEngine;
-pub use solar_system::SolarSystemEngine;
 pub use wave6::{
     BioluminescentEngine, ConstellationEngine, CozyEmbersEngine, DigitalRainEngine, SynthwaveGridEngine,
 };
@@ -48,7 +46,6 @@ pub enum LiveScene {
     Bioluminescent,
     DigitalRain,
     Constellation,
-    SolarSystem,
     Video(PathBuf),
 }
 
@@ -73,7 +70,6 @@ impl LiveScene {
             "bioluminescent" | "bio" | "deep-sea" => LiveScene::Bioluminescent,
             "digital-rain" | "cipher-rain" => LiveScene::DigitalRain,
             "constellation" | "constellations" | "nexus" => LiveScene::Constellation,
-            "solar-system" | "solar" | "planets" => LiveScene::SolarSystem,
             "hue-shift" | "hue" => LiveScene::HueShift,
             "off" | "" => {
                 if hue_shift_legacy != "off" && !hue_shift_legacy.is_empty() {
@@ -101,7 +97,6 @@ impl LiveScene {
             LiveScene::Bioluminescent => "bioluminescent".into(),
             LiveScene::DigitalRain => "digital-rain".into(),
             LiveScene::Constellation => "constellation".into(),
-            LiveScene::SolarSystem => "solar-system".into(),
             LiveScene::Video(p) => format!("video:{}", p.display()),
         }
     }
@@ -121,7 +116,6 @@ impl LiveScene {
                 | LiveScene::Bioluminescent
                 | LiveScene::DigitalRain
                 | LiveScene::Constellation
-                | LiveScene::SolarSystem
         )
     }
 }
@@ -140,7 +134,6 @@ pub struct LiveEngines {
     pub bioluminescent: BioluminescentEngine,
     pub digital_rain: DigitalRainEngine,
     pub constellation: ConstellationEngine,
-    pub solar_system: SolarSystemEngine,
 }
 
 impl LiveEngines {
@@ -161,17 +154,6 @@ impl LiveEngines {
         self.bioluminescent.set_color(color, accent);
         self.digital_rain.set_color(color, accent);
         self.constellation.set_color(color, accent);
-        self.solar_system.set_color(color, accent);
-    }
-
-    /// Toggle Keplerian orbit trajectory rings on the Solar System scene.
-    pub fn set_solar_orbits(&mut self, show: bool) {
-        self.solar_system.set_show_orbits(show);
-    }
-
-    /// Toggle the Main Asteroid Belt on the Solar System scene.
-    pub fn set_solar_asteroids(&mut self, show: bool) {
-        self.solar_system.set_show_asteroids(show);
     }
 
     /// Update normalized pointer coordinates (`x`, `y` in `0.0..=1.0`, default `(0.5, 0.5)`) and
@@ -180,17 +162,6 @@ impl LiveEngines {
         self.cozy_embers.set_pointer(x, y, active);
         self.bioluminescent.set_pointer(x, y, active);
         self.constellation.set_pointer(x, y, active);
-        self.solar_system.set_pointer(x, y, active);
-    }
-
-    /// Rotate the interactive 3D Solar System camera by `(dyaw, dpitch)` radians.
-    pub fn adjust_solar_orbit(&mut self, dyaw: f32, dpitch: f32) {
-        self.solar_system.adjust_orbit(dyaw, dpitch);
-    }
-
-    /// Reset the interactive 3D Solar System camera back to its default angle.
-    pub fn reset_solar_orbit(&mut self) {
-        self.solar_system.reset_orbit();
     }
 
     /// Render a frame of `scene` (see each engine's `render_bgra_dirty`). Non-procedural scenes
@@ -208,7 +179,6 @@ impl LiveEngines {
             LiveScene::Bioluminescent => self.bioluminescent.render_bgra_dirty(dst, w, h, phase, incremental),
             LiveScene::DigitalRain => self.digital_rain.render_bgra_dirty(dst, w, h, phase, incremental),
             LiveScene::Constellation => self.constellation.render_bgra_dirty(dst, w, h, phase, incremental),
-            LiveScene::SolarSystem => self.solar_system.render_bgra_dirty(dst, w, h, phase, incremental),
             LiveScene::Off | LiveScene::HueShift | LiveScene::Video(_) => LiveDirty::Full,
         }
     }
@@ -227,7 +197,6 @@ impl LiveEngines {
             LiveScene::Bioluminescent => self.bioluminescent.render_bgra(dst, w, h, phase),
             LiveScene::DigitalRain => self.digital_rain.render_bgra(dst, w, h, phase),
             LiveScene::Constellation => self.constellation.render_bgra(dst, w, h, phase),
-            LiveScene::SolarSystem => self.solar_system.render_bgra(dst, w, h, phase),
             LiveScene::Off | LiveScene::HueShift | LiveScene::Video(_) => return false,
         }
         true

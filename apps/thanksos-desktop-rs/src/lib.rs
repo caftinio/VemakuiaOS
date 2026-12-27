@@ -293,8 +293,6 @@ fn shell_accent_rgb() -> [u8; 3] {
 /// `Follow Accent` repaints with a new accent at once.
 fn apply_live_color(cfg: &DesktopConfig, engines: &mut LiveEngines) {
     engines.set_color(cfg.live_color, shell_accent_rgb());
-    engines.set_solar_orbits(cfg.solar_orbits);
-    engines.set_solar_asteroids(cfg.solar_asteroids);
 }
 
 fn key_table() -> KeyTable {
@@ -8634,7 +8632,7 @@ fn run_daemon(standalone: bool) -> i32 {
     let mut surface = ShmSurface::new(&conn);
     surface.ensure_size(&conn, scr_w, scr_h);
 
-    let mut live_scene = LiveScene::parse(&st.cfg.live_mode, &st.cfg.hue_shift);
+    let mut live_scene = LiveScene::Off;
     let mut live_engines = LiveEngines::new();
     apply_live_color(&st.cfg, &mut live_engines);
     let mut live_ptr_x: f32 = 0.5;
@@ -10890,7 +10888,7 @@ fn run_daemon(standalone: bool) -> i32 {
                                 }
                             }
                             let alt_held = e.state.contains(KeyButMask::MOD1);
-                            let can_solar_orbit = matches!(live_scene, LiveScene::SolarSystem)
+                            let can_solar_orbit = false
                                 && (alt_held || !st.cfg.show_icons);
                             if can_solar_orbit {
                                 let is_dbl = solar_last_empty_click.is_some_and(|(t, ox, oy)| {
@@ -10901,7 +10899,6 @@ fn run_daemon(standalone: bool) -> i32 {
                                 if is_dbl {
                                     solar_last_empty_click = None;
                                     solar_orbit_drag = None;
-                                    live_engines.reset_solar_orbit();
                                     cursors.set(&conn, win, CursorKind::Arrow);
                                     last_live_tick = Instant::now() - Duration::from_secs(1);
                                 } else {
@@ -11002,9 +10999,6 @@ fn run_daemon(standalone: bool) -> i32 {
                         let dx = lx - prev_x;
                         let dy = ly - prev_y;
                         if dx.abs() + dy.abs() > 0.0 {
-                            let rad_per_lpx = std::f32::consts::PI
-                                / ((scr_h.max(360) as f32 / scale.max(1.0)) * 0.55);
-                            live_engines.adjust_solar_orbit((dx as f32) * rad_per_lpx, (dy as f32) * rad_per_lpx);
                             last_live_tick = Instant::now() - Duration::from_secs(1);
                         }
                         cursors.set(&conn, win, CursorKind::Arrow);
@@ -11777,13 +11771,10 @@ fn run_daemon(standalone: bool) -> i32 {
             let left_down = state.contains(KeyButMask::BUTTON1);
 
             if let Some((prev_x, prev_y)) = solar_orbit_drag {
-                if left_down && matches!(live_scene, LiveScene::SolarSystem) {
+                if left_down && false {
                     let dx = lx - prev_x;
                     let dy = ly - prev_y;
                     if dx.abs() + dy.abs() > 0.0 {
-                        let rad_per_lpx = std::f32::consts::PI
-                            / ((scr_h.max(360) as f32 / scale.max(1.0)) * 0.55);
-                        live_engines.adjust_solar_orbit((dx as f32) * rad_per_lpx, (dy as f32) * rad_per_lpx);
                         solar_orbit_drag = Some((lx, ly));
                         last_live_tick = Instant::now() - Duration::from_secs(1);
                         if live_paused {

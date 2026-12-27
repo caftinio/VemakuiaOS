@@ -1707,7 +1707,6 @@ fn screensaver_config_cli_scene_resolution_and_dismiss_rules() {
     assert_eq!(eff.get("screensaver.scene"), Some(&json!("same")));
 
     // 3. Scene resolution: "same" follows procedural desktop live scene, falls back to AuroraSilk.
-    assert_eq!(resolve_screensaver_scene("same", "solar-system"), LiveScene::SolarSystem);
     assert_eq!(resolve_screensaver_scene("same", "off"), LiveScene::AuroraSilk);
     assert_eq!(resolve_screensaver_scene("same", "hue-shift"), LiveScene::AuroraSilk);
     assert_eq!(resolve_screensaver_scene("synthwave-grid", "off"), LiveScene::SynthwaveGrid);

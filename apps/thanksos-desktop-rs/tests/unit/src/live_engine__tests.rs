@@ -33,7 +33,6 @@ fn test_live_scenes_parse_and_render_non_empty() {
         ("bioluminescent", LiveScene::Bioluminescent),
         ("digital-rain", LiveScene::DigitalRain),
         ("constellation", LiveScene::Constellation),
-        ("solar-system", LiveScene::SolarSystem),
     ];
     let mut engines = LiveEngines::new();
     engines.set_color(LiveColor::Gold, [220, 140, 40]);
