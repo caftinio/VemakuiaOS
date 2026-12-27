@@ -110,7 +110,6 @@ fn a_v2_snapshot_is_nested_with_its_record_packages_and_debconf_beside_it() {
     assert_eq!(&*p.tree(&id).unwrap(), entry.join("snapshot"));
     assert_eq!(p.info(&id).unwrap()["id"], json!(id));
     // Known good once this start passed the good-boot check.
-    crate::bootmenu::record_good_boot(&p).unwrap();
     let id2 = make(&p, "Update");
     assert_eq!(p.get(&id2).unwrap()["boot"]["known_good"], true);
     assert_eq!(p.get(&id).unwrap()["boot"]["known_good"], false);
@@ -261,7 +260,6 @@ fn protected_points_are_never_pruned() {
     let r = system("v2-protect", V2, r#"{"enabled": true, "keep_count": 50, "max_age_days": 0}"#);
     let mock = MockSubvols::new(100 * GB);
     let p = points(&r, &mock);
-    crate::bootmenu::record_good_boot(&p).unwrap();
     let pinned = make(&p, "Manual");
     p.set_pinned(&pinned, true).unwrap();
     let good = make(&p, "Update");
