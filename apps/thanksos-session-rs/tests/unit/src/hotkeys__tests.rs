@@ -200,7 +200,7 @@
     #[test]
     fn defaults_never_include_retired_overlay_or_capture() {
         let list = default_hotkeys();
-        assert_eq!(list.len(), 28, "the list a new account gets");
+        assert_eq!(list.len(), 27, "the list a new account gets");
         assert!(list.iter().all(|h| !h.command.contains("thanksos-overlay") && !h.command.contains("thanksos-capture-ctl")));
         let combos: Vec<Accel> = list.iter().map(|h| Accel::parse(&h.accel).unwrap()).collect();
         for (i, a) in combos.iter().enumerate() {
