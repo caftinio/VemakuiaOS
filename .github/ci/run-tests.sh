@@ -1,6 +1,7 @@
 #!/bin/bash
 # Runs the full ThanksOS test suite inside a Debian 13 (Trixie) container.
-# All workspace crates are tested. No crate and no test is skipped.
+# All workspace crates are tested in named categories. No crate and no test
+# is skipped. Every workspace crate must be in exactly one category.
 # The run stops at the first failing test binary and prints only that problem.
 set -euo pipefail
 
@@ -34,7 +35,10 @@ su builder -c '
   export LANG=C.UTF-8
   cd /work
   mkdir -p test-out
-  rm -f test-out/summary.md test-out/annotation.json test-out/cargo-build.log test-out/cargo-testbuild.log test-out/cargo-test.log
+  rm -f test-out/summary.md test-out/annotation.json test-out/cargo-build.log test-out/cargo-testbuild.log test-out/cargo-test.log test-out/categories.tsv
+
+  # Check that every workspace crate is in exactly one test category.
+  python3 .github/ci/test_categories.py check
 
   # Build all normal binaries. Some tests call the built debug binary.
   # Stop on the first build error.
@@ -43,6 +47,7 @@ su builder -c '
   bst=$?
   set -e
   if [ "$bst" -ne 0 ]; then
+    python3 .github/ci/test_categories.py init test-out/categories.tsv
     python3 .github/ci/summarize.py test-out/cargo-build.log build
     exit "$bst"
   fi
@@ -53,16 +58,28 @@ su builder -c '
   tst=$?
   set -e
   if [ "$tst" -ne 0 ]; then
+    python3 .github/ci/test_categories.py init test-out/categories.tsv
     python3 .github/ci/summarize.py test-out/cargo-testbuild.log build
     exit "$tst"
   fi
 
-  # Run all tests. Cargo stops after the first failing test binary.
-  # Do not pass --no-fail-fast: we want only the first problem.
-  set +e
-  cargo test --locked --workspace -- --test-threads=2 > test-out/cargo-test.log 2>&1
-  st=$?
-  set -e
+  # Run the test categories in order. Cargo stops after the first failing
+  # test binary. Do not pass --no-fail-fast: we want only the first problem.
+  : > test-out/cargo-test.log
+  python3 .github/ci/test_categories.py init test-out/categories.tsv
+  for cat in $(python3 .github/ci/test_categories.py names); do
+    pkgs=$(python3 .github/ci/test_categories.py packages "$cat")
+    echo "=== CATEGORY: $cat ===" >> test-out/cargo-test.log
+    set +e
+    cargo test --locked $pkgs -- --test-threads=2 >> test-out/cargo-test.log 2>&1
+    st=$?
+    set -e
+    if [ "$st" -ne 0 ]; then
+      python3 .github/ci/test_categories.py mark test-out/categories.tsv "$cat" failed
+      python3 .github/ci/summarize.py test-out/cargo-test.log test
+      exit "$st"
+    fi
+    python3 .github/ci/test_categories.py mark test-out/categories.tsv "$cat" passed
+  done
   python3 .github/ci/summarize.py test-out/cargo-test.log test
-  exit "$st"
 '

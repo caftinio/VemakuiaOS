@@ -5,6 +5,9 @@ Usage: summarize.py <log file> <build|test>
 Writes:
   test-out/summary.md      small Markdown summary (for the GitHub job summary)
   test-out/annotation.json first problem info (for a GitHub error annotation)
+
+Also reads test-out/categories.tsv (written by run-tests.sh) and shows the
+state of every test category: passed, failed, or not run.
 """
 import json
 import os
@@ -14,6 +17,32 @@ import sys
 
 def short(line, n=240):
     return line.rstrip()[:n]
+
+
+def category_lines():
+    path = os.path.join("test-out", "categories.tsv")
+    if not os.path.exists(path):
+        return []
+    rows = []
+    for line in open(path):
+        parts = line.rstrip("\n").split("\t")
+        if len(parts) >= 2:
+            rows.append((parts[0], parts[1]))
+    if not rows:
+        return []
+    passed = sum(1 for _, s in rows if s == "passed")
+    failed = sum(1 for _, s in rows if s == "failed")
+    notrun = sum(1 for _, s in rows if s == "not run")
+    out = [
+        "",
+        "Categories: %d passed, %d failed, %d not run" % (passed, failed, notrun),
+        "",
+        "| Category | Status |",
+        "|---|---|",
+    ]
+    for n, s in rows:
+        out.append("| %s | %s |" % (n, s))
+    return out
 
 
 def main():
@@ -26,6 +55,7 @@ def main():
 
     summary = []
     ann = None
+    cats = category_lines()
 
     if kind == "build":
         start = next((i for i, l in enumerate(lines) if l.startswith("error")), None)
@@ -35,6 +65,7 @@ def main():
             block = [short(x) for x in lines[start:start + 60] if x.strip()]
             summary = ["## Test result: FAILED (build)", "", "First build error:", "", "```"] + block[:40] + ["```"]
             ann = {"title": "First build error", "message": "\n".join(block[:25]), "file": "", "line": ""}
+        summary += cats
     else:
         res = [l.strip() for l in lines if "test result:" in l]
         failed_res = [r for r in res if "FAILED" in r]
@@ -58,7 +89,16 @@ def main():
 
         if not failed_res and not blocks:
             summary = ["## Test result: PASSED", "", "Test binaries run: %d, failed: 0" % len(res)]
+            summary += cats
         else:
+            failed_cat = ""
+            for line in (cats or []):
+                if line.startswith("| ") and line.endswith("| failed |"):
+                    failed_cat = line.split("|")[1].strip()
+                    break
+            head = ["## Test result: FAILED", ""]
+            if failed_cat:
+                head += ["Failing category: **%s**" % failed_cat, ""]
             if blocks:
                 name, body = blocks[0]
                 body = [short(x) for x in body if x.strip()]
@@ -71,9 +111,7 @@ def main():
                 if m:
                     file = m.group(1)
                     line = m.group(2)
-                summary = [
-                    "## Test result: FAILED",
-                    "",
+                summary = head + [
                     "Test binaries run: %d" % len(res),
                     "",
                     "First failing test: `%s`" % name,
@@ -88,8 +126,9 @@ def main():
                 ann = {"title": "First failing test: " + name, "message": "\n".join(body[:25]), "file": file, "line": line}
             else:
                 errl = [short(x) for x in lines if x.startswith("error")][:15]
-                summary = ["## Test result: FAILED", "", "Test build failed:", "", "```"] + errl + ["```"]
+                summary = head + ["Test build failed:", "", "```"] + errl + ["```"]
                 ann = {"title": "Test build failed", "message": "\n".join(errl[:15]), "file": "", "line": ""}
+            summary += cats
 
     with open(os.path.join(out_dir, "summary.md"), "w") as f:
         f.write("\n".join(summary) + "\n")
