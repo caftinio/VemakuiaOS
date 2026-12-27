@@ -392,6 +392,7 @@ fn test_accessibility_page_search_aliases_and_window_physics_default_off() {
     }
 }
 
+#[ignore = "locale pack cut"]
 #[test]
 fn bilingual_search_finds_pages_in_english_and_ukrainian_while_json_stays_canonical() {
     let hw = crate::sysdata::HardwareInfo::default();

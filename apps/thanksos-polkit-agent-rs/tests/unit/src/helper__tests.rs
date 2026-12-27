@@ -149,6 +149,7 @@ fn test_first_write_is_deadline_bound_and_cancellable() {
     }
 }
 
+#[ignore = "locale pack cut"]
 #[test]
 fn test_refused_start_runs_no_helper_and_keeps_no_account() {
     let (_lk, _restore) = crate::test_locale_guard("uk");

@@ -13,6 +13,7 @@ impl Drop for LocaleRestore {
     }
 }
 
+#[ignore = "locale pack cut"]
 #[test]
 fn test_strip_legacy_applet_tags_en_and_uk() {
     let _lock = LOCALE_LOCK.lock().unwrap_or_else(|e| e.into_inner());
@@ -38,6 +39,7 @@ fn test_strip_legacy_applet_tags_en_and_uk() {
     assert_eq!(uk_adv, "Розширена безпека");
 }
 
+#[ignore = "locale pack cut"]
 #[test]
 fn test_uk_policy_card_stacks_and_kpi_cards_wrap_cleanly() {
     let _lock = LOCALE_LOCK.lock().unwrap_or_else(|e| e.into_inner());

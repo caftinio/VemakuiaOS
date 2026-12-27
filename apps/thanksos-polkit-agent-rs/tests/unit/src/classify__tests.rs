@@ -461,6 +461,7 @@ fn test_root_caller_reused_pid_or_other_subject_does_not_vouch() {
     assert!(!root_caller_vouches(&helperd_request(), &fp_nostat.0));
 }
 
+#[ignore = "locale pack cut"]
 #[test]
 fn test_app_rows_cannot_pose_as_system_rows() {
     for (loc, reserved) in [

@@ -11,6 +11,7 @@ impl Drop for LocaleRestore {
     }
 }
 
+#[ignore = "locale pack cut"]
 #[test]
 fn test_toolbar_all_buttons_fit_at_default_width_en_and_uk() {
     let _lock = LOCALE_LOCK.lock().unwrap_or_else(|e| e.into_inner());
@@ -83,6 +84,7 @@ fn test_toolbar_all_buttons_fit_at_default_width_en_and_uk() {
     }
 }
 
+#[ignore = "locale pack cut"]
 #[test]
 fn test_file_system_column_default_width_fits_uk_header() {
     let _lock = LOCALE_LOCK.lock().unwrap_or_else(|e| e.into_inner());

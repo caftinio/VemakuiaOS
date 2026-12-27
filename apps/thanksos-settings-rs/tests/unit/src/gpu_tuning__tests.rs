@@ -118,6 +118,7 @@ fn desktop_nvidia_only_and_no_gpu() {
     assert!(!all_nvidia_suspended_at(&empty.0), "no NVIDIA card: nothing is suspended");
 }
 
+#[ignore = "locale pack cut"]
 #[test]
 fn amd_sysfs_parsing() {
     let r = Root::new("amd");

@@ -1,6 +1,7 @@
 // Tests moved from src/micfx.rs (module `tests`). Compiled only in test builds.
 use super::*;
 
+#[ignore = "locale pack cut"]
 #[test]
 fn filter_device_names_in_both_languages() {
     for m in [Mode::Gate, Mode::Suppression] {

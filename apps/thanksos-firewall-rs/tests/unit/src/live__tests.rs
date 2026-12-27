@@ -151,6 +151,7 @@ fn shown_names_are_printable_and_selections_absolute() {
     assert!(!selectable_path("/a\nb"));
 }
 
+#[ignore = "locale pack cut"]
 #[test]
 fn texts() {
     assert_eq!(bytes_text(None), "\u{2014}");

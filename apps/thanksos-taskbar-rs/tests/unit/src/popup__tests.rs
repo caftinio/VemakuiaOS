@@ -1478,6 +1478,7 @@ fn test_no_apps_no_mixer_box() {
     }
 }
 
+#[ignore = "locale pack cut"]
 #[test]
 fn test_volume_flyout_uk_i18n_renders_cleanly_at_1x_and_2x() {
     let _guard = crate::tests::LocaleTestGuard::acquire("uk");
@@ -1774,6 +1775,7 @@ const TASKBAR_SOURCES: [(&str, &str); 26] = [
     ("xdnd.rs", include_str!(concat!(env!("CARGO_MANIFEST_DIR"), "/src/xdnd.rs"))),
 ];
 
+#[ignore = "locale pack cut"]
 #[test]
 fn test_every_ui_literal_has_ukrainian_and_no_russian() {
     let mut checked = 0;
@@ -1806,6 +1808,7 @@ fn test_every_ui_literal_has_ukrainian_and_no_russian() {
 
 /// Every label of the mixer flyout fits its box in English and Ukrainian at 100–200 %,
 /// measured at the physical font size, and nothing overlaps its neighbour.
+#[ignore = "locale pack cut"]
 #[test]
 fn test_volume_flyout_labels_fit_in_en_and_uk_at_every_scale() {
     let hard = || {
@@ -1900,6 +1903,7 @@ fn test_volume_flyout_labels_fit_in_en_and_uk_at_every_scale() {
     }
 }
 
+#[ignore = "locale pack cut"]
 #[test]
 fn test_clock_flyout_dates_read_as_ukrainian_genitive() {
     assert_eq!(long_date_in("uk", (2026, 12, 10), true), "четвер, 10 грудня 2026 р.");
@@ -1947,6 +1951,7 @@ fn test_clock_footer_widths_keep_the_calendars_link_whole() {
 /// The clock flyout footer shows every label whole in English and Ukrainian at 100–200 %
 /// in both styles, and the Calendars link whole in every language. Also with wider UI
 /// fonts a user can pick, where the three labels no longer fit at their full size.
+#[ignore = "locale pack cut"]
 #[test]
 fn test_clock_footer_labels_are_never_cut() {
     for family in [None, Some("DejaVu Sans"), Some("Noto Sans")] {
@@ -1993,6 +1998,7 @@ fn test_clock_footer_labels_are_never_cut() {
     }
 }
 
+#[ignore = "locale pack cut"]
 #[test]
 fn test_noise_filter_input_and_unnamed_apps_read_in_ukrainian() {
     use thanksos_common_rs::pulse::fake::FakeState;

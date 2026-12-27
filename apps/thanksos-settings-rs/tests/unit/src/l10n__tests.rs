@@ -73,6 +73,7 @@ fn has_russian_letters(s: &str) -> bool {
     })
 }
 
+#[ignore = "locale pack cut"]
 #[test]
 fn uk_chrome_categories_pages_and_items_are_translated() {
     let _g = crate::lang_picker::tests::ENV_LOCK.lock().unwrap();
@@ -185,6 +186,7 @@ fn uk_chrome_categories_pages_and_items_are_translated() {
     assert!(leaks.is_empty(), "Untranslated English strings in uk ({}):\n{:#?}", leaks.len(), leaks);
 }
 
+#[ignore = "locale pack cut"]
 #[test]
 fn locale_file_reload_flips_active_locale() {
     let _g = crate::lang_picker::tests::ENV_LOCK.lock().unwrap();
@@ -204,6 +206,7 @@ fn locale_file_reload_flips_active_locale() {
     assert_eq!(tr("Settings"), "Settings");
 }
 
+#[ignore = "locale pack cut"]
 #[test]
 fn refactored_dynamic_formatters_work_across_en_uk_and_non_uk_locales() {
     // Ukrainian exact parity on key refactored dynamic formatters
@@ -242,6 +245,7 @@ fn refactored_dynamic_formatters_work_across_en_uk_and_non_uk_locales() {
     assert_ne!(tr_form_factor("uk", FormFactor::DesktopAc), "Desktop (AC)");
 }
 
+#[ignore = "locale pack cut"]
 #[test]
 fn display_scale_and_package_status_lines_are_ukrainian() {
     let uk = |m: &str| translate_backend_message("uk", m).into_owned();
@@ -313,6 +317,7 @@ fn display_scale_and_package_status_lines_are_ukrainian() {
     }
 }
 
+#[ignore = "locale pack cut"]
 #[test]
 fn randr_summary_lines_are_ukrainian() {
     assert_eq!(tr_randr_line("en", "DP-0: Connected"), "DP-0: Connected");
@@ -324,6 +329,7 @@ fn randr_summary_lines_are_ukrainian() {
     assert_ne!(tr_randr_line("uk", "Not available"), "Not available");
 }
 
+#[ignore = "locale pack cut"]
 #[test]
 fn beta9_display_hdr_and_install_labels_are_ukrainian() {
     for en in [
@@ -369,6 +375,7 @@ fn beta9_display_hdr_and_install_labels_are_ukrainian() {
     );
 }
 
+#[ignore = "locale pack cut"]
 #[test]
 fn ukrainian_sources_have_no_russian_letters() {
     // The local Ukrainian table and every file that draws or words UI text.

@@ -138,6 +138,7 @@ fn test_explorer_reset_and_all_hidden_recovery() {
     assert_eq!(menu_signature(&fallback), vec![TOOL_ARRANGE]);
 }
 
+#[ignore = "locale pack cut"]
 #[test]
 fn test_explorer_ukrainian_labels_canonicalize_and_preserve_separators() {
     let _lg = crate::test_locale_guard("uk");

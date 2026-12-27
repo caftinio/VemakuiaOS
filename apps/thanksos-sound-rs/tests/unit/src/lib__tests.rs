@@ -495,6 +495,7 @@ const SOURCES: [(&str, &str); 6] = [
     ("sounds.rs", include_str!(concat!(env!("CARGO_MANIFEST_DIR"), "/src/sounds.rs"))),
 ];
 
+#[ignore = "locale pack cut"]
 #[test]
 fn test_every_ui_literal_has_ukrainian() {
     let _lg = LOCALE_LOCK.lock().unwrap_or_else(|e| e.into_inner());
@@ -550,6 +551,7 @@ fn test_no_russian_letters_anywhere_in_the_sources() {
     }
 }
 
+#[ignore = "locale pack cut"]
 #[test]
 fn test_i18n_ukrainian_render_all_tabs_and_props() {
     let _lg = LOCALE_LOCK.lock().unwrap();

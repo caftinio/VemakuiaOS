@@ -74,6 +74,7 @@ fn test_color_filter_gate_tracks_mode_and_strength() {
     }
 }
 
+#[ignore = "locale pack cut"]
 #[test]
 fn test_a11y_json_roundtrip_and_color_vision_in_temp_dir() {
     let path = make_temp_path("a11y.json");

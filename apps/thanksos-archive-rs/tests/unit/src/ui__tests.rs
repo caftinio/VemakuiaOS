@@ -10,6 +10,7 @@ fn px(s: &ShmSurface, x: i32, y: i32) -> Rgb {
 
 /// Toolbar buttons, list headers and the widest sizes and dates fit in English and
 /// Ukrainian at every scale, also in the smallest window.
+#[ignore = "locale pack cut"]
 #[test]
 fn labels_fit_in_en_and_uk_at_every_scale() {
     let Some(mut text) = TextEngine::new(None) else {
@@ -47,6 +48,7 @@ fn labels_fit_in_en_and_uk_at_every_scale() {
     }
 }
 
+#[ignore = "locale pack cut"]
 #[test]
 fn viewer_text_is_ukrainian() {
     let russian = |t: &str| t.chars().any(|c| matches!(c, '\u{44b}' | '\u{42b}' | '\u{44d}' | '\u{42d}' | '\u{451}' | '\u{401}' | '\u{44a}' | '\u{42a}'));

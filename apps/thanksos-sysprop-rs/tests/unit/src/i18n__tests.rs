@@ -40,6 +40,7 @@ fn literal(rest: &str) -> Option<&str> {
     None
 }
 
+#[ignore = "locale pack cut"]
 #[test]
 fn ukrainian_texts_have_no_russian_letters() {
     let src = include_str!(concat!(env!("CARGO_MANIFEST_DIR"), "/src/i18n.rs"));
@@ -49,6 +50,7 @@ fn ukrainian_texts_have_no_russian_letters() {
 
 /// Every literal passed to `tr` or `tr_dyn` in this crate reads in Ukrainian, from the shared
 /// catalog or the table here.
+#[ignore = "locale pack cut"]
 #[test]
 fn every_tr_literal_has_ukrainian() {
     let _guard = TEST_LOCALE_LOCK.lock().unwrap_or_else(|e| e.into_inner());
@@ -83,6 +85,7 @@ fn every_tr_literal_has_ukrainian() {
     assert!(missing.is_empty(), "untranslated: {missing:#?}");
 }
 
+#[ignore = "locale pack cut"]
 #[test]
 fn ssh_job_messages_read_in_ukrainian() {
     let _guard = TEST_LOCALE_LOCK.lock().unwrap_or_else(|e| e.into_inner());

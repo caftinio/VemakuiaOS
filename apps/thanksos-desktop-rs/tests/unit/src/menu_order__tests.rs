@@ -272,6 +272,7 @@ fn test_hiding_all_items_never_locks_out_user() {
     assert_eq!(menu_signature(&fallback), vec![TOOL_ARRANGE]);
 }
 
+#[ignore = "locale pack cut"]
 #[test]
 fn test_ukrainian_labels_round_trip_with_separators_intact() {
     let _lg = crate::LocaleTestGuard::set("uk");

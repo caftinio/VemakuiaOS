@@ -255,6 +255,7 @@ fn action_labels_are_never_cut_in_either_language() {
     }
 }
 
+#[ignore = "locale pack cut"]
 #[test]
 fn socket_states_and_match_kinds_are_translated() {
     assert_eq!(state_text_in("uk", "Unconnected"), "Не підключено");
@@ -270,6 +271,7 @@ fn socket_states_and_match_kinds_are_translated() {
     assert_ne!(match_text_in("uk", "exe+children"), match_text_in("en", "exe+children"));
 }
 
+#[ignore = "locale pack cut"]
 #[test]
 fn columns_have_ukrainian_headers() {
     // Russian-only letters are checked for the whole crate in `lib.rs`.

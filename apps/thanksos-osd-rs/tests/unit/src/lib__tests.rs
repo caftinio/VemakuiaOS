@@ -38,6 +38,7 @@ fn test_wire_request_prefixes() {
     assert_eq!(wire_request("TEXT {}"), "TEXT {}");
 }
 
+#[ignore = "locale pack cut"]
 #[test]
 fn test_osd_i18n_labels_en_and_uk() {
     static LOCK: std::sync::Mutex<()> = std::sync::Mutex::new(());

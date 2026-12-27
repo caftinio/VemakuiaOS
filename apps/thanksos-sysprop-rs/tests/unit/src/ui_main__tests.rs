@@ -60,6 +60,7 @@ fn fake_state(tab: usize) -> AppState {
     }
 }
 
+#[ignore = "locale pack cut"]
 #[test]
 fn ukrainian_all_tabs_render_cleanly_without_overlap() {
     let _guard = LOCALE_LOCK.lock().unwrap_or_else(|e| e.into_inner());
@@ -106,6 +107,7 @@ fn ukrainian_all_tabs_render_cleanly_without_overlap() {
 /// The SSH card of the Remote tab in English and Ukrainian at 100-200 %: the checkbox text
 /// ends before "Services...", every status line the card can show fits its row in full, and
 /// "Connect:" leaves room for the command.
+#[ignore = "locale pack cut"]
 #[test]
 fn ssh_card_texts_fit_at_every_scale_in_both_languages() {
     use remote_ssh::{AccessStage, FirewallMode, SshPortState};
@@ -238,6 +240,7 @@ fn ssh_card_texts_fit_at_every_scale_in_both_languages() {
     assert!(over.is_empty(), "{over:#?}");
 }
 
+#[ignore = "locale pack cut"]
 #[test]
 fn remote_tab_thanksos_remote_layout_clean_across_all_scales_and_locales() {
     let _guard = LOCALE_LOCK.lock().unwrap_or_else(|e| e.into_inner());

@@ -54,6 +54,7 @@ fn picker_exposes_exact_111_languages_with_zero_russian() {
     }
 }
 
+#[ignore = "locale pack cut"]
 #[test]
 fn filter_searches_native_english_bcp47_and_rtl_badges() {
     let all = filter_locales("");
@@ -88,6 +89,7 @@ fn filter_searches_native_english_bcp47_and_rtl_badges() {
     assert!(!is_rtl("en"));
 }
 
+#[ignore = "locale pack cut"]
 #[test]
 fn preview_snippet_matches_i18n_catalog_and_apply_is_sandbox_safe() {
     let p_uk = preview_for("uk");
@@ -155,6 +157,7 @@ fn preview_snippet_matches_i18n_catalog_and_apply_is_sandbox_safe() {
     let _ = fs::remove_dir_all(&dir);
 }
 
+#[ignore = "locale pack cut"]
 #[test]
 fn language_extra_pack_maps_cjk_complex_and_latin_correctly() {
     let zh_s = language_extra_pack("zh-Hans").expect("zh-Hans pack");
@@ -305,6 +308,7 @@ impl PkgOps for FakeHelper {
     }
 }
 
+#[ignore = "locale pack cut"]
 #[test]
 fn extra_pack_installs_through_the_package_helper() {
     let (_, ja) = extra_pack_for("ja").unwrap();

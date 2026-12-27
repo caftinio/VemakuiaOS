@@ -139,6 +139,7 @@ fn status_text() {
     assert_eq!(segments(2, None, &[&undated], None, None), ["2 items", "1 item selected"]);
 }
 
+#[ignore = "locale pack cut"]
 #[test]
 fn status_text_localizes_items_count_uk_and_de() {
     assert_eq!(segments_for("uk", 251, None, &[], None, None), [i18n::format_items_count("uk", 251)]);

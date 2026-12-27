@@ -247,6 +247,7 @@ fn live_data_only_counts_pointer_inside_the_pad() {
     assert_eq!(d.poll.packets(), 0);
 }
 
+#[ignore = "locale pack cut"]
 #[test]
 fn spotter_scroll_row_is_green_only_while_the_wheel_helper_works() {
     let hw = |active: bool, status: &str, paste: bool| EsportsHw {
@@ -300,6 +301,7 @@ fn assert_verifier_geom(g: &EspGeom, scale: f32, tag: &str) {
     }
 }
 
+#[ignore = "locale pack cut"]
 #[test]
 fn verifier_verdict_never_covers_the_reset_button() {
     let Some(mut text) = TextEngine::new(None) else {

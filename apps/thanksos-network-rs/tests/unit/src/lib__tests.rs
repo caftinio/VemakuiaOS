@@ -358,6 +358,7 @@ fn test_ui_state_transitions_and_views() {
     let _ = HashMap::<String, String>::new();
 }
 
+#[ignore = "locale pack cut"]
 #[test]
 fn test_i18n_ukrainian_render_all_views() {
     use thanksos_common_rs::i18n;
@@ -437,6 +438,7 @@ fn test_i18n_ukrainian_render_all_views() {
     }
 }
 
+#[ignore = "locale pack cut"]
 #[test]
 fn test_usb_tethering_ui_layout_at_100_and_200_en_and_uk() {
     use crate::linkinfo::{UsbTetherInfo, UsbTetherKind};

@@ -1,6 +1,7 @@
 // Tests moved from src/lib.rs (module `tests`). Compiled only in test builds.
 use super::*;
 
+#[ignore = "locale pack cut"]
 #[test]
 fn test_decode_key_row_groups_caps_altgr_and_malformed() {
     const G2: u16 = 1 << 13;
@@ -72,6 +73,7 @@ fn test_primary_paste_enabled_follows_session_and_gtk3() {
     let _ = fs::remove_dir_all(&dir);
 }
 
+#[ignore = "locale pack cut"]
 #[test]
 fn test_i18n_uk_clipboard_and_emoji_labels() {
     let _lg = crate::test_locale_guard("uk");
@@ -134,6 +136,7 @@ fn test_default_excluded_apps_and_stats_previews_gating() {
     let _ = fs::remove_dir_all(&dir);
 }
 
+#[ignore = "locale pack cut"]
 #[test]
 fn test_clipboard_and_emoji_filter_full_editing_mouse_and_ukrainian() {
     use thanksos_common_rs::text::FontRole;

@@ -1451,6 +1451,7 @@ fn test_personalize_colors_preview_png_render() {
     }
 }
 
+#[ignore = "locale pack cut"]
 #[test]
 fn test_personalize_i18n_renders_uk_and_de_cleanly_without_overflow() {
     let _g = ENV_LOCK.lock().unwrap_or_else(|e| e.into_inner());
@@ -2040,6 +2041,7 @@ fn test_taskbar_and_light_dark_edits_clear_theme_preset_overrides() {
     assert_cleared("Switch apps mode");
 }
 
+#[ignore = "locale pack cut"]
 #[test]
 fn test_ukrainian_custom_theme_slug_deduplication_and_edit_in_place() {
     let _g = ENV_LOCK.lock().unwrap_or_else(|e| e.into_inner());

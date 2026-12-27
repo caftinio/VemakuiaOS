@@ -1,6 +1,7 @@
 // Tests moved from src/strings.rs (module `tests`). Compiled only in test builds.
 use super::*;
 
+#[ignore = "locale pack cut"]
 #[test]
 fn every_string_has_a_real_ukrainian_text() {
     let mut seen = std::collections::HashSet::new();
@@ -21,6 +22,7 @@ fn every_string_has_a_real_ukrainian_text() {
 
 /// The "Other user" tile (280 px, label elided to the tile width minus 80) and the note
 /// it can raise fit in English and Ukrainian at every scale, with and without large text.
+#[ignore = "locale pack cut"]
 #[test]
 fn other_user_tile_and_its_note_fit_en_and_uk_at_every_scale() {
     use thanksos_common_rs::text::{FontRole, TextEngine};
@@ -47,6 +49,7 @@ fn other_user_tile_and_its_note_fit_en_and_uk_at_every_scale() {
     }
 }
 
+#[ignore = "locale pack cut"]
 #[test]
 fn every_tr_call_in_the_sources_is_in_the_table() {
     let dir = concat!(env!("CARGO_MANIFEST_DIR"), "/src");

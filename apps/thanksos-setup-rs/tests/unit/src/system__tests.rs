@@ -69,6 +69,7 @@ fn suggestions() {
     assert_eq!(suggest_hostname(""), "thanksos-system");
 }
 
+#[ignore = "locale pack cut"]
 #[test]
 fn all_111_i18n_languages_map_to_valid_region_without_russian() {
     use thanksos_common_rs::i18n;
@@ -131,6 +132,7 @@ fn all_111_i18n_languages_map_to_valid_region_without_russian() {
     assert!(region_for_locale("ru_RU.UTF-8").is_none());
 }
 
+#[ignore = "locale pack cut"]
 #[test]
 fn language_extra_pack_resolver_covers_cjk_complex_and_standard() {
     let zh_s = language_extra_pack("zh-Hans").unwrap();

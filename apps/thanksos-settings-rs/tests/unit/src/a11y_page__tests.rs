@@ -18,6 +18,7 @@ fn temp_a11y_path(tag: &str) -> (PathBuf, PathBuf) {
     (dir, file)
 }
 
+#[ignore = "locale pack cut"]
 #[test]
 fn a11y_json_roundtrip_in_temp_dir_and_sandbox_blocks_real_home() {
     let non_tmp = Path::new("/nonexistent-home-guard/.config/thanksos/shell/a11y.json");

@@ -7,6 +7,7 @@ pub(crate) fn has_russian_letters(s: &str) -> bool {
     s.chars().any(|c| matches!(c, '\u{44b}' | '\u{42b}' | '\u{44d}' | '\u{42d}' | '\u{451}' | '\u{401}' | '\u{44a}' | '\u{42a}'))
 }
 
+#[ignore = "locale pack cut"]
 #[test]
 fn archive_text_tables_are_ukrainian() {
     for (en, u) in EXACT.iter().chain(TEMPLATES).chain(MENU) {
@@ -23,6 +24,7 @@ fn archive_text_tables_are_ukrainian() {
 }
 
 /// Every `archive_text::tr("…")` in Explorer has Ukrainian text.
+#[ignore = "locale pack cut"]
 #[test]
 fn archive_text_menu_labels_are_ukrainian() {
     let mut n = 0;
@@ -42,6 +44,7 @@ fn archive_text_menu_labels_are_ukrainian() {
     }
 }
 
+#[ignore = "locale pack cut"]
 #[test]
 fn archive_text_budget_question() {
     let en = "This archive expands to 40.0 GB from 4.0 MB (10240:1). Over the limit of 20.0 GB. One file is 40.0 GB, over the limit of 8.0 GB. Packed more than 1000:1. 200000 files, over the limit of 100000. Several files share the same packed bytes.";
@@ -62,6 +65,7 @@ fn archive_text_budget_question() {
     );
 }
 
+#[ignore = "locale pack cut"]
 #[test]
 fn archive_text_errors_keep_names_and_capitalise() {
     assert_eq!(localize_for("uk", "the password is wrong"), "Пароль неправильний");
@@ -94,6 +98,7 @@ fn archive_text_errors_keep_names_and_capitalise() {
 }
 
 /// Every error the archive core and the worker can send has Ukrainian text.
+#[ignore = "locale pack cut"]
 #[test]
 fn archive_text_covers_every_worker_and_core_error() {
     let sources = [

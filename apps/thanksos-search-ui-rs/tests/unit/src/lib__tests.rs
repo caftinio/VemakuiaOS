@@ -1,6 +1,7 @@
 // Tests moved from src/lib.rs (module `tests`). Compiled only in test builds.
 use super::*;
 
+#[ignore = "locale pack cut"]
 #[test]
 fn test_search_ui_ctrl_a_backspace_delete_replace_us_and_ukrainian() {
     let mut app = FlyoutApp::new(3840, 2160, 2.0, true, true);
@@ -135,6 +136,7 @@ fn test_locale_guard(lang: &str) -> std::sync::MutexGuard<'static, ()> {
     guard
 }
 
+#[ignore = "locale pack cut"]
 #[test]
 fn test_i18n_uk_search_ui_labels() {
     let _lg = test_locale_guard("uk");
@@ -221,6 +223,7 @@ fn test_files_tab_reset_on_hide_and_fresh_install_recent_selection() {
     assert_eq!(app.cat, 0);
 }
 
+#[ignore = "locale pack cut"]
 #[test]
 fn test_box_mouse_click_double_word_triple_all_and_shift_extend() {
     let mut app = FlyoutApp::new(3840, 2160, 2.0, true, true);

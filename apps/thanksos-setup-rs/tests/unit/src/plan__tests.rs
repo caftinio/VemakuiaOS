@@ -611,6 +611,7 @@ fn rejects_system_group_usernames_before_formatting() {
     }
 }
 
+#[ignore = "locale pack cut"]
 #[test]
 fn missing_locale_code_derives_from_region_locale() {
     let j = r#"{

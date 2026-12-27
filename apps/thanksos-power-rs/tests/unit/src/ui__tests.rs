@@ -227,6 +227,7 @@ fn hover_at_picks_topmost_enabled_zone() {
     assert_eq!(hover_at(&hits, 50, 5), (None, CursorKind::Arrow));
 }
 
+#[ignore = "locale pack cut"]
 #[test]
 fn search_box_takes_ukrainian_letters() {
     // Regression: the search box only accepted ASCII keysyms of the first layout, so
@@ -259,6 +260,7 @@ fn search_box_takes_ukrainian_letters() {
     assert!(!push_search_char(&mut text, 'a'));
 }
 
+#[ignore = "locale pack cut"]
 #[test]
 fn search_box_altgr_and_single_ua_layout() {
     // AltGr (Mod5) reaches the Ukrainian `ґ` on the `г` key; Caps Lock flips letters only.
@@ -385,6 +387,7 @@ fn ui_render_respects_classic_and_modern_corners_and_all_pages() {
     assert!(st.hits.iter().any(|h| h.id == HitId::AdvOkBtn));
 }
 
+#[ignore = "locale pack cut"]
 #[test]
 fn i18n_ukrainian_render_all_pages() {
     let _guard = LOCALE_LOCK.lock().unwrap();

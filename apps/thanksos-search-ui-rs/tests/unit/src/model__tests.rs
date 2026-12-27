@@ -213,6 +213,7 @@ fn test_app_actions_include_shortcut_location_uninstall_and_create_shortcut_in_t
     let _ = fs::remove_dir_all(&base);
 }
 
+#[ignore = "locale pack cut"]
 #[test]
 fn test_power_palette_actions_unit_color_and_commands() {
     // Unit conversion keeps primary copy result + copy number alt

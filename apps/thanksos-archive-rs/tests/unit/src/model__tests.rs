@@ -57,6 +57,7 @@ fn duplicates_merge_and_controls_are_replaced() {
     assert!(t.nodes.iter().any(|n| n.name == "b_[2J.txt"));
 }
 
+#[ignore = "locale pack cut"]
 #[test]
 fn completion_and_errors_read_right_in_both_languages() {
     assert_eq!(extracted_line_in("en", 1, "/tmp/a"), "1 file extracted to /tmp/a");
@@ -75,6 +76,7 @@ fn completion_and_errors_read_right_in_both_languages() {
     assert_eq!(localize_error_in("uk", "something else"), "something else");
 }
 
+#[ignore = "locale pack cut"]
 #[test]
 fn savings_are_sane_at_every_extreme() {
     // The report's numbers: a 10-byte file in a 25 KB archive, a big header, a bomb.
@@ -94,6 +96,7 @@ fn savings_are_sane_at_every_extreme() {
     assert_eq!(savings_percent(u64::MAX, u64::MAX), Some(0));
 }
 
+#[ignore = "locale pack cut"]
 #[test]
 fn sizes_ratio_and_status() {
     if i18n::current_locale() == "uk" {

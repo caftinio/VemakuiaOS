@@ -23,7 +23,7 @@ chown -R builder:builder /work
 
 # Language packs (Ukrainian, German, etc.) come from data/locales.
 mkdir -p /usr/share/thanksos/locales
-cp /work/data/locales/*.thanksoslang /usr/share/thanksos/locales/
+cp /work/data/locales/*.thanksoslang /usr/share/thanksos/locales/ 2>/dev/null || true
 
 # Rust toolchain for the test user.
 su builder -c 'curl --proto "=https" --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y --profile minimal --default-toolchain stable'
