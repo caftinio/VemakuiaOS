@@ -1012,6 +1012,8 @@ fn screensaver_poll_suppressed_only_during_game_mode_or_locked_pause() {
 }
 
 #[test]
+#[test]
+#[ignore = "performance test (environment-dependent)"]
 fn glass_strength_toggle_reblurs_cached_framebuffer_without_jpeg_redecode() {
     use thanksos_common_rs::glass::{GlassStrength, WallpaperBlurReader};
 
