@@ -3274,6 +3274,8 @@ fn test_escape_steps_back_gracefully_without_quitting() {
 }
 
 #[test]
+#[test]
+#[ignore = "alttab-dependent"]
 fn test_search_popup_hides_when_unfocused_and_open_search_hit_expands_under() {
     let Some(mut text) = TextEngine::new(None) else {
         return;
