@@ -402,19 +402,7 @@ pub fn draw_sub_card(
 }
 
 /// Legacy signature preserved as an alias onto modern elevated card framing.
-#[allow(clippy::too_many_arguments, dead_code)]
-pub fn draw_group_box(
-    surf: &mut ShmSurface,
-    text: &mut TextEngine,
-    r: Rect,
-    title: &str,
-    _bg_under: Rgb,
-    scale: f32,
-    pal: &Palette,
-    enabled: bool,
-) {
-    let _ = draw_section_card(surf, text, r, title, None, scale, pal, enabled);
-}
+#[allow(clippy::too_many_arguments)]
 
 /// Draw pinned footer bar (`pal.sidebar` + 1px `pal.border` top hairline).
 pub fn draw_footer_bar(surf: &mut ShmSurface, y: i32, w: i32, h: i32, scale: f32, pal: &Palette) {
@@ -1280,7 +1268,6 @@ impl TextInputState {
         false
     }
 }
-
 
 #[allow(clippy::too_many_arguments)]
 pub fn draw_text_input(

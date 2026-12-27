@@ -190,7 +190,6 @@ fn test_gpu_tuning_page_layout_dark_and_light() {
         min_w: 100.0,
         max_w: 320.0,
         boot_w: Some(240.0),
-        helper_ready: true,
     }));
     let desk: &'static gpu_tuning::GpuTuningState = Box::leak(Box::new(nvidia_desktop_tuning()));
     let hybrid: &'static gpu_tuning::GpuTuningState = Box::leak(Box::new(gpu_tuning::sample_hybrid()));
@@ -1325,7 +1324,6 @@ fn test_bench() -> sysdata::BenchElo {
         tier: sysdata::tier_for_elo(0),
         world_percentile: 99.0,
         top_pct_label: String::new(),
-        date: String::new(),
     }
 }
 
@@ -1464,7 +1462,6 @@ fn test_classic_system_top_bar_hit_rects() {
         tier: sysdata::tier_for_elo(0),
         world_percentile: 99.0,
         top_pct_label: String::new(),
-        date: String::new(),
     };
     let open_exp = HashSet::new();
     let view = RenderView {

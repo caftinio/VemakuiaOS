@@ -509,7 +509,9 @@ impl NoFollow for fs::OpenOptions {
 }
 
 /// apt's archives lock (`/var/cache/apt/archives/lock`), the same fcntl lock apt takes.
-struct ArchivesLock(#[allow(dead_code, reason = "holds the lock until it is closed")] fs::File);
+struct ArchivesLock {
+    _guard: fs::File,
+}
 
 fn archives_lock(cfg: &Config) -> Result<ArchivesLock> {
     use std::os::fd::AsRawFd;
@@ -530,7 +532,7 @@ fn archives_lock(cfg: &Config) -> Result<ArchivesLock> {
     if unsafe { libc::fcntl(f.as_raw_fd(), libc::F_OFD_SETLK, &mut fl) } != 0 {
         return Err(HelperError::new(Kind::Busy, "another package manager is running"));
     }
-    Ok(ArchivesLock(f))
+    Ok(ArchivesLock { _guard: f })
 }
 
 /// What the fetch tells its caller while it runs.

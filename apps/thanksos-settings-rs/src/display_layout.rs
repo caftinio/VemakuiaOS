@@ -1171,6 +1171,7 @@ pub fn sync_xorg(spec: &Value, dry_run: bool) -> Result<String, String> {
 /// What [`sync_xorg_in_background`] asks the helper for: `Ok(Some(spec))` when the snippet has to be
 /// written, `Ok(None)` when it already starts Xorg this way, `Err` when Xorg cannot start in this
 /// arrangement by itself (scaled or duplicated pictures: the session sets those up).
+#[cfg(test)]
 pub fn plan_xorg_sync(monitors: &[Monitor], info: &AdvancedDisplayInfo, root: &Path) -> Result<Option<Value>, String> {
     let gsync_off = info.backend == "nvidia" && keeps_vrr_off(info);
     let names: Vec<&str> = monitors.iter().map(|m| m.output.as_str()).collect();
@@ -1192,7 +1193,7 @@ pub fn take_xorg_note() -> Option<String> {
 /// outcome (written, or why not: no helper, an older helper, cancelled password) is left for
 /// [`take_xorg_note`] and `woke` runs once it is there; before, a failure only went to stderr and the
 /// file silently stayed missing.
-#[allow(dead_code)]
+#[cfg(test)]
 pub fn sync_xorg_in_background(monitors: &[Monitor], info: &AdvancedDisplayInfo, woke: impl FnOnce() + Send + 'static) {
     if refusal().is_some() {
         return;

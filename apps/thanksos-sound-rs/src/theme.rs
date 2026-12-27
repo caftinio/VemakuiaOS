@@ -55,7 +55,7 @@ pub struct Palette {
 }
 
 impl Palette {
-    #[allow(dead_code)]
+    #[cfg(test)]
     pub fn for_mode(light: bool, accent_hex: &str) -> Self {
         Self::for_mode_style(light, accent_hex, theme::effective_ui_style("sound"))
     }

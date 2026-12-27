@@ -118,7 +118,7 @@ impl FolderOptionsValues {
         }
     }
 
-    #[allow(dead_code)]
+    #[cfg(test)]
     pub fn changed_keys(&self, base: &Self) -> Vec<(&'static str, Value)> {
         let mut out = Vec::new();
         if self.open_to != base.open_to {
@@ -189,7 +189,7 @@ impl FolderOptionsValues {
         m
     }
 
-    #[allow(dead_code)]
+    #[cfg(test)]
     pub fn from_config_map(map: &Map<String, Value>) -> Self {
         let d = Self::default();
         let b = |k: &str, def: bool| map.get(k).and_then(Value::as_bool).unwrap_or(def);

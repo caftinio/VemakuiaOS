@@ -304,15 +304,6 @@ pub fn classify_category_for_app(id: &str, categories: &[String]) -> String {
     }
 }
 
-#[allow(dead_code)]
-pub fn classify_category(cats: &str) -> String {
-    let list: Vec<String> = cats
-        .split(';')
-        .map(|s| s.trim().to_string())
-        .filter(|s| !s.is_empty())
-        .collect();
-    classify_category_for_app("", &list)
-}
 
 /// Python `merge_order()` 1:1: apply saved key ordering while inserting any new keys
 /// immediately after the predecessor they followed in the default list.

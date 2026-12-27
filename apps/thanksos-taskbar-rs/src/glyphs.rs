@@ -533,42 +533,13 @@ fn paint_start_logo_square(
     }
 }
 
-#[allow(dead_code, clippy::too_many_arguments)]
-pub fn draw_start_logo(
-    surf: &mut ShmSurface,
-    cx: i32,
-    cy: i32,
-    size_px: i32,
-    ink: Rgb,
-    pattern: &str,
-    colours: &str,
-    active_states: &HashSet<String>,
-    glow: Option<(Rgb, u8, [i32; 4])>,
-) {
-    let dark = thanksos_common_rs::theme::relative_luminance_rgb(ink) > 0.35;
-    let bar_bg: Rgb = if dark { (0x10, 0x10, 0x10) } else { (0xcc, 0xcc, 0xcc) };
-    draw_start_logo_with_options(
-        surf,
-        cx,
-        cy,
-        size_px,
-        ink,
-        (0x00, 0x78, 0xd7),
-        dark,
-        bar_bg,
-        "outline",
-        pattern,
-        colours,
-        active_states,
-        None,
-        glow,
-    );
-}
+#[allow(clippy::too_many_arguments)]
 
 /// Draw the 3×3 Start logo with an optional dynamic `LogoPattern` rule layer (priority 60,
 /// between Game Mode (50) and Mic/Camera/Clock-ringing (80+)).
 /// Strictly preserves 90° sharp corners (`rx=0`) on EVERY square!
-#[allow(dead_code, clippy::too_many_arguments)]
+#[allow(clippy::too_many_arguments)]
+#[cfg(test)]
 pub fn draw_start_logo_with_rule(
     surf: &mut ShmSurface,
     cx: i32,

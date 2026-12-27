@@ -269,17 +269,19 @@ impl Scan {
 
 /// Snapshot of `/proc/mounts`, `/proc/swaps`, `/dev/disk/by-label`, and `/sys/block`
 /// captured once so callers scanning both USB disks and SD cards never re-read those tables.
-#[allow(dead_code)]
 pub(crate) struct SysBlockScan {
     pub(crate) drives: Vec<RemovableDrive>,
+    #[cfg(feature = "scan_tables")]
     pub(crate) block_names: Vec<String>,
+    #[cfg(feature = "scan_tables")]
     pub(crate) mounts: HashMap<String, Vec<String>>,
+    #[cfg(feature = "scan_tables")]
     pub(crate) swaps: HashSet<String>,
+    #[cfg(feature = "scan_tables")]
     pub(crate) labels: HashMap<String, String>,
 }
 
 /// Scan below `root` (`/` on a real machine), returning the shared sysfs/proc tables too.
-#[allow(dead_code)]
 pub(crate) fn scan_with_tables_in(root: &Path) -> Option<SysBlockScan> {
     let by_label = root.join("dev/disk/by-label");
     let labels = names_in(&by_label)
@@ -309,9 +311,13 @@ pub(crate) fn scan_with_tables_in(root: &Path) -> Option<SysBlockScan> {
         .collect();
     Some(SysBlockScan {
         drives,
+        #[cfg(feature = "scan_tables")]
         block_names,
+        #[cfg(feature = "scan_tables")]
         mounts: scan.mounts,
+        #[cfg(feature = "scan_tables")]
         swaps: scan.swaps,
+        #[cfg(feature = "scan_tables")]
         labels: scan.labels,
     })
 }

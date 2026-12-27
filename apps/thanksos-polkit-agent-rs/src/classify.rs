@@ -245,10 +245,6 @@ pub fn unwrap_env_command_checked(cmdline: &str) -> (String, bool) {
 }
 
 /// Return the first non-`env` executable token from a `pkexec env ...` command line.
-#[allow(dead_code)]
-pub fn unwrap_env_command(cmdline: &str) -> String {
-    unwrap_env_command_checked(cmdline).0
-}
 
 /// Read the command line from either `command_line` (`pkexec`) or `command-line`.
 pub fn detail_command_line(details: &HashMap<String, String>) -> &str {
@@ -572,7 +568,7 @@ pub fn friendly_app_name_checked(
 }
 
 /// Derive a clean human-readable application/component name from Polkit metadata.
-#[allow(dead_code)]
+#[cfg(test)]
 pub fn friendly_app_name(action_id: &str, details: &HashMap<String, String>) -> String {
     friendly_app_name_checked(action_id, details).0
 }

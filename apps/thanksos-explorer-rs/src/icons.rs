@@ -518,7 +518,6 @@ impl ExplorerIcons {
     }
 
     /// Synchronous thumbnail loader (used by Quick Look / deterministic screenshots).
-    #[allow(dead_code)]
     pub fn load_thumb_sync(&mut self, path: &Path, sz: u32) -> Option<IconPixmap> {
         let ext = path
             .extension()

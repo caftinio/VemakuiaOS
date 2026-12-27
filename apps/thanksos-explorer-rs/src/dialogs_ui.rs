@@ -46,7 +46,6 @@ use crate::theme_pal::{ExplorerPalette, Rgb};
 
 pub(crate) const XK_BACKSPACE: u32 = 0xff08;
 pub(crate) const XK_TAB: u32 = 0xff09;
-#[allow(dead_code)]
 pub(crate) const XK_ISO_LEFT_TAB: u32 = 0xfe20;
 const XK_HOME: u32 = 0xff50;
 const XK_END: u32 = 0xff57;

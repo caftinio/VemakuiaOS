@@ -191,10 +191,6 @@ pub fn app_by_id_in(desktop_id: &str, dirs: &[PathBuf]) -> Option<DesktopApp> {
     None
 }
 
-#[allow(dead_code)]
-pub fn app_by_id(desktop_id: &str) -> Option<DesktopApp> {
-    app_by_id_in(desktop_id, &app_dirs())
-}
 
 pub fn scan_all_apps_in(dirs: &[PathBuf]) -> Vec<DesktopApp> {
     let mut seen = HashSet::new();

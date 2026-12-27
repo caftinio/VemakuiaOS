@@ -6,7 +6,7 @@ use thanksos_common_rs::config;
 use serde::{Deserialize, Serialize};
 use std::collections::HashMap;
 use std::fs;
-use std::path::{Path, PathBuf};
+use std::path::PathBuf;
 use std::time::{SystemTime, UNIX_EPOCH};
 
 const HALF_LIFE_S: f64 = 30.0 * 86_400.0;
@@ -224,10 +224,6 @@ impl UsageStore {
         }
     }
 
-    #[allow(dead_code)]
-    pub fn path(&self) -> &Path {
-        &self.path
-    }
 }
 
 #[cfg(test)]

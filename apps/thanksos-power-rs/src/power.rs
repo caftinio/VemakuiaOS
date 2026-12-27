@@ -1680,7 +1680,7 @@ pub fn settings(plan: Option<&str>, data: Option<&Map<String, Value>>) -> Map<St
     eff
 }
 
-#[allow(dead_code)]
+#[cfg(test)]
 pub fn clear_active_plan_overrides(
     raw: &Map<String, Value>,
     values: &Map<String, Value>,

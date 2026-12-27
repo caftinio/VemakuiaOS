@@ -11,3 +11,9 @@ thanksos-common-rs = { path = "../../crates/thanksos-common-rs" }
 libc.workspace = true
 serde.workspace = true
 serde_json.workspace = true
+
+[features]
+default = ["searchd_ops"]
+# Palette JSON for the daemon. thanksos-search-ui-rs includes power_cmd.rs with #[path]
+# and leaves this feature off.
+searchd_ops = []

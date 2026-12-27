@@ -11,3 +11,9 @@ thanksos-ui = { path = "../../crates/thanksos-ui" }
 libc.workspace = true
 serde_json.workspace = true
 x11rb.workspace = true
+
+[features]
+default = ["sound_ops"]
+# Server-side helpers in routing.rs and micfx.rs. thanksos-taskbar-rs includes the same
+# files with #[path] and leaves this feature off.
+sound_ops = []

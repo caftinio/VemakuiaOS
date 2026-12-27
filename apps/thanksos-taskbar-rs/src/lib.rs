@@ -45,11 +45,9 @@ mod palette;
 mod popup;
 // One set of app keys and one file format for the flyout and the Sound app.
 // Shared with the Sound app: microphone noise filters.
-#[allow(dead_code)]
 #[path = "../../thanksos-sound-rs/src/micfx.rs"]
 mod micfx;
 // Shared with the Sound app; the taskbar uses the native half (its pactl half stays unused).
-#[allow(dead_code)]
 #[path = "../../thanksos-sound-rs/src/routing.rs"]
 mod routing;
 mod shutdown_dialog;
@@ -663,7 +661,6 @@ struct TrayDragState {
     id: String,
     bus: String,
     path: String,
-    #[allow(dead_code)]
     from_bar: bool,
     start_root: (i32, i32),
     active: bool,

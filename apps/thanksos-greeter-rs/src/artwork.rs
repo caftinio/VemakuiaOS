@@ -10,7 +10,6 @@
 //! - Band-aware AA drawing primitives (`band_y` offset) so every glyph spans SHM bands seamlessly.
 
 use std::env;
-use std::f32::consts::PI;
 use std::fs::OpenOptions;
 use std::io::{Cursor, Read};
 use std::os::unix::fs::OpenOptionsExt;
@@ -996,10 +995,6 @@ pub fn draw_power_glyph_col(
     );
 }
 
-#[allow(dead_code)]
-pub fn draw_power_glyph(surf: &mut ShmSurface, cx: f32, cy: f32, scale: f32, band_y: i32, opacity: u8) {
-    draw_power_glyph_col(surf, cx, cy, scale, band_y, (255, 255, 255), opacity);
-}
 
 /// Submit right arrow glyph `→` (exact 1:1 with `lockui.py::paint_field`).
 pub fn draw_submit_arrow_col(
@@ -1037,10 +1032,6 @@ pub fn draw_submit_arrow_col(
     );
 }
 
-#[allow(dead_code)]
-pub fn draw_submit_arrow(surf: &mut ShmSurface, cx: f32, cy: f32, scale: f32, band_y: i32, opacity: u8) {
-    draw_submit_arrow_col(surf, cx, cy, scale, band_y, (255, 255, 255), opacity);
-}
 
 /// Password reveal-eye glyph (inside right edge of password field).
 #[allow(clippy::too_many_arguments)]
@@ -1150,17 +1141,6 @@ pub fn draw_accessibility_glyph_col(
     );
 }
 
-#[allow(dead_code)]
-pub fn draw_accessibility_glyph(
-    surf: &mut ShmSurface,
-    cx: f32,
-    cy: f32,
-    scale: f32,
-    band_y: i32,
-    opacity: u8,
-) {
-    draw_accessibility_glyph_col(surf, cx, cy, scale, band_y, (255, 255, 255), opacity);
-}
 
 /// Crisp Globe glyph for the 111-Language Picker pill.
 pub fn draw_globe_glyph(
@@ -1219,17 +1199,6 @@ pub fn draw_session_glyph_col(
     surf.blend_rect(cx.round() as i32 - base_w / 2, ry + rh + stem_h, base_w, t, col, opacity);
 }
 
-#[allow(dead_code)]
-pub fn draw_session_glyph(
-    surf: &mut ShmSurface,
-    cx: f32,
-    cy: f32,
-    scale: f32,
-    band_y: i32,
-    opacity: u8,
-) {
-    draw_session_glyph_col(surf, cx, cy, scale, band_y, (255, 255, 255), opacity);
-}
 
 /// Ethernet network glyph (exact 1:1 with `lockui.py::paint_network`).
 #[allow(clippy::too_many_arguments)]
@@ -1266,22 +1235,8 @@ pub fn draw_network_glyph_col(
     }
 }
 
-#[allow(dead_code)]
-pub fn draw_network_glyph(
-    surf: &mut ShmSurface,
-    cx: f32,
-    cy: f32,
-    scale: f32,
-    net_up: bool,
-    band_y: i32,
-    opacity: u8,
-) {
-    draw_network_glyph_col(surf, cx, cy, scale, net_up, band_y, (255, 255, 255), opacity);
-}
 
 /// Ensure PI is referenced cleanly if needed in unit tests.
-#[allow(dead_code)]
-pub const TWO_PI: f32 = PI * 2.0;
 
 #[cfg(test)]
 #[path = "../tests/unit/src/artwork__tests.rs"]

@@ -436,10 +436,10 @@ pub fn dispatch_for(plan: &str, src: PowerSource, wait: Option<Duration>) -> Out
 
 struct DesiredJob {
     /// Requested plan; read by the coalescing test to check which job wins.
-    #[allow(dead_code)]
+    #[cfg(test)]
     plan: String,
     /// Requested power source; read by the coalescing test.
-    #[allow(dead_code)]
+    #[cfg(test)]
     src: PowerSource,
     nv: Option<PathBuf>,
     steps: Steps,
@@ -561,7 +561,9 @@ pub fn dispatch_with_gate(plan: &str, src: PowerSource, wait: Option<Duration>, 
     };
     live_worker().submit(
         DesiredJob {
+            #[cfg(test)]
             plan: plan.to_string(),
+            #[cfg(test)]
             src,
             nv,
             steps,

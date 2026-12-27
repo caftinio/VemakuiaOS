@@ -245,7 +245,6 @@ pub struct TrayHandle {
     last_cpu_drawn: f32,
     last_draw_at: Instant,
     last_tip: String,
-    service_name: String,
 }
 
 /// How often the worker re-checks the StatusNotifierWatcher owner: quickly while
@@ -443,7 +442,6 @@ impl TrayHandle {
             last_cpu_drawn: -100.0,
             last_draw_at: Instant::now() - Duration::from_secs(10),
             last_tip: initial_tip,
-            service_name,
         })
     }
 
@@ -451,10 +449,6 @@ impl TrayHandle {
         self.wake_rx
     }
 
-    #[allow(dead_code)]
-    pub fn service_name(&self) -> &str {
-        &self.service_name
-    }
 
     pub fn poll_events(&self) -> Vec<TrayEvent> {
         let mut buf = [0u8; 64];

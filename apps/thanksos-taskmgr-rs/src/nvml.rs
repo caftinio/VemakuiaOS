@@ -23,8 +23,6 @@ pub const GPU_HAS_FAN: u32 = 1 << 6;
 pub const GPU_HAS_CLOCK_GFX: u32 = 1 << 7;
 pub const GPU_HAS_CLOCK_MEM: u32 = 1 << 8;
 pub const GPU_HAS_PCIE: u32 = 1 << 9;
-#[allow(dead_code)]
-pub const GPU_HAS_ALL: u32 = 0x3ff;
 
 const NVML_SUCCESS: libc::c_int = 0;
 const NVML_ERROR_INSUFFICIENT_SIZE: libc::c_int = 7;
@@ -79,9 +77,7 @@ struct NvmlProcUtil {
 #[derive(Debug, Clone, Default)]
 pub struct GpuProcStat {
     pub sm_pct: u32,
-    #[allow(dead_code)]
     pub vram_kb: u64,
-    #[allow(dead_code)]
     pub shared_kb: u64,
     pub engine: String,
 }

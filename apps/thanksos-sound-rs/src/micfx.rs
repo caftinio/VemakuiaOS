@@ -220,6 +220,7 @@ pub fn installed(mode: Mode) -> bool {
 }
 
 /// RNNoise's LADSPA plugin (shown as "Not installed" until present; never installed for you).
+#[cfg(feature = "sound_ops")]
 pub fn rnnoise_installed() -> bool {
     let mut dirs: Vec<PathBuf> = env::var_os("LADSPA_PATH")
         .map(|d| env::split_paths(&d).collect())
@@ -301,7 +302,8 @@ impl Runner {
     }
 
     /// A runner that only writes down what it would run.
-    pub fn recording() -> (Self, Calls) {
+    #[cfg(test)]
+pub fn recording() -> (Self, Calls) {
         let calls = Calls::default();
         let r = Self { systemd_run: "systemd-run".into(), systemctl: "systemctl".into(), record: Some(Arc::clone(&calls)) };
         (r, calls)

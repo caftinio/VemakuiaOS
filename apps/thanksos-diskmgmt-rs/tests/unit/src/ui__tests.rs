@@ -26,8 +26,6 @@ fn test_toolbar_all_buttons_fit_at_default_width_en_and_uk() {
         reboot_names: std::collections::HashMap::new(),
         reboot_cmd: String::new(),
         user: String::new(),
-        root_prefix: String::new(),
-        proc_dir: std::path::PathBuf::new(),
     };
     let mut text = TextEngine::new(None).expect("TextEngine init");
     let pal = Palette::dark_with_accent((56, 189, 248));

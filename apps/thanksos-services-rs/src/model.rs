@@ -307,7 +307,7 @@ pub struct WarningSpec {
     pub title: String,
     pub text: String,
     pub typed: Option<String>,
-    #[cfg_attr(not(test), allow(dead_code))]
+    #[cfg(test)]
     pub recovery_cmd: Option<String>,
 }
 
@@ -758,6 +758,7 @@ impl Service {
             title: "Services".into(),
             text,
             typed,
+            #[cfg(test)]
             recovery_cmd,
         })
     }

@@ -35,7 +35,7 @@ pub enum UsbTetherKind {
 }
 
 impl UsbTetherKind {
-    #[allow(dead_code)]
+    #[cfg(test)]
     pub fn as_str(self) -> &'static str {
         match self {
             Self::IPhone => "iphone",
@@ -536,10 +536,6 @@ pub fn detect_usb_tether(iface: &str) -> Option<UsbTetherInfo> {
 }
 
 /// Detect the USB tethering kind (`IPhone` / `Android`) for `iface` via sysfs.
-#[allow(dead_code)]
-pub fn detect_usb_tether_kind(iface: &str) -> Option<UsbTetherKind> {
-    detect_usb_tether(iface).map(|info| info.kind)
-}
 
 /// Fallback classification from NetworkManager's `Driver` string when sysfs isn't available.
 pub fn detect_usb_tether_from_driver(driver: &str) -> Option<UsbTetherInfo> {

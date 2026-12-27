@@ -76,8 +76,6 @@ pub enum BannerKind {
     #[default]
     Info,
     Success,
-    #[allow(dead_code)]
-    Warn,
     Error,
 }
 
@@ -922,7 +920,6 @@ fn draw_status_toast(
     let stripe = match resolved {
         BannerKind::Info => pal.accent,
         BannerKind::Success => pal.ok,
-        BannerKind::Warn => pal.warn,
         BannerKind::Error => pal.err,
     };
     surf.fill_rect(x, y, w, h, pal.popup);

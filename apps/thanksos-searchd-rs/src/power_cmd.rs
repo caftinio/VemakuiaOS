@@ -21,12 +21,13 @@ use thanksos_common_rs::config;
 use thanksos_common_rs::i18n::{self, LocaleMeta, LOCALES};
 use thanksos_common_rs::paths::{self, XdgKind};
 use thanksos_common_rs::theme;
-use thanksos_common_rs::themes_gallery::{self, ThemePreset, WallpaperPresetHint};
-use serde_json::{json, Map, Value};
+use thanksos_common_rs::themes_gallery::{self, ThemePreset};
+use serde_json::{json, Map};
+#[cfg(any(feature = "searchd_ops", test))]
+use serde_json::Value;
 
 /// Unified result emitted by the Power Command Palette and serialized identically over IPC
 /// or offline fallback.
-#[allow(dead_code)]
 #[derive(Debug, Clone)]
 pub struct PaletteItem {
     pub item_type: String,
@@ -35,6 +36,7 @@ pub struct PaletteItem {
     pub name: String,
     pub sub: String,
     pub value: String,
+    #[cfg(feature = "searchd_ops")]
     pub num_value: String,
     pub unit: String,
     pub badge: String,
@@ -50,7 +52,7 @@ pub struct PaletteItem {
 }
 
 impl PaletteItem {
-    #[allow(dead_code)]
+    #[cfg(feature = "searchd_ops")]
     pub fn to_json(&self) -> Value {
         let mut m = Map::new();
         m.insert("type".into(), json!(self.item_type));
@@ -482,7 +484,8 @@ pub fn evaluate_unit_conversion(q: &str) -> Option<PaletteItem> {
             name: format!("= {full_val}"),
             sub: format!("{in_s} {su} → {du}"),
             value: full_val.clone(),
-            num_value: num_s.clone(),
+            #[cfg(feature = "searchd_ops")]
+num_value: num_s.clone(),
             unit: du.into(),
             badge: "TEMP".into(),
             color_rgb: None,
@@ -519,7 +522,8 @@ pub fn evaluate_unit_conversion(q: &str) -> Option<PaletteItem> {
                 name: format!("= {full_val}"),
                 sub: format!("{in_s} {su} → {du}"),
                 value: full_val.clone(),
-                num_value: num_s.clone(),
+                #[cfg(feature = "searchd_ops")]
+num_value: num_s.clone(),
                 unit: du.into(),
                 badge: sc.badge().into(),
                 color_rgb: None,
@@ -744,7 +748,8 @@ pub fn evaluate_color_inspector(q: &str) -> Option<PaletteItem> {
         name: hex.clone(),
         sub: format!("{rgb_str} · {hsl_str} · {c_dark:.1}:1 dark / {c_light:.1}:1 light"),
         value: hex.clone(),
-        num_value: String::new(),
+        #[cfg(feature = "searchd_ops")]
+num_value: String::new(),
         unit: String::new(),
         badge: "COLOR".into(),
         color_rgb: Some([r, g, b]),
@@ -1194,7 +1199,8 @@ fn theme_to_palette_item(p: &ThemePreset, score: f64) -> PaletteItem {
         name: p.name.into(),
         sub: format!("{} · {} · {} · {}", p.category.display_name(), mode_lbl, p.accent_hex, corners_lbl),
         value: p.id.into(),
-        num_value: String::new(),
+        #[cfg(feature = "searchd_ops")]
+num_value: String::new(),
         unit: String::new(),
         badge: "THEME".into(),
         color_rgb: Some([acc_rgb.0, acc_rgb.1, acc_rgb.2]),
@@ -1262,7 +1268,8 @@ fn lang_to_palette_item(m: &LocaleMeta, score: f64) -> PaletteItem {
         name: title,
         sub: format!("Switch display language → {} ({})", m.code, m.posix_locale),
         value: m.code.into(),
-        num_value: String::new(),
+        #[cfg(feature = "searchd_ops")]
+num_value: String::new(),
         unit: String::new(),
         badge: m.code.to_ascii_uppercase(),
         color_rgb: Some(lang_badge_rgb(m.code)),
@@ -1295,7 +1302,8 @@ fn wallpaper_to_palette_item(w: &WallpaperEntry, score: f64) -> PaletteItem {
         name: w.name.into(),
         sub: w.sub.into(),
         value: w.id.into(),
-        num_value: String::new(),
+        #[cfg(feature = "searchd_ops")]
+num_value: String::new(),
         unit: String::new(),
         badge: w.badge.into(),
         color_rgb: Some(w.swatches[2]),
@@ -1656,15 +1664,6 @@ pub fn execute_power_command(
             applied: false,
             message: format!("Unknown power command kind: {other:?}"),
         },
-    }
-}
-
-/// Check compatibility helper referencing `WallpaperPresetHint` variants cleanly.
-#[allow(dead_code)]
-fn _describe_hint(h: WallpaperPresetHint) -> &'static str {
-    match h {
-        WallpaperPresetHint::StaticAsset(_) => "picture",
-        WallpaperPresetHint::SolidColor(_) => "color",
     }
 }
 

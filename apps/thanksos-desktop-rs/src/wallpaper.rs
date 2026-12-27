@@ -43,7 +43,7 @@ impl HueMatrixQ14 {
     }
 
     #[inline(always)]
-    #[allow(dead_code)]
+    #[cfg(test)]
     pub fn rotate_rgb(&self, r: u8, g: u8, b: u8) -> (u8, u8, u8) {
         let ri = r as i32;
         let gi = g as i32;

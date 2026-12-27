@@ -144,10 +144,11 @@ pub fn live_blocked() -> bool {
     gated && env::var_os("THANKSOS_EXPLORER_ALLOW_LIVE_NET").is_none()
 }
 
+#[cfg(test)]
 pub type MockHostsPayload = (Vec<SmbHost>, HashMap<String, Vec<String>>);
 
 /// Inject a deterministic host / share list (tests). `None` removes it.
-#[allow(dead_code)]
+#[cfg(test)]
 pub fn set_mock(hosts: Option<MockHostsPayload>) {
     let mut st = lock();
     st.mock = hosts.map(|(hosts, shares)| Mock { hosts, shares });

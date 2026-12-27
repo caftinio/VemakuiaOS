@@ -3282,7 +3282,7 @@ impl SolarSystemEngine {
         self.user_pitch_rad = 0.0;
     }
 
-    #[allow(dead_code)]
+    #[cfg(test)]
     pub fn user_orbit(&self) -> (f32, f32) {
         (self.user_yaw_rad, self.user_pitch_rad)
     }

@@ -1303,26 +1303,6 @@ pub fn draw_vscrollbar_clipped<S: PixelTarget>(
 }
 
 /// Compute new vertical `scroll_y` from a thumb drag delta `dy` along `track`.
-#[allow(dead_code)]
-pub fn vscroll_from_drag(
-    track: UiRect,
-    content_h: i32,
-    view_h: i32,
-    start_scroll: i32,
-    dy: i32,
-) -> i32 {
-    let max_scroll = (content_h - view_h).max(0);
-    if max_scroll == 0 || track.h <= 8 {
-        return 0;
-    }
-    let min_thumb = (track.w * 2).max(24).min(track.h);
-    let thumb_h = ((track.h as f32 * view_h as f32 / content_h as f32).round() as i32)
-        .max(min_thumb)
-        .min(track.h);
-    let travel = (track.h - thumb_h).max(1);
-    let delta = ((dy as f32) * (max_scroll as f32) / (travel as f32)).round() as i32;
-    (start_scroll + delta).clamp(0, max_scroll)
-}
 
 /// Draw a horizontal scrollbar track + thumb when `content_w > view_w`.
 pub fn draw_hscrollbar<S: PixelTarget>(
@@ -1371,26 +1351,6 @@ pub fn draw_hscrollbar<S: PixelTarget>(
 }
 
 /// Compute new horizontal `scroll_x` from a thumb drag delta `dx` along `track`.
-#[allow(dead_code)]
-pub fn hscroll_from_drag(
-    track: UiRect,
-    content_w: i32,
-    view_w: i32,
-    start_scroll: i32,
-    dx: i32,
-) -> i32 {
-    let max_scroll = (content_w - view_w).max(0);
-    if max_scroll == 0 || track.w <= 8 {
-        return 0;
-    }
-    let min_thumb = (track.h * 2).max(24).min(track.w);
-    let thumb_w = ((track.w as f32 * view_w as f32 / content_w as f32).round() as i32)
-        .max(min_thumb)
-        .min(track.w);
-    let travel = (track.w - thumb_w).max(1);
-    let delta = ((dx as f32) * (max_scroll as f32) / (travel as f32)).round() as i32;
-    (start_scroll + delta).clamp(0, max_scroll)
-}
 
 #[cfg(test)]
 #[path = "../tests/unit/src/ui_draw__tests.rs"]

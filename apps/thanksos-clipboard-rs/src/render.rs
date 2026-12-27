@@ -757,31 +757,6 @@ pub fn thumb_phys_size(item_w: u32, item_h: u32, max_w_phys: i32, scale: f32) ->
 }
 
 /// Elide `text` from the left (`…tail`) so its width fits `max_w_phys`.
-#[allow(dead_code)]
-pub fn elide_left(
-    eng: &mut TextEngine,
-    text: &str,
-    max_w_phys: i32,
-    fpx: f32,
-    scale: f32,
-    role: FontRole,
-) -> String {
-    if max_w_phys <= 0 || text.is_empty() {
-        return String::new();
-    }
-    if eng.measure_width(text, fpx, scale, role) <= max_w_phys {
-        return text.to_string();
-    }
-    let chars: Vec<char> = text.chars().collect();
-    for start in 1..chars.len() {
-        let mut cand = String::from("…");
-        cand.extend(&chars[start..]);
-        if eng.measure_width(&cand, fpx, scale, role) <= max_w_phys {
-            return cand;
-        }
-    }
-    "…".into()
-}
 
 /// Elide `text` in the middle (`head…tail`) so its width fits `max_w_phys`.
 pub fn elide_middle(

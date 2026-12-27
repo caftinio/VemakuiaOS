@@ -13,3 +13,9 @@ serde_json.workspace = true
 # `xkb`: announce XKB so key events carry the active layout group (typing Ukrainian).
 x11rb = { workspace = true, features = ["xkb"] }
 zbus.workspace = true
+
+[features]
+default = ["scan_tables"]
+# Extra sysfs/proc tables in removable.rs (used by hotplug.rs). thanksos-taskbar-rs includes
+# the same file with #[path] and leaves this feature off.
+scan_tables = []

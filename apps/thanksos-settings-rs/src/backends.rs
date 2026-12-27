@@ -889,10 +889,6 @@ fn reap_in_background(mut child: std::process::Child) {
     });
 }
 
-#[allow(dead_code)]
-pub fn open_url(url: &str) -> String {
-    spawn_external("xdg-open", &[url])
-}
 
 #[cfg(test)]
 #[path = "../tests/unit/src/backends__tests.rs"]

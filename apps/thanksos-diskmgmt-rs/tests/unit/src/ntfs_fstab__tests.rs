@@ -30,7 +30,6 @@
             held_paths: Vec::new(),
             held_swap: false,
             fsavail: Some(500_000_000_000),
-            fssize: Some(2_000_000_000_000),
             number: 1,
             whole_disk: false,
             letter: String::new(),

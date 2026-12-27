@@ -378,7 +378,7 @@ pub fn status_report() -> Value {
 }
 
 /// Self-check JSON without a display (`--check`), matching `greeter.py --check`.
-#[cfg_attr(not(test), allow(dead_code))]
+#[cfg(test)]
 pub fn self_check(cfg: &GreeterConfig, liblightdm_ok: bool) -> (Value, bool) {
     self_check_with_dm(cfg, liblightdm_ok, false)
 }

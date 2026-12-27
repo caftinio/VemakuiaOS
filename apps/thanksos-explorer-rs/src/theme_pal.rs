@@ -20,7 +20,6 @@ use serde_json::{Map, Value};
 pub const APP_STYLE_KEY: &str = "explorer";
 
 pub type Rgb = (u8, u8, u8);
-#[allow(dead_code)]
 pub type Rgba = (u8, u8, u8, u8);
 
 pub fn hex_rgb(s: &str) -> Rgb {
@@ -34,7 +33,6 @@ pub fn hex_rgb(s: &str) -> Rgb {
     theme::DEFAULT_ACCENT_RGB
 }
 
-#[allow(dead_code)]
 #[derive(Debug, Clone, Copy)]
 pub struct ExplorerPalette {
     pub light: bool,

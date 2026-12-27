@@ -1027,61 +1027,6 @@ impl WindowTracker {
     }
 
     /// Capture initial thumbnails for all mapped non-minimized windows (used on demand).
-    #[allow(dead_code)]
-    pub fn capture_thumbnails(
-        &mut self,
-        conn: &RustConnection,
-        wins: &[WinInfo],
-        target_dims: &[(u32, u32)],
-        live: bool,
-        only_missing: bool,
-    ) {
-        let composited = x11::compositor_running(conn, self.screen_num);
-        let active_bypass = wins
-            .iter()
-            .find(|w| w.xid == self.active)
-            .is_some_and(|w| w.fullscreen || w.bypass);
-        let reuse_cached = !composited && active_bypass;
-
-        for (idx, w) in wins.iter().enumerate() {
-            if !w.mapped || w.minimized {
-                continue;
-            }
-            if only_missing && self.thumbs.contains_key(&w.xid) {
-                continue;
-            }
-            if reuse_cached && self.thumbs.contains_key(&w.xid) {
-                continue;
-            }
-            let can_redirect = live && self.composite_ok && !w.fullscreen && !w.bypass;
-            let named = if can_redirect {
-                self.watch_window(conn, w);
-                self.redirected.contains(&w.frame)
-            } else {
-                false
-            };
-
-            let (box_w, box_h) = target_dims.get(idx).copied().unwrap_or((360, 220));
-            let (dst_w, dst_h) = Self::fit_thumb(w.w, w.h, box_w, box_h);
-            let t0 = Instant::now();
-            let got = self
-                .shrink_drawable(conn, w.frame, dst_w, dst_h, named)
-                .or_else(|| {
-                    if named {
-                        self.shrink_drawable(conn, w.frame, dst_w, dst_h, false)
-                    } else {
-                        None
-                    }
-                });
-            if let Some(img) = got {
-                if is_valid_capture(&img.bgra, img.width as usize, img.height as usize) {
-                    self.thumbs.insert(w.xid, img);
-                }
-            }
-            self.captures_session += 1;
-            self.capture_ms_session += t0.elapsed().as_secs_f64() * 1000.0;
-        }
-    }
 
     /// Capture a single window's thumbnail (with optional Composite + Damage watch).
     /// Returns true if a new valid thumbnail was stored.

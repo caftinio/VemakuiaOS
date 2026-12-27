@@ -27,8 +27,6 @@ pub struct CalcResult {
     pub unit: String,
     pub name: String,
     pub sub: String,
-    #[allow(dead_code)]
-    pub expr: Option<String>,
     pub confident: bool,
 }
 
@@ -839,7 +837,6 @@ fn eval_base_conversion(s: &str) -> Option<CalcResult> {
                         value: out,
                         num_value: String::new(),
                         unit: String::new(),
-                        expr: None,
                         confident: true,
                     });
                 }
@@ -859,7 +856,6 @@ fn eval_base_conversion(s: &str) -> Option<CalcResult> {
                     value: out,
                     num_value: String::new(),
                     unit: String::new(),
-                    expr: None,
                     confident: true,
                 });
             }
@@ -1162,7 +1158,6 @@ fn eval_unit_or_currency(s: &str) -> Option<CalcResult> {
             unit: du.to_string(),
             name: format!("= {num_s} {du}"),
             sub: format!("{in_s} {su} → {du}"),
-            expr: None,
             confident: true,
         });
     }
@@ -1179,7 +1174,6 @@ fn eval_unit_or_currency(s: &str) -> Option<CalcResult> {
                 unit: du.to_string(),
                 name: format!("= {num_s} {du}"),
                 sub: format!("{in_s} {su} → {du}"),
-                expr: None,
                 confident: true,
             });
         }
@@ -1210,7 +1204,6 @@ fn eval_unit_or_currency(s: &str) -> Option<CalcResult> {
             unit: du.clone(),
             name: format!("= {num_s} {du}"),
             sub: format!("{in_s} {su} → {du} ({note})"),
-            expr: None,
             confident: true,
         });
     }
@@ -1348,7 +1341,6 @@ pub fn evaluate(q: &str) -> Option<CalcResult> {
         unit: String::new(),
         name: format!("= {num_s}"),
         sub,
-        expr,
         confident,
     })
 }

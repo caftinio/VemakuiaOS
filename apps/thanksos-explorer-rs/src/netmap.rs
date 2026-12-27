@@ -333,7 +333,7 @@ impl MapTarget {
     }
 
     /// Full SMB URI including optional subfolder segments.
-    #[allow(dead_code)]
+    #[cfg(test)]
     pub fn full_uri(&self) -> Option<String> {
         match self {
             Self::Local { .. } => None,
@@ -854,7 +854,7 @@ pub fn save_mapped_config(
 }
 
 /// Read `mapped`, `letters`, and `map_history` from a `config.json` path.
-#[allow(dead_code)]
+#[cfg(test)]
 pub fn load_mapped_config(
     cfg_path: &Path,
 ) -> (Vec<MappedEntry>, HashMap<String, String>, Vec<String>) {

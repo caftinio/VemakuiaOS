@@ -14,6 +14,7 @@ use std::fs::{self, OpenOptions};
 use std::io;
 use std::os::fd::AsRawFd;
 use std::path::{Path, PathBuf};
+#[cfg(any(feature = "sound_ops", test))]
 use std::process::{Command, Stdio};
 
 use thanksos_common_rs::config;
@@ -61,6 +62,7 @@ pub fn app_key(binary: &str, app_name: &str, node_name: &str) -> String {
 }
 
 /// String property of a sink-input's JSON (`""` when missing).
+#[cfg(any(feature = "sound_ops", test))]
 pub fn prop<'a>(stream: &'a Value, name: &str) -> &'a str {
     stream
         .get("properties")
@@ -70,6 +72,7 @@ pub fn prop<'a>(stream: &'a Value, name: &str) -> &'a str {
 }
 
 /// [`app_key`] of one entry of `pactl -f json list sink-inputs`.
+#[cfg(any(feature = "sound_ops", test))]
 pub fn stream_key(stream: &Value) -> String {
     key_from(|n| prop(stream, n))
 }
@@ -175,6 +178,7 @@ pub struct SinkRef {
 }
 
 /// `pactl -f json list sink-inputs` as [`StreamRef`]s.
+#[cfg(any(feature = "sound_ops", test))]
 pub fn json_streams(streams: &Value) -> Vec<StreamRef> {
     streams
         .as_array()
@@ -191,6 +195,7 @@ pub fn json_streams(streams: &Value) -> Vec<StreamRef> {
 }
 
 /// `pactl -f json list sinks` as [`SinkRef`]s.
+#[cfg(any(feature = "sound_ops", test))]
 pub fn json_sinks(sinks: &Value) -> Vec<SinkRef> {
     sinks
         .as_array()
@@ -251,6 +256,7 @@ pub fn plan_refs(routes: &Routes, streams: &[StreamRef], sinks: &[SinkRef], only
 // ---------------------------------------------------------------------------
 
 /// What routing needs from the sound server.
+#[cfg(any(feature = "sound_ops", test))]
 pub trait MixerOps {
     fn list_inputs(&mut self) -> Result<Vec<StreamRef>, String>;
     fn list_sinks(&mut self) -> Result<Vec<SinkRef>, String>;
@@ -259,8 +265,10 @@ pub trait MixerOps {
 }
 
 /// Through a `pactl` program (the real one or a test's stand-in).
+#[cfg(any(feature = "sound_ops", test))]
 pub struct PactlOps<'a>(pub &'a Path);
 
+#[cfg(any(feature = "sound_ops", test))]
 impl MixerOps for PactlOps<'_> {
     fn list_inputs(&mut self) -> Result<Vec<StreamRef>, String> {
         list(self.0, "sink-inputs").map(|v| json_streams(&v))
@@ -276,8 +284,10 @@ impl MixerOps for PactlOps<'_> {
 }
 
 /// Through a native protocol connection.
+#[cfg(any(feature = "sound_ops", test))]
 pub struct NativeOps<'a>(pub &'a mut pulse::Client);
 
+#[cfg(any(feature = "sound_ops", test))]
 impl MixerOps for NativeOps<'_> {
     fn list_inputs(&mut self) -> Result<Vec<StreamRef>, String> {
         self.0.sink_inputs().map(|v| native_streams(&v)).map_err(|e| e.to_string())
@@ -296,6 +306,7 @@ impl MixerOps for NativeOps<'_> {
 }
 
 /// Run `pactl` (C locale) and return what it printed.
+#[cfg(any(feature = "sound_ops", test))]
 pub fn run(pactl: &Path, args: &[&str]) -> Result<Vec<u8>, String> {
     let out = Command::new(pactl)
         .args(args)
@@ -314,6 +325,7 @@ pub fn run(pactl: &Path, args: &[&str]) -> Result<Vec<u8>, String> {
 }
 
 /// `pactl -f json list <what>`.
+#[cfg(any(feature = "sound_ops", test))]
 pub fn list(pactl: &Path, what: &str) -> Result<Value, String> {
     serde_json::from_slice(&run(pactl, &["-f", "json", "list", what])?)
         .map_err(|_| format!("pactl list {what} gave no JSON"))
@@ -321,6 +333,7 @@ pub fn list(pactl: &Path, what: &str) -> Result<Value, String> {
 
 /// Put running streams on their remembered outputs; returns how many were moved. A stream that
 /// ended meanwhile or may not be moved is skipped.
+#[cfg(any(feature = "sound_ops", test))]
 pub fn reapply_with(ops: &mut dyn MixerOps, routes: &Routes, only: Option<i64>) -> usize {
     if routes.is_empty() {
         return 0;
@@ -335,11 +348,13 @@ pub fn reapply_with(ops: &mut dyn MixerOps, routes: &Routes, only: Option<i64>) 
 }
 
 /// [`reapply_with`] through `pactl`.
+#[cfg(any(feature = "sound_ops", test))]
 pub fn reapply(pactl: &Path, routes: &Routes, only: Option<i64>) -> usize {
     reapply_with(&mut PactlOps(pactl), routes, only)
 }
 
 /// Move every running stream of app `key` to `sink` (a sink name or [`DEFAULT_SINK`]).
+#[cfg(any(feature = "sound_ops", test))]
 pub fn move_app_with(ops: &mut dyn MixerOps, key: &str, sink: &str) -> Result<usize, String> {
     let streams = ops.list_inputs()?;
     let mut moved = 0;
@@ -357,6 +372,7 @@ pub fn move_app_with(ops: &mut dyn MixerOps, key: &str, sink: &str) -> Result<us
 }
 
 /// [`move_app_with`] through `pactl`.
+#[cfg(any(feature = "sound_ops", test))]
 pub fn move_app(pactl: &Path, key: &str, sink: &str) -> Result<usize, String> {
     move_app_with(&mut PactlOps(pactl), key, sink)
 }

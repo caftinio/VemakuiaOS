@@ -255,7 +255,9 @@ pub(crate) fn read_json(path: &Path) -> Option<Value> {
 // ---------------------------------------------------------------------------------------------
 
 /// One job at a time, shared with the timer, the package manager hook and the boot step.
-pub struct JobLock(#[allow(dead_code, reason = "holds the lock until it is closed")] fs::File);
+pub struct JobLock {
+    _guard: fs::File,
+}
 
 impl JobLock {
     pub fn take(cfg: &Config, wait: Duration) -> Result<Self> {
@@ -272,7 +274,7 @@ impl JobLock {
         let end = Instant::now() + wait;
         loop {
             match f.try_lock() {
-                Ok(()) => return Ok(Self(f)),
+                Ok(()) => return Ok(Self { _guard: f }),
                 Err(fs::TryLockError::WouldBlock) if Instant::now() < end => {
                     let left = end.saturating_duration_since(Instant::now());
                     std::thread::sleep(left.min(Duration::from_millis(25)));

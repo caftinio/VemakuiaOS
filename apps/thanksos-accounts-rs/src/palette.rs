@@ -86,8 +86,6 @@ pub struct Palette {
     pub text: (u8, u8, u8),
     pub text_dim: (u8, u8, u8),
     pub line: (u8, u8, u8),
-    #[allow(dead_code)]
-    pub border: (u8, u8, u8),
     pub hover: (u8, u8, u8),
     pub hover_list: (u8, u8, u8),
     pub button: (u8, u8, u8),
@@ -225,7 +223,6 @@ impl Palette {
             text: tok.text,
             text_dim: tok.muted,
             line: tok.border,
-            border: tok.border,
             hover: tok.hover,
             hover_list: tok.hover,
             button: tok.card2,

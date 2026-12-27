@@ -2629,7 +2629,7 @@ impl SearchIndex {
 
     /// Load a previously persisted snapshot from `path`, rebuilding in-memory `children` and
     /// `name_postings`. Returns `None` on missing/corrupt files without panicking.
-    #[cfg_attr(not(test), allow(dead_code))]
+    #[cfg(test)]
     pub fn load_from_disk(path: &Path) -> Option<Self> {
         Self::load_from_disk_within(path, IndexLimits::default())
     }
@@ -2997,7 +2997,7 @@ impl SearchIndex {
 
     /// Incrementally insert or update a single path (e.g. triggered by `inotify` or tests).
     /// Returns `Some(dir_path)` if a new directory was indexed and should be watched.
-    #[allow(dead_code)]
+    #[cfg(test)]
     pub fn upsert_path(
         &mut self,
         full_path: &Path,
@@ -3109,7 +3109,7 @@ impl SearchIndex {
 
     /// Re-scan a specific directory subtree inside an existing root (for targeted `rescan <path>`).
     /// Returns `Some(watched_dirs)` if `target` was inside an indexed root, or `None` to fall back to full scan.
-    #[allow(dead_code)]
+    #[cfg(test)]
     pub fn rescan_subtree(
         &mut self,
         target: &Path,

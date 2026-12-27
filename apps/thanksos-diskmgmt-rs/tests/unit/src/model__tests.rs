@@ -26,7 +26,6 @@ fn locked_luks_and_crypttab_and_quoted_fstab_tiers() {
         keep_path: PathBuf::from("/nonexistent"),
         root_prefix: String::new(),
         restart_script: PathBuf::new(),
-        proc_dir: PathBuf::from("/nonexistent"),
         efivars_dir: PathBuf::from("/nonexistent"),
         fstab_path: fstab,
         user: "testuser".into(),

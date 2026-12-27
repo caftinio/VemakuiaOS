@@ -187,24 +187,6 @@ impl SettingsAssets {
         surf.fill_rect(dx + half, dy + half, half, half, c_b);
     }
 
-    /// Blit a standard XDG / theme icon by name.
-    #[allow(dead_code)]
-    pub fn blit_named_icon(
-        &mut self,
-        surf: &mut ShmSurface,
-        dx: i32,
-        dy: i32,
-        name: &str,
-        dev_px: u32,
-    ) -> bool {
-        if let Some(pix) = self.icons.load(name, dev_px) {
-            let sw = surf.width();
-            let sh = surf.height();
-            blit_rgba_to_bgra(surf.pixels_mut(), sw, sh, dx, dy, pix);
-            return true;
-        }
-        false
-    }
 }
 
 fn discover_asset_roots() -> Vec<PathBuf> {

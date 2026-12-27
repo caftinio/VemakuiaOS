@@ -32,10 +32,6 @@ impl Ring {
         }
         self.buf.push_back(if v.is_finite() { v } else { 0.0 });
     }
-    #[allow(dead_code)]
-    pub fn latest(&self) -> f32 {
-        self.buf.back().copied().unwrap_or(0.0)
-    }
     pub fn slice_last(&self, n: usize) -> Vec<f32> {
         let take = self.buf.len().min(n);
         self.buf.iter().skip(self.buf.len() - take).copied().collect()
@@ -145,18 +141,12 @@ impl GpuState {
 #[derive(Debug, Clone)]
 pub struct DiskInfo {
     pub dev: String,        // nvme0n1, sda, sdb, ...
-    #[allow(dead_code)]
-    pub index: usize,
     pub label: String,      // "Disk 0 (C:)", "Disk 1 (Torrent)"
     pub default_label: String,
     pub wwid_md5: String,   // MD5(wwid or model/bytes) matching C++ perf/diskName/<md5>
     pub kind: String,       // "SSD (NVMe)", "SSD", "HDD"
     pub model: String,
-    #[allow(dead_code)]
-    pub mount_point: String,
     pub mounted_at: String, // C++ compactMounts format: "C: (/, /boot/efi)"
-    #[allow(dead_code)]
-    pub mounts: Vec<String>,
     pub capacity_bytes: u64,
     pub capacity_gb: f64,
     pub is_system: bool,
@@ -205,7 +195,6 @@ pub enum ProcSection {
 #[derive(Debug, Clone)]
 pub struct ProcEntry {
     pub pid: u32,
-    #[allow(dead_code)]
     pub ppid: u32,
     pub name: String,
     pub group_key: String,
@@ -1370,15 +1359,12 @@ pub fn discover_disks_at(sysroot: &Path) -> Vec<DiskInfo> {
         let mounted_at = compact_mounts(&dev_mounts, is_sys);
         out.push(DiskInfo {
             dev,
-            index: idx,
             default_label: label.clone(),
             label,
             wwid_md5,
             kind,
             model,
-            mount_point: if mp.is_empty() { "Not mounted".into() } else { mp },
             mounted_at,
-            mounts: dev_mounts,
             capacity_bytes,
             capacity_gb,
             is_system: is_sys,
@@ -3808,8 +3794,6 @@ pub struct ProcessDetails {
     pub bin_size: Option<String>,
     pub bin_mtime: Option<String>,
     pub pid: u32,
-    #[allow(dead_code)]
-    pub ppid: u32,
     pub parent_label: String,
     pub user: String,
     pub state: String,
@@ -3920,7 +3904,6 @@ pub fn read_process_details(pid: u32, procs: &[ProcEntry], logical_cpus: usize) 
         bin_size,
         bin_mtime,
         pid: p.pid,
-        ppid: p.ppid,
         parent_label,
         user: p.user.clone(),
         state: p.status.clone(),
@@ -4447,8 +4430,6 @@ pub fn is_kernel_thread(p: &ProcEntry) -> bool {
 #[derive(Debug, Clone)]
 pub struct WaitChainNode {
     pub pid: u32,
-    #[allow(dead_code)]
-    pub tid: u32,
     pub label: String,
     pub waiting_for: String,
     pub blocked: bool,
@@ -4458,10 +4439,6 @@ pub struct WaitChainNode {
 #[derive(Debug, Clone)]
 pub struct WaitChainResult {
     pub root: WaitChainNode,
-    #[allow(dead_code)]
-    pub waits_for_others: bool,
-    #[allow(dead_code)]
-    pub any_blocked: bool,
     pub summary: String,
 }
 
@@ -4721,7 +4698,6 @@ pub fn analyze_wait_chain(pid: u32, procs: &[ProcEntry]) -> WaitChainResult {
                 };
                 tchildren.push(WaitChainNode {
                     pid: ppid,
-                    tid: ppid,
                     label: format!("{pname} (PID: {ppid})"),
                     waiting_for: p_wait,
                     blocked: false,
@@ -4734,7 +4710,6 @@ pub fn analyze_wait_chain(pid: u32, procs: &[ProcEntry]) -> WaitChainResult {
                 waits_for_others = true;
                 tchildren.push(WaitChainNode {
                     pid: ch.pid,
-                    tid: ch.pid,
                     label: format!("{} (PID: {})", ch.name, ch.pid),
                     waiting_for: format!("Child process ({})", ch.status),
                     blocked: false,
@@ -4745,7 +4720,6 @@ pub fn analyze_wait_chain(pid: u32, procs: &[ProcEntry]) -> WaitChainResult {
 
         root_children.push(WaitChainNode {
             pid,
-            tid,
             label: format!("{tname} (TID: {tid})"),
             waiting_for: desc,
             blocked,
@@ -4771,18 +4745,14 @@ pub fn analyze_wait_chain(pid: u32, procs: &[ProcEntry]) -> WaitChainResult {
     WaitChainResult {
         root: WaitChainNode {
             pid,
-            tid: pid,
             label: format!("{proc_name} (PID: {pid})"),
             waiting_for: root_wait,
             blocked: any_blocked,
             children: root_children,
         },
-        waits_for_others,
-        any_blocked,
         summary,
     }
 }
-
 
 #[cfg(test)]
 #[path = "../tests/unit/src/telemetry__app_history_tests.rs"]

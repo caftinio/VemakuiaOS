@@ -538,7 +538,6 @@ const DEFAULT_TILE: usize = 32;
 const POOL_MIN_PX: i64 = 6_200_000;
 
 #[derive(Clone, Copy)]
-#[allow(dead_code)]
 enum TileSprite {
     /// Radial soft Gaussian glow (with optional 4-point glint flare).
     Glow {
@@ -571,15 +570,6 @@ enum TileSprite {
         a0: f32,
         a1: f32,
         soft: bool,
-    },
-    /// Anti-aliased expanding neon ring.
-    Ring {
-        cx: f32,
-        cy: f32,
-        r: f32,
-        hw: f32,
-        color: Rgb,
-        alpha: f32,
     },
 }
 
@@ -633,13 +623,6 @@ impl TileSprite {
                 let pad = if soft { hw * 2.6 + 1.5 } else { hw + 1.8 };
                 (ax.min(bx) - pad, ay.min(by) - pad, ax.max(bx) + pad, ay.max(by) + pad)
             }
-            TileSprite::Ring { cx, cy, r, hw, alpha, .. } => {
-                if alpha <= 0.002 {
-                    return None;
-                }
-                let e = r + hw + 2.5;
-                (cx - e, cy - e, cx + e, cy + e)
-            }
         };
         let rect = DirtyRect {
             x0: fast_floor(x0).clamp(0, w as i32),
@@ -678,21 +661,6 @@ impl TileSprite {
                 let sx = ax + dx * t;
                 let sy = ay + dy * t;
                 (cx - sx).abs() <= hx && (cy - sy).abs() <= hy
-            }
-            TileSprite::Ring { cx, cy, r, hw, .. } => {
-                let pad = hw + 2.5;
-                let nx = cx.clamp(tx0 as f32, tx1 as f32);
-                let ny = cy.clamp(ty0 as f32, ty1 as f32);
-                let dmin2 = (cx - nx).powi(2) + (cy - ny).powi(2);
-                let r_out = r + pad;
-                if dmin2 > r_out * r_out {
-                    return false;
-                }
-                let fx = if (cx - tx0 as f32).abs() > (cx - tx1 as f32).abs() { tx0 as f32 } else { tx1 as f32 };
-                let fy = if (cy - ty0 as f32).abs() > (cy - ty1 as f32).abs() { ty0 as f32 } else { ty1 as f32 };
-                let dmax2 = (cx - fx).powi(2) + (cy - fy).powi(2);
-                let r_in = (r - pad).max(0.0);
-                dmax2 >= r_in * r_in
             }
         }
     }
@@ -1341,59 +1309,6 @@ impl TileSprite {
                             let kr = fast_round_pos(((c0[0] + dc[0] * t) * s).clamp(0.0, 1024.0));
                             let kg = fast_round_pos(((c0[1] + dc[1] * t) * s).clamp(0.0, 1024.0));
                             let kb = fast_round_pos(((c0[2] + dc[2] * t) * s).clamp(0.0, 1024.0));
-                            let xu = x as usize;
-                            out[xu] = screen_px_q10(out[xu], kr, kg, kb, d_row[xu & 3]);
-                        }
-                    }
-                }
-            }
-            TileSprite::Ring { cx, cy, r, hw, color, alpha } => {
-                if alpha <= 0.002 {
-                    return;
-                }
-                let outer = r + hw + 2.0;
-                let outer2 = outer * outer;
-                let inner = (r - hw - 2.0).max(0.0);
-                let inner2 = inner * inner;
-                let inv_g2 = 1.0 / ((hw + 1.6) * (hw + 1.6));
-                let ya = y_base.max(fast_floor(cy - outer));
-                let yb = y_end.min(fast_ceil(cy + outer) + 1);
-                if ya >= yb {
-                    return;
-                }
-                let sr_q12 = fast_round_pos((color[0] * alpha * (4096.0 / 255.0)).clamp(0.0, 4096.0));
-                let sg_q12 = fast_round_pos((color[1] * alpha * (4096.0 / 255.0)).clamp(0.0, 4096.0));
-                let sb_q12 = fast_round_pos((color[2] * alpha * (4096.0 / 255.0)).clamp(0.0, 4096.0));
-                for y in ya..yb {
-                    let dy = y as f32 + 0.5 - cy;
-                    let dy2 = dy * dy;
-                    if dy2 > outer2 {
-                        continue;
-                    }
-                    let ospan = (outer2 - dy2).sqrt();
-                    let xa = 0.max(fast_floor(cx - ospan));
-                    let xb = iw_i.min(fast_ceil(cx + ospan) + 1);
-                    if xa >= xb {
-                        continue;
-                    }
-                    let d_row = bayer_neg_q10_row(y as usize);
-                    let row_off = (y - y_base) as usize * iw;
-                    let out = &mut px_chunk[row_off..row_off + iw];
-                    for x in xa..xb {
-                        let dx = x as f32 + 0.5 - cx;
-                        let d2 = dx * dx + dy2;
-                        if d2 > outer2 || d2 < inner2 {
-                            continue;
-                        }
-                        let dist = (d2.sqrt() - r).abs();
-                        let cov = (hw + 0.5 - dist).clamp(0.0, 1.0);
-                        let glow = 0.28 * (exp_q12_at(exp_lut, dist * dist * inv_g2) as f32 * (1.0 / 4096.0));
-                        let v = (cov + glow).min(1.0);
-                        if v * alpha > 0.002 {
-                            let vq = fast_round_pos(v * 4096.0);
-                            let kr = (sr_q12 * vq + 8192) >> 14;
-                            let kg = (sg_q12 * vq + 8192) >> 14;
-                            let kb = (sb_q12 * vq + 8192) >> 14;
                             let xu = x as usize;
                             out[xu] = screen_px_q10(out[xu], kr, kg, kb, d_row[xu & 3]);
                         }

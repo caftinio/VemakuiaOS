@@ -56,7 +56,6 @@ struct Atoms {
     net_wm_state_hidden: Atom,
     net_wm_state_max_v: Atom,
     net_wm_state_max_h: Atom,
-    net_wm_name: Atom,
 }
 
 impl Atoms {
@@ -77,7 +76,6 @@ impl Atoms {
             net_wm_state_hidden: get(b"_NET_WM_STATE_HIDDEN")?,
             net_wm_state_max_v: get(b"_NET_WM_STATE_MAXIMIZED_VERT")?,
             net_wm_state_max_h: get(b"_NET_WM_STATE_MAXIMIZED_HORZ")?,
-            net_wm_name: get(b"_NET_WM_NAME")?,
         })
     }
 }
@@ -239,16 +237,6 @@ impl XConn {
     }
 
     /// Read UTF-8 `_NET_WM_NAME` (falling back to `WM_NAME`), used for inspection helpers.
-    #[allow(dead_code)]
-    pub fn wm_title(&self, win: Window) -> Option<String> {
-        if let Some(bytes) = self.prop_bytes(win, self.atoms.net_wm_name) {
-            if !bytes.is_empty() {
-                return Some(String::from_utf8_lossy(&bytes).into_owned());
-            }
-        }
-        let bytes = self.prop_bytes(win, Atom::from(AtomEnum::WM_NAME))?;
-        Some(String::from_utf8_lossy(&bytes).into_owned())
-    }
 
     pub fn pid(&self, win: Window) -> Option<u32> {
         let list = self.prop_u32_list(win, self.atoms.net_wm_pid)?;

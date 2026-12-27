@@ -1496,7 +1496,7 @@ pub fn execute_find(
 }
 
 /// Extract scrubbed contextual excerpt windows for `snippet` op (matching `extract.py::snippet`).
-#[cfg_attr(not(test), allow(dead_code))]
+#[cfg(test)]
 pub fn extract_snippet(idx: &SearchIndex, cfg: &SearchConfig, path: &str, q: &str) -> Vec<String> {
     match snippet_source(idx, path) {
         Some(src) => snippet_from_file(path, &src.name, snippet_byte_cap(cfg), q),

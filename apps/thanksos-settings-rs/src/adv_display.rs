@@ -217,7 +217,6 @@ pub struct AdvDisplayRow {
     pub tone: Option<Tone>,
 }
 
-#[allow(dead_code)]
 #[derive(Debug, Clone, Default)]
 pub struct AdvancedDisplayInfo {
     pub outputs: Vec<DisplayOutput>,
@@ -228,17 +227,12 @@ pub struct AdvancedDisplayInfo {
     pub vrr_on: bool,
     pub vrr_backend: String,
     pub vrr_xrandr_prop: String,
-    pub vrr_line: String,
     pub xorg_vrr_blocked: bool,
-    pub compositor_on: Option<bool>,
     pub sync_to_vblank: Option<bool>,
     pub allow_flipping: Option<bool>,
     pub nv_persistence_note: String,
-    pub scale_text: String,
     pub proton_cap: i64,
-    pub proton_cap_file_exists: bool,
     pub link: LinkHealth,
-    pub warnings: Vec<String>,
     pub lag_tone: Tone,
     pub lag_summary: String,
     pub rows: Vec<AdvDisplayRow>,
@@ -261,7 +255,6 @@ struct GsyncReading {
     indicator: bool,
     permission: bool,
     xrandr_prop: String,
-    line: String,
 }
 
 #[derive(Debug, Clone, Default)]
@@ -944,7 +937,6 @@ fn parse_gsync_status_text(stdout: &str) -> Option<GsyncReading> {
         indicator,
         permission,
         xrandr_prop: String::new(),
-        line: first.to_string(),
     })
 }
 
@@ -984,7 +976,6 @@ fn resolve_vrr_reading(
                 indicator: false,
                 permission: true,
                 xrandr_prop: String::new(),
-                line: format!("Variable refresh: {} (driver)", if on { "on" } else { "off" }),
             };
         }
         if let Some(v) = nv.get("AllowVRR") {
@@ -996,7 +987,6 @@ fn resolve_vrr_reading(
                 indicator: false,
                 permission: true,
                 xrandr_prop: String::new(),
-                line: format!("Variable refresh: {} (driver)", if on { "on" } else { "off" }),
             };
         }
     }
@@ -1018,7 +1008,6 @@ fn resolve_vrr_reading(
                 indicator: false,
                 permission: true,
                 xrandr_prop: prop.into(),
-                line: format!("{}: {}={}", o.output, prop, if on { "1" } else { "0" }),
             };
         }
     }
@@ -1215,15 +1204,12 @@ struct I2cRdwrIoctlData {
     nmsgs: u32,
 }
 
-#[allow(dead_code)]
 #[derive(Debug, Clone, Default)]
 pub struct ScdcReading {
     pub frl_code: Option<u8>,
     pub frl_name: String,
     pub frl_gbps: f64,
     pub lane_locks: Option<bool>,
-    pub ced_total: u32,
-    pub rsfec_errors: Option<u32>,
     pub error_total: u32,
 }
 
@@ -1271,8 +1257,6 @@ pub fn parse_scdc_bytes(regs: &HashMap<u8, u8>) -> Option<ScdcReading> {
         frl_name,
         frl_gbps,
         lane_locks,
-        ced_total,
-        rsfec_errors,
         error_total: ced_total + rsfec_errors.unwrap_or(0),
     })
 }
@@ -2295,7 +2279,7 @@ fn build_info(
         (None, None) => 0,
     };
 
-    let (warnings, lag_tone, lag_summary) = analyze_input_lag(
+    let (_, lag_tone, lag_summary) = analyze_input_lag(
         &outputs,
         compositor_on,
         vrr.supported,
@@ -2586,17 +2570,12 @@ fn build_info(
         vrr_on: vrr.on,
         vrr_backend: vrr.backend,
         vrr_xrandr_prop: vrr.xrandr_prop,
-        vrr_line: vrr.line,
         xorg_vrr_blocked: xorg_blocked,
-        compositor_on,
         sync_to_vblank,
         allow_flipping,
         nv_persistence_note,
-        scale_text,
         proton_cap,
-        proton_cap_file_exists: cap_exists,
         link,
-        warnings,
         lag_tone,
         lag_summary,
         rows,
@@ -2800,7 +2779,7 @@ fn ensure_entry_vrr_token(entry: &str, token: &str) -> String {
 
 /// Build updated NVIDIA `CurrentMetaMode` string for `(output, w, h, rate)` while preserving
 /// multi-monitor peers, rotation, position, extra options, and `AllowGSYNCCompatible=Off` when VRR is off.
-#[allow(dead_code)]
+#[cfg(test)]
 pub fn build_nvidia_metamode(
     live_meta: &str,
     output: &str,
@@ -3002,7 +2981,7 @@ fn automation_gate_error(action: &str) -> Option<String> {
 }
 
 /// Apply display resolution and refresh rate safely (strictly gated in automation/sandbox).
-#[allow(dead_code)]
+#[cfg(test)]
 pub fn apply_display_mode(
     info: &AdvancedDisplayInfo,
     output: &str,

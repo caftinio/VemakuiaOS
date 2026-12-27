@@ -1209,7 +1209,6 @@ fn tr_prop_item(key: &str, en_label: &'static str, en_desc: &'static str) -> (&'
     (i18n::tr(en_label), i18n::tr(en_desc))
 }
 
-#[allow(dead_code)]
 fn _keep_unused_warnings_away() {}
 
 pub fn render_and_clamp(

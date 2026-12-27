@@ -32,7 +32,6 @@
             keep_path: PathBuf::from("/nonexistent"),
             root_prefix: String::new(),
             restart_script: PathBuf::new(),
-            proc_dir: PathBuf::from("/proc"),
             efivars_dir: PathBuf::from("/nonexistent"),
             fstab_path: PathBuf::from("/nonexistent"),
             user: "testuser".into(),

@@ -286,10 +286,6 @@ impl ArchiveIndex {
     }
 
     /// Entries at the top of the archive.
-    #[allow(dead_code)]
-    pub fn root_count(&self) -> usize {
-        self.children.get("").map_or(0, Vec::len)
-    }
 
     /// Distinct top-level entry paths at the root of the archive.
     pub fn root_names(&self) -> Vec<String> {

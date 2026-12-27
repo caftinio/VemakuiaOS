@@ -4,6 +4,7 @@ use image::ImageFormat;
 use thanksos_common_rs::theme::UiStyle;
 use thanksos_common_rs::themes_gallery::{apply_theme_to_config_dir, find_theme};
 use std::io::Write;
+use std::time::Instant;
 use std::sync::atomic::{AtomicU64, Ordering};
 
 static TEST_SEQ: AtomicU64 = AtomicU64::new(0);
@@ -464,19 +465,14 @@ fn archives_and_folders_preview_loaders() {
     );
     match k_tgz {
         QuickLookKind::Archive {
-            file_count,
-            dir_count,
-            total_bytes,
+            summary,
             entries,
             loading,
             error,
-            ..
         } => {
             assert!(!loading);
             assert!(error.is_none());
-            assert_eq!(file_count, 2);
-            assert!(dir_count >= 1);
-            assert_eq!(total_bytes, 6);
+            assert!(summary.contains("2 files"), "summary: {summary}");
             assert!(!entries.is_empty());
         }
         other => panic!("expected Archive for .tar.gz, got {other:?}"),
@@ -503,17 +499,14 @@ fn archives_and_folders_preview_loaders() {
     );
     match k_zip {
         QuickLookKind::Archive {
-            file_count,
-            total_bytes,
+            summary,
             entries,
             loading,
             error,
-            ..
         } => {
             assert!(!loading);
             assert!(error.is_none());
-            assert_eq!(file_count, 2);
-            assert_eq!(total_bytes, 6);
+            assert!(summary.contains("2 files"), "summary: {summary}");
             assert_eq!(entries.len(), 2);
         }
         other => panic!("expected Archive for .zip, got {other:?}"),
@@ -541,7 +534,7 @@ fn archives_and_folders_preview_loaders() {
             380,
             Duration::from_secs(3),
         );
-        assert!(matches!(ka, QuickLookKind::Archive { file_count: 2, loading: false, error: None, .. }));
+        assert!(matches!(ka, QuickLookKind::Archive { loading: false, error: None, ref summary, .. } if summary.contains("2 files")));
     }
     if let Ok(sz_bin) = archive_fs::find_7z() {
         let p7z = dir.join("pack.7z");
@@ -562,7 +555,7 @@ fn archives_and_folders_preview_loaders() {
                 380,
                 Duration::from_secs(3),
             );
-            assert!(matches!(k7, QuickLookKind::Archive { file_count: 2, loading: false, error: None, .. }));
+            assert!(matches!(k7, QuickLookKind::Archive { loading: false, error: None, ref summary, .. } if summary.contains("2 files")));
         }
     }
     if std::process::Command::new("zstd").arg("--version").stdout(std::process::Stdio::null()).stderr(std::process::Stdio::null()).status().is_ok_and(|s| s.success()) {
@@ -582,7 +575,7 @@ fn archives_and_folders_preview_loaders() {
                 380,
                 Duration::from_secs(3),
             );
-            assert!(matches!(kz, QuickLookKind::Archive { file_count: 2, loading: false, error: None, .. }));
+            assert!(matches!(kz, QuickLookKind::Archive { loading: false, error: None, ref summary, .. } if summary.contains("2 files")));
         }
     }
 

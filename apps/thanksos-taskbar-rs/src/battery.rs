@@ -119,22 +119,6 @@ fn read_f64(path: &Path) -> Option<f64> {
     read_text(path)?.parse::<f64>().ok()
 }
 
-#[allow(dead_code)]
-pub fn find_batteries_in(root: &Path) -> Vec<PathBuf> {
-    let Ok(rd) = fs::read_dir(root) else {
-        return Vec::new();
-    };
-    let mut dirs: Vec<PathBuf> = rd.flatten().map(|e| e.path()).collect();
-    dirs.sort();
-    dirs.into_iter()
-        .filter(|d| {
-            read_text(&d.join("type")).as_deref() == Some("Battery")
-                && read_text(&d.join("scope")).as_deref() != Some("Device")
-                && read_text(&d.join("present")).as_deref() != Some("0")
-        })
-        .collect()
-}
-
 fn is_unreliable_ec(d: &Path) -> bool {
     let Some(cycles) = read_f64(&d.join("cycle_count")) else {
         return false;
@@ -279,7 +263,7 @@ fn read_battery_from_dirs(bats: &[PathBuf], mains_online: Option<bool>) -> Optio
     })
 }
 
-#[allow(dead_code)]
+#[cfg(test)]
 pub fn read_battery_in(root: &Path) -> Option<BatteryInfo> {
     let Ok(rd) = fs::read_dir(root) else {
         return None;
@@ -312,11 +296,6 @@ pub fn read_battery_in(root: &Path) -> Option<BatteryInfo> {
         }
     }
     read_battery_from_dirs(&bats, mains_online)
-}
-
-#[allow(dead_code)]
-pub fn read_battery() -> Option<BatteryInfo> {
-    read_battery_in(&power_supply_root())
 }
 
 /// Single-pass scan of a `power_supply` directory returning both the system laptop
@@ -459,7 +438,7 @@ fn friendly_peripheral_name(dir: &Path) -> String {
 /// Pure, zero-blocking parser for connected peripheral batteries under a sysfs
 /// `power_supply` directory (only `scope == "Device"` entries; strictly ignores main
 /// laptop batteries `BAT0`/`BAT1` and `Mains`/`AC` adapters).
-#[allow(dead_code)]
+#[cfg(test)]
 pub fn read_device_batteries_in(root: &Path) -> Vec<DeviceBattery> {
     let Ok(rd) = fs::read_dir(root) else {
         return Vec::new();
@@ -497,10 +476,6 @@ pub fn read_device_batteries_in(root: &Path) -> Vec<DeviceBattery> {
 }
 
 /// Fast, zero-blocking read of connected peripheral batteries from `/sys/class/power_supply`.
-#[allow(dead_code)]
-pub fn read_device_batteries() -> Vec<DeviceBattery> {
-    read_device_batteries_in(&power_supply_root())
-}
 
 /// Fast sysfs check: true only when at least one Bluetooth HCI controller exists under `dir`
 /// (e.g. `/sys/class/bluetooth/hci0`). Avoids spawning D-Bus threads or triggering systemd

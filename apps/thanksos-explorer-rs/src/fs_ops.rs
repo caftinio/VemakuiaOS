@@ -39,7 +39,6 @@ impl SpawnReaped for Command {
 // Directory Entry & Sorting
 // ---------------------------------------------------------------------------
 
-#[allow(dead_code)]
 #[derive(Debug, Clone, Default)]
 pub struct DirEntryItem {
     pub name: String,
@@ -176,7 +175,6 @@ impl ViewMode {
         matches!(self, Self::SmallIcons | Self::List)
     }
 
-    #[allow(dead_code)]
     pub fn is_icon_grid(&self) -> bool {
         matches!(
             self,
@@ -960,7 +958,6 @@ pub fn run_explorer_search_with_roots(
     run_explorer_search_opts(query, scope_dir, show_hidden, true, false, extra_roots)
 }
 
-#[allow(dead_code)]
 pub fn run_explorer_search(
     query: &str,
     scope_dir: Option<&Path>,
@@ -1059,7 +1056,6 @@ pub fn fmt_mtime(ts: i64) -> String {
 // Drive Discovery + Drive Letters + R10 Encrypted Drives (BitLocker / LUKS)
 // ---------------------------------------------------------------------------
 
-#[allow(dead_code)]
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct DriveInfo {
     pub key: String,
@@ -1377,7 +1373,6 @@ fn pick_mountpoint(mps: &[String]) -> Option<String> {
 }
 
 /// Enumerate real local + network + encrypted drives matching `core.py` `list_drives`.
-#[allow(dead_code)]
 pub fn list_drives(
     letters: &mut HashMap<String, String>,
     hosts: &HashMap<String, String>,
@@ -2633,7 +2628,6 @@ impl JobKind {
     }
 }
 
-#[allow(dead_code)]
 pub struct FileJobHandle {
     pub kind: JobKind,
     pub sources: Vec<PathBuf>,
@@ -3627,7 +3621,6 @@ pub fn probe_duration_us(src: &Path) -> u64 {
         .unwrap_or(0)
 }
 
-#[allow(dead_code)]
 pub struct ResolveJobHandle {
     pub active: AtomicBool,
     pub cancelled: AtomicBool,
@@ -4621,7 +4614,6 @@ pub fn file_size_on_disk(meta: &fs::Metadata) -> u64 {
     meta.blocks().saturating_mul(512)
 }
 
-#[allow(dead_code)]
 pub fn folder_stats_with_disk(paths: &[PathBuf], cap: usize) -> (u64, u64, usize, usize) {
     let cancel = AtomicBool::new(false);
     let mut final_res = (0u64, 0u64, 0usize, 0usize);

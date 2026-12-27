@@ -446,7 +446,6 @@ pub fn xf_pointer_name(device_name: &str) -> String {
     out
 }
 
-#[allow(dead_code)]
 #[derive(Debug, Clone)]
 pub struct XinputPointer {
     pub id: String,
@@ -1214,10 +1213,8 @@ pub fn set_scroll_key(key: &str, val: &str) -> Result<String, String> {
 // 2. UPDATE (native package check + ~/.config/thanksos/auto-updates.json)
 // ---------------------------------------------------------------------------
 
-#[allow(dead_code)]
 #[derive(Debug, Clone)]
 pub struct UpdateAutoState {
-    pub available: bool,
     pub enabled: bool,
     pub installed: bool,
     pub schedule: String,
@@ -1225,17 +1222,12 @@ pub struct UpdateAutoState {
     pub time: String,
     pub what: String,
     pub mode: String,
-    pub thanksos_count: usize,
-    pub distro_count: usize,
-    pub security_count: usize,
-    pub total_count: usize,
     pub last_checked_text: String,
 }
 
 impl Default for UpdateAutoState {
     fn default() -> Self {
         Self {
-            available: true,
             enabled: false,
             installed: false,
             schedule: "daily".into(),
@@ -1243,10 +1235,6 @@ impl Default for UpdateAutoState {
             time: "03:30".into(),
             what: "security".into(),
             mode: "notify".into(),
-            thanksos_count: 0,
-            distro_count: 0,
-            security_count: 0,
-            total_count: 0,
             last_checked_text: String::new(),
         }
     }
@@ -1586,7 +1574,6 @@ pub fn set_brightness(st: &BrightnessState, pct: i64) -> Result<String, String> 
     Err("Neither brightness-toggle nor thanksos-osd is installed".into())
 }
 
-#[allow(dead_code)]
 #[derive(Debug, Clone)]
 pub struct GpuPowerLimitState {
     pub current_w: f64,
@@ -1594,7 +1581,6 @@ pub struct GpuPowerLimitState {
     pub min_w: f64,
     pub max_w: f64,
     pub boot_w: Option<f64>,
-    pub helper_ready: bool,
 }
 
 /// `current, default, min, max` watts from one `nvidia-smi --format=csv,noheader,nounits` line.
@@ -1647,15 +1633,12 @@ pub fn load_gpu_power_limit() -> Option<GpuPowerLimitState> {
         }
         None
     });
-    let helper_ready = sys_root("/usr/share/dbus-1/system-services/io.github.thanksos.Gpu1.service")
-        .is_file();
     Some(GpuPowerLimitState {
         current_w: vals[0],
         default_w: vals[1],
         min_w: vals[2],
         max_w: vals[3],
         boot_w,
-        helper_ready,
     })
 }
 
@@ -1970,12 +1953,9 @@ fn read_sys_i64(p: &Path, name: &str) -> Option<i64> {
         .and_then(|s| s.trim().parse::<i64>().ok())
 }
 
-#[allow(dead_code)]
 #[derive(Debug, Clone, Default)]
 pub struct BatteryState {
     pub present: bool,
-    pub level: i64,
-    pub status: String,
     pub summary: String,
     pub health_text: String,
     pub watts_text: String,
@@ -2093,8 +2073,6 @@ pub fn load_battery_state() -> BatteryState {
 
     BatteryState {
         present: true,
-        level,
-        status,
         summary,
         health_text,
         watts_text,
@@ -2150,10 +2128,8 @@ pub fn set_charge_limit(pct: i64) -> Result<String, String> {
 // 6. PERFORMANCE (CPU Mitigations + Memory & ZRAM)
 // ---------------------------------------------------------------------------
 
-#[allow(dead_code)]
 #[derive(Debug, Clone)]
 pub struct MitigationsState {
-    pub current_boot: bool,
     pub current_label: String,
     pub next_boot: bool,
     pub next_label: String,
@@ -2169,7 +2145,6 @@ pub struct MitigationsState {
 impl Default for MitigationsState {
     fn default() -> Self {
         Self {
-            current_boot: true,
             current_label: "Reading…".into(),
             next_boot: true,
             next_label: "Reading…".into(),
@@ -2234,7 +2209,6 @@ pub fn load_mitigations_state() -> MitigationsState {
                             }
                         }
                         return MitigationsState {
-                            current_boot: cur,
                             current_label: cur_lbl,
                             next_boot: nxt,
                             next_label: nxt_lbl,
@@ -2279,7 +2253,6 @@ pub fn load_mitigations_state() -> MitigationsState {
         "Off — Max Performance"
     };
     MitigationsState {
-        current_boot: cur,
         current_label: lbl.into(),
         next_boot: cur,
         next_label: lbl.into(),
@@ -2398,26 +2371,21 @@ pub fn load_memory_zram() -> MemoryZramState {
 // 7. ACCOUNTS (thanksos-accounts --list --json + --autologin)
 // ---------------------------------------------------------------------------
 
-#[allow(dead_code)]
 #[derive(Debug, Clone)]
 pub struct UserAccountEntry {
     pub username: String,
     pub real_name: String,
     pub role: String,
     pub has_picture: bool,
-    pub is_current: bool,
 }
 
-#[allow(dead_code)]
 #[derive(Debug, Clone, Default)]
 pub struct AccountsState {
-    pub loaded: bool,
     pub me: Option<UserAccountEntry>,
     pub others: Vec<UserAccountEntry>,
     pub autologin_user: String,
     pub autologin_from: String,
     pub autologin_blockers: Vec<String>,
-    pub has_tool: bool,
 }
 
 impl AccountsState {
@@ -2475,7 +2443,6 @@ pub fn load_accounts_state() -> AccountsState {
                                     real_name: real,
                                     role,
                                     has_picture: pic,
-                                    is_current: is_cur,
                                 };
                                 if is_cur {
                                     me_entry = Some(entry);
@@ -2505,13 +2472,11 @@ pub fn load_accounts_state() -> AccountsState {
                             })
                             .unwrap_or_default();
                         return AccountsState {
-                            loaded: true,
                             me: me_entry,
                             others,
                             autologin_user,
                             autologin_from,
                             autologin_blockers,
-                            has_tool: true,
                         };
                     }
                 }
@@ -2533,19 +2498,16 @@ pub fn load_accounts_state() -> AccountsState {
         }
     }
     AccountsState {
-        loaded: true,
         me: Some(UserAccountEntry {
             username: uname.clone(),
             real_name: uname,
             role: "Local Account".into(),
             has_picture: false,
-            is_current: true,
         }),
         others: Vec::new(),
         autologin_user: auto_user,
         autologin_from: "/etc/lightdm/lightdm.conf".into(),
         autologin_blockers: Vec::new(),
-        has_tool: has_acc,
     }
 }
 

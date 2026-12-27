@@ -29,7 +29,7 @@ pub const THUMB_MAX_W: u32 = 640;
 pub const THUMB_MAX_H: u32 = 240;
 pub const CLEARED_KEEP: usize = 5;
 pub const RESTORE_WINDOW_SECS: f64 = 3600.0;
-#[allow(dead_code)]
+#[cfg(test)]
 pub const CLEARED_DAYS: f64 = RESTORE_WINDOW_SECS / 86400.0;
 
 fn create_private_file(path: &Path) -> std::io::Result<File> {

@@ -19,7 +19,6 @@ use serde_json::{json, Map, Value};
 pub type Rgb = (u8, u8, u8);
 
 #[derive(Debug, Clone, Copy)]
-#[allow(dead_code)]
 pub struct TmPalette {
     pub light: bool,
     pub bg: Rgb,

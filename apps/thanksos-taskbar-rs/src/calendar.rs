@@ -590,7 +590,6 @@ pub struct CalOccurrence {
     pub end: NaiveDateTime,
     pub all_day: bool,
     pub color: Rgb,
-    #[allow(dead_code)]
     pub cal: String,
 }
 
@@ -990,7 +989,7 @@ fn finish_event(raw: &RawEvent, cal: &str) -> Option<CalEvent> {
 }
 
 /// Parse RFC 5545 iCalendar text into a list of `CalEvent`s. Malformed entries are skipped.
-#[allow(dead_code)]
+#[cfg(test)]
 pub fn parse_ics(text: &str) -> Vec<CalEvent> {
     parse_ics_with_name(text).1
 }
@@ -1347,7 +1346,7 @@ fn sort_occurrence_map(map: &mut HashMap<(i32, i32, i32), Vec<CalOccurrence>>) {
 }
 
 /// Expand all events falling in `(year, month)` into a map keyed by `(year, month, day)`.
-#[allow(dead_code)]
+#[cfg(test)]
 pub fn expand_month(
     events: &[CalEvent],
     year: i32,

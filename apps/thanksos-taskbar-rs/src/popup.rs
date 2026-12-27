@@ -2031,7 +2031,6 @@ impl WindowPreviewPopup {
 // 3. TrayOverflowPopup (3-Column Grid of Hidden SNI Icons + Zero-Flicker + Drag-Drop)
 // ---------------------------------------------------------------------------
 
-#[allow(dead_code)]
 #[derive(Clone)]
 pub struct OverflowSlot {
     pub id: String,

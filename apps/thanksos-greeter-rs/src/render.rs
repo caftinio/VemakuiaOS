@@ -2992,13 +2992,6 @@ pub fn format_clock_date_for(
 }
 
 /// Format current (or fixed) clock and date matching `lockui.py::paint_lock_text` 1:1.
-#[allow(dead_code)]
-pub fn format_clock_date(
-    clock_24h: bool,
-    fixed: Option<(u32, u32, u32, u32, u32)>,
-) -> (String, Option<&'static str>, String) {
-    format_clock_date_for(i18n::current_locale(), clock_24h, fixed)
-}
 
 /// Parse `"YYYY-MM-DD HH:MM"` into `(hour, min, wday_0sun, month_1, mday)` using Zeller/Sakamoto.
 pub fn parse_fixed_time(raw: &str) -> Option<(u32, u32, u32, u32, u32)> {

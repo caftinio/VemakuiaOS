@@ -6,7 +6,6 @@ use thanksos_common_rs::theme::{self, ThemeMode, ThemeSnapshot, ThemeTarget};
 
 pub type Rgb = (u8, u8, u8);
 
-#[allow(dead_code)]
 #[derive(Debug, Clone, Copy)]
 pub struct Palette {
     pub light: bool,
@@ -14,8 +13,6 @@ pub struct Palette {
     pub window: Rgb,
     pub card_bg: Rgb,
     pub card2_bg: Rgb,
-    pub card_border: Rgb,
-    pub accent_soft: Rgb,
     pub toolbar_bg: Rgb,
     pub table_header_bg: Rgb,
     pub row_alt_bg: Rgb,
@@ -57,9 +54,7 @@ pub struct Palette {
     pub band_free: Rgb,
     pub band_efi: Rgb,
     pub band_swap: Rgb,
-    pub band_line: Rgb,
     pub hatch: Rgb,
-    pub focus: Rgb,
     pub usage_track: Rgb,
     pub usage_fill: Rgb,
     pub usage_warn: Rgb,
@@ -71,10 +66,6 @@ pub struct Palette {
     pub glyph_off: Rgb,
     pub glyph_blue: Rgb,
     pub glyph_blue_off: Rgb,
-    pub glyph_paper: Rgb,
-    pub glyph_paper_off: Rgb,
-    pub glyph_box: Rgb,
-    pub lock: Rgb,
     pub warn: Rgb,
     pub warn_bg: Rgb,
     pub warn_border: Rgb,
@@ -94,7 +85,6 @@ pub struct Palette {
     pub badge_purple_fg: Rgb,
     pub badge_neutral_bg: Rgb,
     pub badge_neutral_fg: Rgb,
-    pub dialog_bg: Rgb,
     pub dialog_strip: Rgb,
     pub field_bg: Rgb,
     pub field_text: Rgb,
@@ -109,12 +99,7 @@ pub struct Palette {
     pub scroll_thumb_hover: Rgb,
 }
 
-#[allow(dead_code)]
-pub fn parse_hex(hex: &str, fallback: Rgb) -> Rgb {
-    theme::hex_to_rgb(hex).unwrap_or(fallback)
-}
-
-#[allow(dead_code)]
+#[cfg(test)]
 fn rgb_to_hex(c: Rgb) -> String {
     format!("#{:02x}{:02x}{:02x}", c.0, c.1, c.2)
 }
@@ -126,16 +111,10 @@ impl Palette {
         Self::from_tokens(tok)
     }
 
-    #[allow(dead_code)]
+    #[cfg(test)]
     pub fn dark_with_accent(accent: Rgb) -> Self {
         let hex = rgb_to_hex(accent);
         Self::from_tokens(ModernTokens::from_mode_accent(false, &hex))
-    }
-
-    #[allow(dead_code)]
-    pub fn light_with_accent(accent: Rgb) -> Self {
-        let hex = rgb_to_hex(accent);
-        Self::from_tokens(ModernTokens::from_mode_accent(true, &hex))
     }
 
     fn from_tokens(tok: ModernTokens) -> Self {
@@ -200,8 +179,6 @@ impl Palette {
             window: tok.canvas,
             card_bg: tok.card,
             card2_bg: tok.card2,
-            card_border: tok.border,
-            accent_soft: tok.accent_soft,
             toolbar_bg: tok.sidebar,
             table_header_bg: tok.card2,
             row_alt_bg: if light { tok.card2 } else { mix_rgb(list_bg, tok.card, 0.45) },
@@ -243,9 +220,7 @@ impl Palette {
             band_free: if light { (0x9c, 0xa3, 0xaf) } else { (0x4a, 0x57, 0x72) },
             band_efi: if light { (0xd9, 0x77, 0x06) } else { (0xf5, 0x9e, 0x0b) },
             band_swap: if light { (0x7c, 0x3a, 0xed) } else { (0x8b, 0x5c, 0xf6) },
-            band_line: tok.border_strong,
             hatch: if light { (0xe2, 0xe6, 0xee) } else { (0x1b, 0x20, 0x2b) },
-            focus: accent,
             usage_track: if light { (0xe2, 0xe6, 0xee) } else { (0x24, 0x2b, 0x3a) },
             usage_fill: if light { (0x25, 0x63, 0xeb) } else { accent },
             usage_warn: if light { (0xd9, 0x77, 0x06) } else { (0xf5, 0x9e, 0x0b) },
@@ -257,10 +232,6 @@ impl Palette {
             glyph_off: if light { (0xa1, 0xa8, 0xb3) } else { (0x5a, 0x65, 0x7a) },
             glyph_blue: if light { (0x1d, 0x4e, 0xd8) } else { (0x60, 0xa5, 0xfa) },
             glyph_blue_off: if light { (0xa1, 0xa8, 0xb3) } else { (0x4a, 0x57, 0x72) },
-            glyph_paper: if light { (0xff, 0xff, 0xff) } else { (0x1b, 0x20, 0x2b) },
-            glyph_paper_off: if light { (0xf4, 0xf5, 0xf7) } else { (0x0c, 0x0e, 0x13) },
-            glyph_box: if light { (0xe5, 0xe7, 0xeb) } else { (0x2c, 0x34, 0x45) },
-            lock: warn,
             warn,
             warn_bg: if light { (0xff, 0xfb, 0xeb) } else { (0x2a, 0x1f, 0x0c) },
             warn_border: if light { (0xf5, 0x9e, 0x0b) } else { (0x78, 0x53, 0x15) },
@@ -280,7 +251,6 @@ impl Palette {
             badge_purple_fg,
             badge_neutral_bg,
             badge_neutral_fg,
-            dialog_bg: tok.card,
             dialog_strip: tok.canvas,
             field_bg: if light { tok.card } else { tok.sidebar },
             field_text: tok.text,

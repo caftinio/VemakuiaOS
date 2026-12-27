@@ -8,7 +8,7 @@ use std::time::Instant;
 use thanksos_common_rs::i18n;
 use serde_json::{json, Value};
 
-use crate::live::{self, ClockMode, LiveFilter, LiveMsg, LiveOpts, LiveOutcome, MonitorWorker, UndoBar};
+use crate::live::{self, ClockMode, LiveMsg, LiveOpts, LiveOutcome, MonitorWorker, UndoBar};
 use crate::ui_adv::AdvNode;
 use crate::ui_live::{GuardHit, GuardTable};
 use crate::{model, tr_tpl, wake_main_loop, FirewallApp, FwClient, WorkerMsg};
@@ -516,18 +516,5 @@ impl FirewallApp {
         }
         let title = tr_tpl("App Guard options", "Параметри App Guard").to_string();
         self.dispatch_change(title, None, None, move |c| c.set_app_guard_options(&changes).map(|_| None));
-    }
-}
-
-/// The filter of a pill, for tests.
-#[allow(dead_code)]
-pub(crate) fn filter_name(f: LiveFilter) -> &'static str {
-    match f {
-        LiveFilter::All => "all",
-        LiveFilter::Allowed => "allowed",
-        LiveFilter::Blocked => "blocked",
-        LiveFilter::Tcp => "tcp",
-        LiveFilter::Udp => "udp",
-        LiveFilter::Mine => "mine",
     }
 }

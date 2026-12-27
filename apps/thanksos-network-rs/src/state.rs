@@ -505,7 +505,7 @@ impl UiState {
         st
     }
 
-    #[cfg_attr(not(test), allow(dead_code))]
+    #[cfg(test)]
     pub fn window_title(&self) -> String {
         match &self.view {
             ViewMode::Main { .. } => crate::consts::NAME.to_string(),

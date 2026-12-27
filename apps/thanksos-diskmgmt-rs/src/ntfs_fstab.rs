@@ -29,7 +29,6 @@ pub const HELPER_IFACE: &str = "io.github.thanksos.DiskMgmt1";
 pub const MOUNT_OPTIONS_DEFAULT: &str = "/etc/udisks2/mount_options.conf";
 pub const FSTAB_DEFAULT: &str = "/etc/fstab";
 pub const AUTOMOUNT_DIR: &str = "/mnt/thanksos-disks";
-#[allow(dead_code)]
 pub const AUTOMOUNT_OPTS: &str = "nofail,nosuid,nodev,x-systemd.device-timeout=5s,x-gvfs-show";
 
 const CRITICAL_MOUNTS: &[&str] = &[

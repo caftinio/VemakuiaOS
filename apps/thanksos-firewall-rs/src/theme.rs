@@ -85,7 +85,7 @@ pub struct Palette {
 }
 
 impl Palette {
-    #[allow(dead_code)]
+    #[cfg(test)]
     pub fn from_mode(light: bool, accent_hex: &str) -> Self {
         Self::from_mode_with_corners(light, accent_hex, CornerStyle::Rounded)
     }

@@ -2,6 +2,7 @@
 //! the structs are mirrored by hand and pinned by size and offset checks at compile time on both
 //! sides (`_Static_assert` in the header, `const` asserts here, against the same `FW_SIZEOF_*`).
 
+// Mirrors the C header field for field; some constants and fields are fixed by the ABI only.
 #![allow(dead_code)]
 
 use serde::{Deserialize, Serialize};

@@ -16,3 +16,8 @@ x11rb.workspace = true
 tiny-skia.workspace = true
 png.workspace = true
 zbus.workspace = true
+
+[features]
+# Declared so the shared sound-rs and devices-rs modules compile without their server side here.
+sound_ops = []
+scan_tables = []

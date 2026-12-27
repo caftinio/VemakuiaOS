@@ -673,46 +673,7 @@ pub fn fmt_thousands(n: u64) -> String {
     out
 }
 
-#[allow(dead_code)]
-pub fn subtitle(it: &SearchItem) -> String {
-    if it.install {
-        return if it.sub.is_empty() {
-            "Install package".into()
-        } else {
-            it.sub.clone()
-        };
-    }
-    match it.item_type.as_str() {
-        "file" | "folder" => format!("{}  •  {}", type_name(it), short_path(&it.dir)),
-        "app" | "setting" => type_name(it),
-        _ => {
-            if !it.sub.is_empty() {
-                it.sub.clone()
-            } else {
-                type_name(it)
-            }
-        }
-    }
-}
 
-#[allow(dead_code)]
-pub fn row_extra(it: &SearchItem) -> String {
-    if it.install {
-        return "Package Manager".into();
-    }
-    match it.item_type.as_str() {
-        "file" | "folder" => {
-            if it.match_how == "content" {
-                format!("text inside • {}", short_path(&it.dir))
-            } else {
-                short_path(&it.dir)
-            }
-        }
-        "web" => "- See web results".into(),
-        "url" | "calc" | "color" | "command" => it.sub.clone(),
-        _ => String::new(),
-    }
-}
 
 pub fn index_status_text(st: &DaemonStatus, cfg_cap_on: bool) -> String {
     let mut text = match st.state.as_str() {

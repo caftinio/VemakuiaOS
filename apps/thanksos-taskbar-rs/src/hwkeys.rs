@@ -79,7 +79,7 @@ pub fn classify_hardware_keysym(keysym: u32) -> Option<HardwareKeyAction> {
     }
 }
 
-#[allow(dead_code)]
+#[cfg(test)]
 pub fn is_hardware_keysym(keysym: u32) -> bool {
     classify_hardware_keysym(keysym).is_some()
 }

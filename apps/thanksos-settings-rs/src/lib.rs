@@ -439,7 +439,6 @@ impl AppState {
                 tier: sysdata::TIERS[3].clone(),
                 world_percentile: 50.0,
                 top_pct_label: "Not yet assessed".into(),
-                date: String::new(),
             }
         };
         let randr_displays = if matches!(mode, ViewMode::Page("display" | "advanced-display" | "about")) {

@@ -212,16 +212,15 @@ pub fn format_span(sec_opt: Option<f64>) -> String {
     format!("{}h {:02}m", mins / 60, mins % 60)
 }
 
-#[allow(dead_code)]
 #[derive(Debug, Clone)]
 pub struct SolarState {
     pub now: f64,
-    pub lat: f64,
-    pub lon: f64,
     pub next_rise: Option<f64>,
     pub next_set: Option<f64>,
     pub rise_next: bool,
+    #[cfg(test)]
     pub today_rise: Option<f64>,
+    #[cfg(test)]
     pub today_set: Option<f64>,
     pub solar_noon: f64,
     pub elevation: f64,
@@ -318,12 +317,12 @@ impl SolarState {
 
         Self {
             now: now_epoch,
-            lat,
-            lon,
             next_rise,
             next_set,
             rise_next,
+            #[cfg(test)]
             today_rise,
+            #[cfg(test)]
             today_set,
             solar_noon,
             elevation,

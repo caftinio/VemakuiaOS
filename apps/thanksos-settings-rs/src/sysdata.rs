@@ -8,7 +8,6 @@ use std::fs;
 use std::path::{Path, PathBuf};
 use std::time::Instant;
 
-use thanksos_common_rs::config;
 use thanksos_common_rs::paths::{self, XdgKind};
 use serde_json::Value;
 
@@ -19,7 +18,6 @@ pub struct UpdateHistoryItem {
     pub summary: String,
 }
 
-#[allow(dead_code)]
 #[derive(Debug, Clone)]
 pub struct UpdateSnapshot {
     pub installed_packages: usize,
@@ -28,9 +26,7 @@ pub struct UpdateSnapshot {
     /// Where `pending_updates` came from (`UPDATE_SOURCE_APT` on a live system).
     pub update_source: String,
     pub history: Vec<UpdateHistoryItem>,
-    pub thanksos_channel: String,
     pub os_channel: String,
-    pub firewall_status: String,
     pub parse_ms: f64,
     /// Time of the pure-Rust dpkg/list scan alone (the APT simulation is extra, ~0.1–1.5 s).
     pub scan_ms: f64,
@@ -39,7 +35,6 @@ pub struct UpdateSnapshot {
     pub release_upgrade_prompt: String,
 }
 
-#[allow(dead_code)]
 #[derive(Debug, Clone, Default)]
 pub struct HardwareInfo {
     pub edition: String,
@@ -50,7 +45,6 @@ pub struct HardwareInfo {
     pub session_type: String,
     pub cpu_model: String,
     pub cpu_ghz: Option<f64>,
-    pub cpu_cores: usize,
     pub ram_usable_gb: f64,
     pub ram_installed_gb: Option<f64>,
     pub gpu_name: String,
@@ -100,24 +94,20 @@ impl HardwareInfo {
     }
 }
 
-#[allow(dead_code)]
 #[derive(Debug, Clone)]
 pub struct StorageDrive {
     pub label: String,
-    pub mount: String,
     pub fstype: String,
     pub total_gb: f64,
     pub free_gb: f64,
     pub used_frac: f32,
 }
 
-#[allow(dead_code)]
 #[derive(Debug, Clone)]
 pub struct BenchTier {
     pub id: &'static str,
     pub name: &'static str,
     pub elo_min: i32,
-    pub elo_next: i32,
     pub color: (u8, u8, u8),
     pub highlight: (u8, u8, u8),
 }
@@ -127,7 +117,6 @@ pub const TIERS: [BenchTier; 7] = [
         id: "potato-pc",
         name: "Potato PC",
         elo_min: 0,
-        elo_next: 1000,
         color: (0x8B, 0x81, 0x63),
         highlight: (0xB5, 0xAA, 0x88),
     },
@@ -135,7 +124,6 @@ pub const TIERS: [BenchTier; 7] = [
         id: "wooden-pc",
         name: "Wooden PC",
         elo_min: 1000,
-        elo_next: 1500,
         color: (0xA4, 0x5A, 0x2A),
         highlight: (0xD9, 0x8A, 0x4E),
     },
@@ -143,7 +131,6 @@ pub const TIERS: [BenchTier; 7] = [
         id: "toaster",
         name: "Toaster",
         elo_min: 1500,
-        elo_next: 1900,
         color: (0xF9, 0x73, 0x16),
         highlight: (0xFD, 0xBA, 0x74),
     },
@@ -151,7 +138,6 @@ pub const TIERS: [BenchTier; 7] = [
         id: "office-pc",
         name: "Office PC",
         elo_min: 1900,
-        elo_next: 2300,
         color: (0x38, 0xBD, 0xF8),
         highlight: (0xBA, 0xE6, 0xFD),
     },
@@ -159,7 +145,6 @@ pub const TIERS: [BenchTier; 7] = [
         id: "gaming-pc",
         name: "Gaming PC",
         elo_min: 2300,
-        elo_next: 2650,
         color: (0xE8, 0x79, 0xF9),
         highlight: (0xF5, 0xD0, 0xFE),
     },
@@ -167,7 +152,6 @@ pub const TIERS: [BenchTier; 7] = [
         id: "esports-pc",
         name: "Esports PC",
         elo_min: 2650,
-        elo_next: 3000,
         color: (0xFF, 0x4D, 0x6D),
         highlight: (0xFF, 0x94, 0xA8),
     },
@@ -175,13 +159,11 @@ pub const TIERS: [BenchTier; 7] = [
         id: "supercomputer",
         name: "Supercomputer",
         elo_min: 3000,
-        elo_next: 3500,
         color: (0xF5, 0xB7, 0x00),
         highlight: (0xFF, 0xE0, 0x66),
     },
 ];
 
-#[allow(dead_code)]
 #[derive(Debug, Clone)]
 pub struct BenchElo {
     pub rated: bool,
@@ -191,7 +173,6 @@ pub struct BenchElo {
     pub tier: BenchTier,
     pub world_percentile: f64,
     pub top_pct_label: String,
-    pub date: String,
 }
 
 pub fn tier_for_elo(elo: i32) -> BenchTier {
@@ -275,7 +256,6 @@ pub fn load_bench_elo() -> BenchElo {
         tier: TIERS[3].clone(),
         world_percentile: 50.0,
         top_pct_label: "Not yet assessed".into(),
-        date: "Not yet rated".into(),
     }
 }
 
@@ -346,13 +326,6 @@ fn parse_bench_file(path: &Path) -> Option<BenchElo> {
         .map(str::to_string)
         .unwrap_or_else(|| format_top_pct(wp));
 
-    let date = entry
-        .get("date")
-        .or_else(|| entry.get("timestamp"))
-        .and_then(Value::as_str)
-        .unwrap_or("Cached run")
-        .to_string();
-
     Some(BenchElo {
         rated: true,
         elo,
@@ -361,7 +334,6 @@ fn parse_bench_file(path: &Path) -> Option<BenchElo> {
         tier,
         world_percentile: wp,
         top_pct_label,
-        date,
     })
 }
 
@@ -717,7 +689,7 @@ fn parse_apt_sim_details(text: &str, rc: i32) -> Option<AptSimDetails> {
 /// `E:` lines, or no summary line), so the caller can fall back instead of showing a wrong 0.
 /// Upgrades and the NEW packages they pull in are counted (same as App Installer's badge);
 /// reinstalls (`[v] (v …)`) are not updates and are skipped.
-#[allow(dead_code)]
+#[cfg(test)]
 pub fn parse_apt_upgrade_sim(text: &str, rc: i32) -> Option<Vec<PendingUpdate>> {
     parse_apt_sim_details(text, rc).map(|d| d.updates)
 }
@@ -1113,8 +1085,6 @@ pub fn load_update_status_at(root: &Path, use_apt: bool) -> UpdateSnapshot {
         })
         .unwrap_or_else(|| "Debian GNU/Linux".into());
 
-    let firewall_status = probe_firewall_status(root);
-
     let apt_periodic_summary = fs::read_to_string(root.join("etc/apt/apt.conf.d/99-no-auto-updates"))
         .ok()
         .map(|txt| {
@@ -1161,9 +1131,7 @@ pub fn load_update_status_at(root: &Path, use_apt: bool) -> UpdateSnapshot {
         pending_sample,
         update_source: update_source.to_string(),
         history,
-        thanksos_channel: "ThanksOS".into(),
         os_channel,
-        firewall_status,
         parse_ms,
         scan_ms,
         last_checked,
@@ -1172,6 +1140,7 @@ pub fn load_update_status_at(root: &Path, use_apt: bool) -> UpdateSnapshot {
     }
 }
 
+#[cfg(test)]
 fn parse_firewall1_status_active(gdbus_out: &str) -> Option<bool> {
     let trimmed = gdbus_out.trim();
     let (inner, quote_char) = if let Some(s) = trimmed.strip_prefix("('").and_then(|s| s.strip_suffix("',)")) {
@@ -1213,17 +1182,20 @@ fn parse_firewall1_status_active(gdbus_out: &str) -> Option<bool> {
     }
 }
 
+#[cfg(test)]
 fn read_thanksos_firewall_config_enabled(root: &Path) -> Option<bool> {
     let text = fs::read_to_string(root.join("etc/thanksos-firewall/config.json")).ok()?;
     let v: Value = serde_json::from_str(&text).ok()?;
     v.get("enabled").and_then(Value::as_bool)
 }
 
+#[cfg(test)]
 fn read_ufw_conf_enabled(root: &Path) -> Option<bool> {
     let text = fs::read_to_string(root.join("etc/ufw/ufw.conf")).ok()?;
     Some(text.lines().any(|l| l.trim() == "ENABLED=yes"))
 }
 
+#[cfg(test)]
 fn resolve_firewall_status(
     root: &Path,
     live_firewall1: Option<bool>,
@@ -1254,71 +1226,6 @@ fn resolve_firewall_status(
         Some(false) => "Firewall inactive (UFW configured, service not running)".into(),
         None => "Firewall status unverified (UFW configured)".into(),
     }
-}
-
-fn probe_systemd_active(unit: &str) -> Option<bool> {
-    let bin = if Path::new("/usr/bin/systemctl").is_file() {
-        "/usr/bin/systemctl"
-    } else {
-        "systemctl"
-    };
-    let out = std::process::Command::new(bin)
-        .args(["is-active", unit])
-        .env("LC_ALL", "C.UTF-8")
-        .output()
-        .ok()?;
-    let s = String::from_utf8_lossy(&out.stdout).trim().to_string();
-    if s == "active" {
-        Some(true)
-    } else if !s.is_empty() {
-        Some(false)
-    } else {
-        None
-    }
-}
-
-fn probe_firewall_status(root: &Path) -> String {
-    let live_host = !cfg!(test) && root == Path::new("/");
-    let mut live_fw1 = None;
-    let mut svc_active = None;
-    if live_host {
-        let gdbus_bin = if Path::new("/usr/bin/gdbus").is_file() {
-            "/usr/bin/gdbus"
-        } else {
-            "gdbus"
-        };
-        if let Ok(out) = std::process::Command::new(gdbus_bin)
-            .args([
-                "call",
-                "--system",
-                "--timeout",
-                "2",
-                "--dest",
-                "io.github.thanksos.Firewall1",
-                "--object-path",
-                "/io/github/thanksos/Firewall1",
-                "--method",
-                "io.github.thanksos.Firewall1.GetState",
-            ])
-            .env("LC_ALL", "C.UTF-8")
-            .output()
-        {
-            if out.status.success() {
-                live_fw1 = parse_firewall1_status_active(&String::from_utf8_lossy(&out.stdout));
-            }
-        }
-        if live_fw1.is_none() {
-            if read_thanksos_firewall_config_enabled(root).is_some() {
-                svc_active = probe_systemd_active("thanksos-firewall.service");
-            } else {
-                match probe_systemd_active("thanksos-firewall.service") {
-                    Some(true) => svc_active = Some(true),
-                    _ => svc_active = probe_systemd_active("ufw.service"),
-                }
-            }
-        }
-    }
-    resolve_firewall_status(root, live_fw1, svc_active)
 }
 
 fn format_unix_date(secs: u64) -> String {
@@ -1559,7 +1466,6 @@ pub fn load_hardware_info() -> HardwareInfo {
         session_type,
         cpu_model,
         cpu_ghz,
-        cpu_cores: cpu_cores.max(1),
         ram_usable_gb,
         ram_installed_gb,
         gpu_name,
@@ -1689,7 +1595,6 @@ pub fn load_storage_drives() -> Vec<StorageDrive> {
         };
         out.push(StorageDrive {
             label,
-            mount: mp,
             fstype: fs_t.to_string(),
             total_gb: tot,
             free_gb: free,
@@ -1710,20 +1615,6 @@ pub fn load_apps_sample() -> (usize, Vec<(String, String)>) {
     list.sort_by(|a, b| a.0.cmp(&b.0));
     list.truncate(40);
     (total, list)
-}
-
-#[allow(dead_code)]
-pub fn read_nested_str(path: &Path, keys: &[&str], default: &str) -> String {
-    let map = config::read(path);
-    let mut cur: Option<&Value> = None;
-    for (i, k) in keys.iter().enumerate() {
-        cur = if i == 0 {
-            map.get(*k)
-        } else {
-            cur.and_then(|v| v.as_object()).and_then(|o| o.get(*k))
-        };
-    }
-    cur.and_then(|v| v.as_str()).unwrap_or(default).to_string()
 }
 
 pub fn desktop_cfg_path() -> PathBuf {

@@ -675,7 +675,6 @@ pub enum SearchMode {
     Box,
 }
 
-#[allow(dead_code)]
 #[derive(Debug, Clone)]
 pub struct TaskbarConfig {
     pub style: BarStyle,
@@ -699,9 +698,6 @@ pub struct TaskbarConfig {
     pub task_btn_w: i32,
     pub task_icon_size: i32,
     pub task_gap: i32,
-    pub tasks_combine: String,
-    pub tasks_badges: bool,
-    pub this_workspace_only: bool,
     pub super_number_keys: bool,
     pub indicator_modern: bool,
     pub running_button_plate: bool,
@@ -727,7 +723,6 @@ pub struct TaskbarConfig {
     pub glow_pulse: bool,
     pub preset_glow: bool,
     pub logo_effects: bool,
-    pub logo_privacy: bool,
     pub logo_low_contrast: String,
     pub logo_camera: bool,
     pub pinned: Vec<String>,
@@ -739,9 +734,7 @@ pub struct TaskbarConfig {
     pub volume_step: i32,
     /// Highest level the flyout's sliders reach; past 100 needs a second drag.
     pub volume_boost_max: u16,
-    pub peek_use_peek: bool,
     pub drives_enabled: bool,
-    pub drives_autoplay: String,
     pub show_clock: bool,
     pub clock_time_fmt: String,
     pub clock_date_fmt: String,
@@ -1015,9 +1008,6 @@ impl TaskbarConfig {
             task_btn_w: default_btn_w,
             task_icon_size: default_ico,
             task_gap: default_gap,
-            tasks_combine: get_str("tasks.combine", "always"),
-            tasks_badges: get_bool("tasks.badges", true),
-            this_workspace_only: get_bool("tasks.this_workspace_only", false),
             super_number_keys: get_bool("tasks.super_number_keys", true),
             indicator_modern,
             running_button_plate,
@@ -1043,7 +1033,6 @@ impl TaskbarConfig {
             glow_pulse: get_bool("start.glow_pulse", false),
             preset_glow: get_bool("start.preset_glow", true),
             logo_effects: get_bool("start.logo_effects", true),
-            logo_privacy: get_bool("start.logo_privacy", false),
             logo_low_contrast: normalize_low_contrast(&get_str("start.logo_low_contrast", "outline")),
             logo_camera: get_bool("start.logo_camera", true),
             pinned,
@@ -1054,9 +1043,7 @@ impl TaskbarConfig {
             tray_pitch,
             volume_step: get_i32("volume.step", 5).clamp(1, 50),
             volume_boost_max: get_i32("volume.boost_max", 100).clamp(100, 150) as u16,
-            peek_use_peek: get_bool("peek.use_peek", true),
             drives_enabled: get_bool("drives.enabled", true),
-            drives_autoplay: get_str("drives.autoplay", "ask"),
             show_clock: get_bool("system_icons.clock", true),
             clock_time_fmt: read_nested(raw, "clock.time")
                 .and_then(|v| v.as_str())
@@ -1190,12 +1177,13 @@ pub fn compute_bar_rect_on_monitor(cfg: &TaskbarConfig, mon: [i32; 4], scale: f3
     }
 }
 
-#[allow(dead_code)]
+#[cfg(test)]
 pub fn compute_bar_rect(cfg: &TaskbarConfig, sw: i32, sh: i32, scale: f32) -> [i32; 4] {
     compute_bar_rect_on_monitor(cfg, [0, 0, sw, sh], scale)
 }
 
-#[allow(dead_code, clippy::too_many_arguments)]
+#[allow(clippy::too_many_arguments)]
+#[cfg(test)]
 pub fn compute_layout(
     cfg: &TaskbarConfig,
     bar_w: i32,
@@ -1258,7 +1246,7 @@ pub fn compute_layout_with_drives(
     }
 }
 
-#[allow(dead_code)]
+#[cfg(test)]
 pub fn compute_horizontal_layout(
     cfg: &TaskbarConfig,
     bar_w: i32,

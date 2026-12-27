@@ -255,7 +255,6 @@ impl Sha256 {
     }
 }
 
-#[allow(dead_code)]
 pub fn sha256_bytes(data: &[u8]) -> String {
     let mut h = Sha256::new();
     h.update(data);

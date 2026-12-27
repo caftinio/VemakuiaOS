@@ -107,7 +107,7 @@ fn udev_is_touchpad_by_name(name: &str) -> Option<bool> {
     None
 }
 
-#[allow(dead_code)]
+#[cfg(test)]
 pub fn has_touchpad_udev() -> bool {
     let Ok(rd) = fs::read_dir(udev_data_dir()) else {
         return false;
@@ -153,7 +153,7 @@ fn run_cmd(exe: &str, args: &[&str]) -> (i32, String, String) {
 }
 
 /// Convert a pointer device name to Xfce's `pointers` channel property prefix.
-#[allow(dead_code)]
+#[cfg(test)]
 pub fn xf_pointer_name(name: &str) -> String {
     name.chars()
         .filter(|&c| (c.is_ascii() && c.is_ascii_alphanumeric()) || c == ' ')

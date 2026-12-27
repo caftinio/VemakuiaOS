@@ -27,7 +27,7 @@ pub enum SpectralClass {
 
 #[derive(Clone, Copy, Debug)]
 pub struct SkyStar {
-    #[cfg_attr(not(test), allow(dead_code))]
+    #[cfg(test)]
     pub name: &'static str,
     /// J2000 Right Ascension in decimal hours (may be unwrapped across 0h/24h for Pisces).
     pub ra_hours: f32,
@@ -41,7 +41,7 @@ pub struct SkyStar {
 #[derive(Clone, Copy, Debug)]
 pub struct SkyConstellation {
     pub name: &'static str,
-    #[cfg_attr(not(test), allow(dead_code))]
+    #[cfg(test)]
     pub is_zodiac: bool,
     pub is_hero: bool,
     /// Reference RA (hours) for projection center.
@@ -100,7 +100,16 @@ impl SkyConstellation {
 }
 
 const fn star(name: &'static str, ra_hours: f32, dec_deg: f32, mag: f32, spectral: SpectralClass) -> SkyStar {
-    SkyStar { name, ra_hours, dec_deg, mag, spectral }
+    #[cfg(not(test))]
+    let _ = name;
+    SkyStar {
+        #[cfg(test)]
+        name,
+        ra_hours,
+        dec_deg,
+        mag,
+        spectral,
+    }
 }
 
 use SpectralClass::{BlueWhite, Gold, RedGiant, White};
@@ -412,6 +421,7 @@ pub const SKY_CONSTELLATIONS: &[SkyConstellation] = &[
     // Hero centerpiece: ORION
     SkyConstellation {
         name: "Orion",
+        #[cfg(test)]
         is_zodiac: false,
         is_hero: true,
         ra0: 5.52,
@@ -428,6 +438,7 @@ pub const SKY_CONSTELLATIONS: &[SkyConstellation] = &[
     // Northern frame: Ursa Major (Big Dipper), Ursa Minor (Polaris), Cassiopeia (W), Cygnus (Northern Cross)
     SkyConstellation {
         name: "Ursa Major",
+        #[cfg(test)]
         is_zodiac: false,
         is_hero: false,
         ra0: 12.35,
@@ -443,6 +454,7 @@ pub const SKY_CONSTELLATIONS: &[SkyConstellation] = &[
     },
     SkyConstellation {
         name: "Ursa Minor",
+        #[cfg(test)]
         is_zodiac: false,
         is_hero: false,
         ra0: 15.5,
@@ -458,6 +470,7 @@ pub const SKY_CONSTELLATIONS: &[SkyConstellation] = &[
     },
     SkyConstellation {
         name: "Cassiopeia",
+        #[cfg(test)]
         is_zodiac: false,
         is_hero: false,
         ra0: 0.98,
@@ -473,6 +486,7 @@ pub const SKY_CONSTELLATIONS: &[SkyConstellation] = &[
     },
     SkyConstellation {
         name: "Cygnus",
+        #[cfg(test)]
         is_zodiac: false,
         is_hero: false,
         ra0: 20.20,
@@ -489,6 +503,7 @@ pub const SKY_CONSTELLATIONS: &[SkyConstellation] = &[
     // All 12 Real Zodiac Constellations along the sweeping celestial ecliptic:
     SkyConstellation {
         name: "Aries",
+        #[cfg(test)]
         is_zodiac: true,
         is_hero: false,
         ra0: 2.25,
@@ -504,6 +519,7 @@ pub const SKY_CONSTELLATIONS: &[SkyConstellation] = &[
     },
     SkyConstellation {
         name: "Taurus",
+        #[cfg(test)]
         is_zodiac: true,
         is_hero: false,
         ra0: 4.45,
@@ -519,6 +535,7 @@ pub const SKY_CONSTELLATIONS: &[SkyConstellation] = &[
     },
     SkyConstellation {
         name: "Gemini",
+        #[cfg(test)]
         is_zodiac: true,
         is_hero: false,
         ra0: 7.00,
@@ -534,6 +551,7 @@ pub const SKY_CONSTELLATIONS: &[SkyConstellation] = &[
     },
     SkyConstellation {
         name: "Cancer",
+        #[cfg(test)]
         is_zodiac: true,
         is_hero: false,
         ra0: 8.65,
@@ -549,6 +567,7 @@ pub const SKY_CONSTELLATIONS: &[SkyConstellation] = &[
     },
     SkyConstellation {
         name: "Leo",
+        #[cfg(test)]
         is_zodiac: true,
         is_hero: false,
         ra0: 10.75,
@@ -564,6 +583,7 @@ pub const SKY_CONSTELLATIONS: &[SkyConstellation] = &[
     },
     SkyConstellation {
         name: "Virgo",
+        #[cfg(test)]
         is_zodiac: true,
         is_hero: false,
         ra0: 13.10,
@@ -579,6 +599,7 @@ pub const SKY_CONSTELLATIONS: &[SkyConstellation] = &[
     },
     SkyConstellation {
         name: "Libra",
+        #[cfg(test)]
         is_zodiac: true,
         is_hero: false,
         ra0: 15.25,
@@ -594,6 +615,7 @@ pub const SKY_CONSTELLATIONS: &[SkyConstellation] = &[
     },
     SkyConstellation {
         name: "Scorpius",
+        #[cfg(test)]
         is_zodiac: true,
         is_hero: false,
         ra0: 16.85,
@@ -609,6 +631,7 @@ pub const SKY_CONSTELLATIONS: &[SkyConstellation] = &[
     },
     SkyConstellation {
         name: "Sagittarius",
+        #[cfg(test)]
         is_zodiac: true,
         is_hero: false,
         ra0: 18.60,
@@ -624,6 +647,7 @@ pub const SKY_CONSTELLATIONS: &[SkyConstellation] = &[
     },
     SkyConstellation {
         name: "Capricornus",
+        #[cfg(test)]
         is_zodiac: true,
         is_hero: false,
         ra0: 21.05,
@@ -639,6 +663,7 @@ pub const SKY_CONSTELLATIONS: &[SkyConstellation] = &[
     },
     SkyConstellation {
         name: "Aquarius",
+        #[cfg(test)]
         is_zodiac: true,
         is_hero: false,
         ra0: 22.30,
@@ -654,6 +679,7 @@ pub const SKY_CONSTELLATIONS: &[SkyConstellation] = &[
     },
     SkyConstellation {
         name: "Pisces",
+        #[cfg(test)]
         is_zodiac: true,
         is_hero: false,
         ra0: 0.55,

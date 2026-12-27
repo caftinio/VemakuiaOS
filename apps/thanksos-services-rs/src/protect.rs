@@ -243,7 +243,7 @@ pub fn warning_reason_for(scope: Scope, names: &[&str], resident_app: Option<&st
 }
 
 /// Return the warning description for a unit, or `None` if no warning applies.
-#[cfg_attr(not(test), allow(dead_code))]
+#[cfg(test)]
 pub fn warning_reason(scope: Scope, name: &str, resident_app: Option<&str>) -> Option<String> {
     warning_reason_for(scope, &[name], resident_app)
 }
@@ -340,7 +340,7 @@ pub fn is_critical_for(scope: Scope, names: &[&str]) -> bool {
     names.iter().any(|n| hit(n, patterns))
 }
 
-#[cfg_attr(not(test), allow(dead_code))]
+#[cfg(test)]
 pub fn is_critical(scope: Scope, name: &str) -> bool {
     is_critical_for(scope, &[name])
 }

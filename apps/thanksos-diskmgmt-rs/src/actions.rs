@@ -1984,22 +1984,8 @@ pub fn log_change(outcome: &str, action: &str, subject: &str, tier: &str, detail
 // Explorer Drive Letters Bridge
 // ---------------------------------------------------------------------------
 
-#[allow(dead_code)]
-#[derive(Debug, Clone)]
-pub struct LetterDriveEntry {
-    pub letter: String,
-    pub key: String,
-    pub label: String,
-    pub mount: String,
-    pub dev: String,
-    pub network: bool,
-    pub kind: String,
-}
-
-#[allow(dead_code)]
 #[derive(Debug, Clone)]
 pub struct LettersInfo {
-    pub drives: Vec<LetterDriveEntry>,
     pub free: Vec<String>,
 }
 
@@ -2027,34 +2013,14 @@ pub fn read_explorer_letters() -> Option<LettersInfo> {
         return None;
     }
     let v: Value = serde_json::from_slice(&out.stdout).ok()?;
-    let drives_arr = v.get("drives")?.as_array()?;
     let free_arr = v.get("free")?.as_array()?;
-    let mut drives = Vec::new();
-    for item in drives_arr {
-        let obj = item.as_object()?;
-        drives.push(LetterDriveEntry {
-            letter: obj
-                .get("letter")
-                .and_then(Value::as_str)
-                .unwrap_or("")
-                .trim()
-                .trim_end_matches(':')
-                .to_ascii_uppercase(),
-            key: obj.get("key").and_then(Value::as_str).unwrap_or("").into(),
-            label: obj.get("label").and_then(Value::as_str).unwrap_or("").into(),
-            mount: obj.get("mount").and_then(Value::as_str).unwrap_or("").into(),
-            dev: obj.get("dev").and_then(Value::as_str).unwrap_or("").into(),
-            network: obj.get("network").and_then(Value::as_bool).unwrap_or(false),
-            kind: obj.get("kind").and_then(Value::as_str).unwrap_or("").into(),
-        });
-    }
     let free: Vec<String> = free_arr
         .iter()
         .filter_map(Value::as_str)
         .map(|s| s.trim().trim_end_matches(':').to_ascii_uppercase())
         .filter(|s| s.len() == 1 && s.as_bytes()[0].is_ascii_uppercase())
         .collect();
-    Some(LettersInfo { drives, free })
+    Some(LettersInfo { free })
 }
 
 pub fn set_explorer_letter(device: &str, letter: &str) -> Result<String, String> {

@@ -69,11 +69,6 @@ impl ReplyHandle {
         self.resolve(Err((true, reason.to_string())));
     }
 
-    #[allow(dead_code)]
-    pub fn fail(&self, reason: &str) {
-        self.resolve(Err((false, reason.to_string())));
-    }
-
     fn resolve(&self, res: AuthReplyResult) {
         if let Ok(mut g) = self.inner.lock() {
             if g.value.is_none() {

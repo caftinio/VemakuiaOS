@@ -674,10 +674,6 @@ pub fn plain_signin_bg_themed(lock_theme: &LockTheme, w: u32, h: u32) -> BgraIma
     solid_bgra(tint, w, h)
 }
 
-#[allow(dead_code)]
-pub fn plain_signin_bg(w: u32, h: u32) -> BgraImage {
-    solid_bgra((0x00, 0x63, 0xb1), w, h)
-}
 
 // ---------------------------------------------------------------------------
 // Acrylic blur (1:1 with `lockui.py:acrylic`: 1/8 downscale -> blur -> upscale -> dim 56/255)
@@ -1298,10 +1294,6 @@ pub fn draw_network_icon_col(
     }
 }
 
-#[allow(dead_code)]
-pub fn draw_network_icon(surf: &mut ShmSurface, cx: f32, cy: f32, s: f32, net_up: bool, opacity: f32) {
-    draw_network_icon_col(surf, cx, cy, s, net_up, (255, 255, 255), opacity);
-}
 
 /// Power button glyph (`lockui.py:paint_power`): 300° arc + top vertical stem.
 pub fn draw_power_icon_col(surf: &mut ShmSurface, cx: f32, cy: f32, s: f32, col: Rgb, opacity: f32) {
@@ -1335,10 +1327,6 @@ pub fn draw_power_icon_col(surf: &mut ShmSurface, cx: f32, cy: f32, s: f32, col:
     draw_line_aa(surf, cx, cy - 10.0 * s, cx, cy - 1.0 * s, w, col, opacity);
 }
 
-#[allow(dead_code)]
-pub fn draw_power_icon(surf: &mut ShmSurface, cx: f32, cy: f32, s: f32, opacity: f32) {
-    draw_power_icon_col(surf, cx, cy, s, (255, 255, 255), opacity);
-}
 
 /// Accessibility / Ease of Access glyph: clean circular dial/ring with universal indicator mark.
 pub fn draw_a11y_icon_col(surf: &mut ShmSurface, cx: f32, cy: f32, s: f32, col: Rgb, opacity: f32) {
@@ -1369,10 +1357,6 @@ pub fn draw_a11y_icon_col(surf: &mut ShmSurface, cx: f32, cy: f32, s: f32, col: 
     draw_line_aa(surf, cx, cy + 2.0 * s, cx + 2.8 * s, cy + 5.8 * s, w, col, opacity);
 }
 
-#[allow(dead_code)]
-pub fn draw_a11y_icon(surf: &mut ShmSurface, cx: f32, cy: f32, s: f32, opacity: f32) {
-    draw_a11y_icon_col(surf, cx, cy, s, (255, 255, 255), opacity);
-}
 
 /// Submit arrow (`lockui.py:paint_field`): crisp right arrow `→`.
 pub fn draw_submit_arrow_col(surf: &mut ShmSurface, cx: f32, cy: f32, s: f32, col: Rgb, opacity: f32) {
@@ -1382,10 +1366,6 @@ pub fn draw_submit_arrow_col(surf: &mut ShmSurface, cx: f32, cy: f32, s: f32, co
     draw_line_aa(surf, cx + 1.0 * s, cy + 6.0 * s, cx + 7.0 * s, cy, w, col, opacity);
 }
 
-#[allow(dead_code)]
-pub fn draw_submit_arrow(surf: &mut ShmSurface, cx: f32, cy: f32, s: f32, opacity: f32) {
-    draw_submit_arrow_col(surf, cx, cy, s, (255, 255, 255), opacity);
-}
 
 /// Software arrow cursor (`lockui.py:paint_cursor`): white arrow with black outline.
 pub fn draw_software_cursor(surf: &mut ShmSurface, x: f32, y: f32, s: f32) {

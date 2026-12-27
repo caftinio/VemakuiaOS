@@ -153,10 +153,6 @@ impl XdndHoverState {
         }
     }
 
-    #[allow(dead_code)]
-    pub fn is_active(&self) -> bool {
-        self.source_win != 0
-    }
 
     pub fn on_enter(&mut self, source: Window, has_uri_list: bool) {
         self.source_win = source;

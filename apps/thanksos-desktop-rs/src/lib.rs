@@ -817,8 +817,6 @@ struct LauncherInfo {
     icon: Option<String>,
     is_link: bool,
     trusted: bool,
-    #[allow(dead_code)]
-    comment: String,
 }
 
 #[derive(Debug, Clone)]
@@ -827,8 +825,6 @@ struct DesktopItem {
     label: String,
     is_special: bool,
     is_dir: bool,
-    #[allow(dead_code)]
-    is_link: bool,
     is_hidden: bool,
     arrow: bool,
     size: u64,
@@ -890,7 +886,6 @@ fn parse_desktop_entry(path: &Path) -> Option<LauncherInfo> {
         icon: map.get("Icon").filter(|s| !s.is_empty()).cloned(),
         is_link: kind == "Link",
         trusted: !item_ops::is_untrusted_desktop_file(path),
-        comment: map.get("Comment").cloned().unwrap_or_default(),
     })
 }
 
@@ -971,7 +966,6 @@ fn scan_desktop_items(cfg: &DesktopConfig) -> Vec<DesktopItem> {
             label,
             is_special: true,
             is_dir: false,
-            is_link: false,
             is_hidden: false,
             arrow: false,
             size: 0,
@@ -993,7 +987,6 @@ fn scan_desktop_items(cfg: &DesktopConfig) -> Vec<DesktopItem> {
             label,
             is_special: true,
             is_dir: false,
-            is_link: false,
             is_hidden: false,
             arrow: false,
             size: 0,
@@ -1015,7 +1008,6 @@ fn scan_desktop_items(cfg: &DesktopConfig) -> Vec<DesktopItem> {
             label,
             is_special: true,
             is_dir: false,
-            is_link: false,
             is_hidden: false,
             arrow: false,
             size: 0,
@@ -1037,7 +1029,6 @@ fn scan_desktop_items(cfg: &DesktopConfig) -> Vec<DesktopItem> {
             label,
             is_special: true,
             is_dir: false,
-            is_link: false,
             is_hidden: false,
             arrow: false,
             size: 0,
@@ -1059,7 +1050,6 @@ fn scan_desktop_items(cfg: &DesktopConfig) -> Vec<DesktopItem> {
             label,
             is_special: true,
             is_dir: false,
-            is_link: false,
             is_hidden: false,
             arrow: false,
             size: 0,
@@ -1140,7 +1130,6 @@ fn scan_desktop_items(cfg: &DesktopConfig) -> Vec<DesktopItem> {
                         label,
                         is_special: false,
                         is_dir: false,
-                        is_link,
                         is_hidden: false,
                         arrow,
                         size,
@@ -1171,7 +1160,6 @@ fn scan_desktop_items(cfg: &DesktopConfig) -> Vec<DesktopItem> {
                 label: fname,
                 is_special: false,
                 is_dir,
-                is_link,
                 is_hidden: false,
                 arrow: is_link,
                 size,
@@ -8435,7 +8423,7 @@ fn choose_live_present_plan(
 
 /// The live pass covers this tick's `Expose` area only when it presented the full screen;
 /// a partial strip present must never suppress the `expose_bbox` blit.
-#[allow(dead_code)]
+#[cfg(test)]
 fn live_pass_covers_expose(full_presented: bool) -> bool {
     full_presented
 }

@@ -481,7 +481,6 @@ fn test_conditional_sysfs_battery_touchpad_bluetooth() {
     assert!(has_battery());
     let bs = load_battery_state();
     assert!(bs.present);
-    assert_eq!(bs.level, 80);
     assert!(bs.health_text.contains("91%"));
     assert_eq!(bs.charge_limit_current, Some(80));
     assert!(has_touchpad());

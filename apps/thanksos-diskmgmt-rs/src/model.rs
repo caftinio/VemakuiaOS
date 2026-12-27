@@ -309,7 +309,6 @@ impl VolumeContents {
     }
 }
 
-#[allow(dead_code)]
 #[derive(Debug, Clone)]
 pub struct Volume {
     pub id: String,
@@ -338,7 +337,6 @@ pub struct Volume {
     pub held_paths: Vec<String>,
     pub held_swap: bool,
     pub fsavail: Option<u64>,
-    pub fssize: Option<u64>,
     pub number: usize,
     pub whole_disk: bool,
     pub letter: String,
@@ -352,7 +350,6 @@ pub struct Volume {
 }
 
 impl Volume {
-    #[allow(dead_code)]
     pub fn tier(&self) -> SafetyTier {
         if !self.refuse.is_empty() {
             SafetyTier::A
@@ -528,19 +525,15 @@ impl Volume {
     }
 }
 
-#[allow(dead_code)]
 #[derive(Debug, Clone)]
 pub struct Gap {
     pub id: String,
-    pub disk_id: String,
-    pub disk_number: usize,
     pub start: u64,
     pub size: u64,
     pub disk_refuse: String,
 }
 
 impl Gap {
-    #[allow(dead_code)]
     pub fn tier(&self) -> SafetyTier {
         if !self.disk_refuse.is_empty() {
             SafetyTier::A
@@ -601,7 +594,6 @@ impl Disk {
         !self.refuse.is_empty()
     }
 
-    #[allow(dead_code)]
     pub fn tier(&self) -> SafetyTier {
         if !self.refuse.is_empty() {
             SafetyTier::A
@@ -743,14 +735,6 @@ impl<'a> ItemRef<'a> {
         }
     }
 
-    #[allow(dead_code)]
-    pub fn tier(&self) -> SafetyTier {
-        match self {
-            Self::Disk(d) => d.tier(),
-            Self::Volume(v) => v.tier(),
-            Self::Gap(g, _) => g.tier(),
-        }
-    }
 }
 
 #[derive(Debug, Clone)]
@@ -764,7 +748,6 @@ pub struct Source {
     pub keep_path: PathBuf,
     pub root_prefix: String,
     pub restart_script: PathBuf,
-    pub proc_dir: PathBuf,
     pub efivars_dir: PathBuf,
     pub fstab_path: PathBuf,
     pub user: String,
@@ -824,11 +807,6 @@ impl Source {
                 .trim_end_matches('/')
                 .to_string(),
             restart_script,
-            proc_dir: env::var("THANKSOS_DISKMGMT_PROC")
-                .ok()
-                .filter(|s| !s.is_empty())
-                .map(PathBuf::from)
-                .unwrap_or_else(|| PathBuf::from("/proc")),
             efivars_dir: env::var("THANKSOS_DISKMGMT_EFIVARS")
                 .ok()
                 .filter(|s| !s.is_empty())
@@ -2102,7 +2080,6 @@ pub fn check_smart_implausible(
 // Complete Disk Layout + 3-Tier Safety Classification
 // ---------------------------------------------------------------------------
 
-#[allow(dead_code)]
 #[derive(Debug, Clone)]
 pub struct Layout {
     pub disks: Vec<Disk>,
@@ -2115,8 +2092,6 @@ pub struct Layout {
     pub reboot_names: HashMap<String, String>,
     pub reboot_cmd: String,
     pub user: String,
-    pub root_prefix: String,
-    pub proc_dir: PathBuf,
 }
 
 fn disk_sort_key(node: &Value) -> (bool, u8, usize, String) {
@@ -2368,8 +2343,6 @@ impl Layout {
                     {
                         d.segments.push(Segment::Gap(Gap {
                             id: format!("{}:free@{}", d.kname, pos_bytes),
-                            disk_id: d.id.clone(),
-                            disk_number: d.number,
                             start: pos_bytes,
                             size: st_bytes - pos_bytes,
                             disk_refuse: String::new(),
@@ -2399,8 +2372,6 @@ impl Layout {
                 {
                     d.segments.push(Segment::Gap(Gap {
                         id: format!("{}:free@{}", d.kname, pos_bytes),
-                        disk_id: d.id.clone(),
-                        disk_number: d.number,
                         start: pos_bytes,
                         size: end_usable_bytes - pos_bytes,
                         disk_refuse: String::new(),
@@ -2409,8 +2380,6 @@ impl Layout {
                 if d.pttype.is_empty() && d.volume_ids.is_empty() && d.size > 0 {
                     d.segments.push(Segment::Gap(Gap {
                         id: format!("{}:free@0", d.kname),
-                        disk_id: d.id.clone(),
-                        disk_number: d.number,
                         start: 0,
                         size: d.size,
                         disk_refuse: String::new(),
@@ -2472,8 +2441,6 @@ impl Layout {
             reboot_names,
             reboot_cmd,
             user: src.user.clone(),
-            root_prefix: src.root_prefix.clone(),
-            proc_dir: src.proc_dir.clone(),
         };
         lay.compute_flags(&swaps);
         lay.compute_letters(&letters);
@@ -3306,7 +3273,6 @@ fn build_volume(node: &Value, disk: &Disk, whole_disk: bool) -> Volume {
         held_paths,
         held_swap,
         fsavail: node.get("fsavail").and_then(Value::as_u64),
-        fssize: node.get("fssize").and_then(Value::as_u64),
         number,
         whole_disk,
         letter: String::new(),

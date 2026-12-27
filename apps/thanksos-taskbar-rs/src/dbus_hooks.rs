@@ -39,9 +39,9 @@ use zbus::interface;
 use zbus::zvariant::{OwnedObjectPath, OwnedValue};
 
 pub const DEFAULT_APP_ID: &str = "io.github.thanksos.Taskbar";
-#[allow(dead_code)]
+#[cfg(test)]
 pub const HOOKS_IFACE: &str = "io.github.thanksos.Taskbar.Hooks";
-#[allow(dead_code)]
+#[cfg(test)]
 pub const DEFAULT_OBJECT_PATH: &str = "/io/github/thanksos/Taskbar";
 pub const LOGIND_DEST: &str = "org.freedesktop.login1";
 pub const LOGIND_MANAGER_PATH: &str = "/org/freedesktop/login1";

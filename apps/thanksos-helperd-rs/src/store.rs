@@ -385,7 +385,9 @@ pub const PACKAGE_LOCKS: &[&str] =
     &["/var/lib/dpkg/lock-frontend", "/var/lib/dpkg/lock", "/var/cache/apt/archives/lock", "/var/lib/apt/lists/lock"];
 
 /// apt's and dpkg's locks, held until dropped.
-pub struct PackageLocks(#[allow(dead_code, reason = "holds the locks until they are closed")] Vec<fs::File>);
+pub struct PackageLocks {
+    _guard: Vec<fs::File>,
+}
 
 impl PackageLocks {
     /// Take every lock at once, without waiting. `Err` = a package manager is at work, or a lock
@@ -421,7 +423,7 @@ impl PackageLocks {
             }
             held.push(f);
         }
-        Ok(Self(held))
+        Ok(Self { _guard: held })
     }
 }
 

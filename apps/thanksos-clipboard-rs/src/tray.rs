@@ -55,10 +55,6 @@ fn round_px(v: f32) -> usize {
 /// Render a crisp monochrome clipboard outline glyph (board + top clip + 3 horizontal lines
 /// inside, transparent background) in network byte order `[A, R, G, B]` for
 /// `org.kde.StatusNotifierItem.IconPixmap`.
-#[allow(dead_code)]
-pub fn render_clipboard_icon_argb32(size: i32) -> (i32, i32, Vec<u8>) {
-    render_clipboard_icon_argb32_ink(size, (0xff, 0xff, 0xff))
-}
 
 pub fn render_clipboard_icon_argb32_ink(size: i32, ink: (u8, u8, u8)) -> (i32, i32, Vec<u8>) {
     let s = size.max(16) as usize;
@@ -228,7 +224,7 @@ pub fn render_clipboard_icon_argb32_ink(size: i32, ink: (u8, u8, u8)) -> (i32, i
     (s as i32, s as i32, px)
 }
 
-#[allow(dead_code)]
+#[cfg(test)]
 pub fn build_clipboard_pixmaps() -> Vec<(i32, i32, Vec<u8>)> {
     build_clipboard_pixmaps_ink((0xff, 0xff, 0xff))
 }

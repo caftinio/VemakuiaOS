@@ -176,7 +176,6 @@ impl LiveEngines {
 
     /// Update normalized pointer coordinates (`x`, `y` in `0.0..=1.0`, default `(0.5, 0.5)`) and
     /// active state (`false` by default) for cursor-reactive scenes.
-    #[allow(dead_code)]
     pub fn set_pointer(&mut self, x: f32, y: f32, active: bool) {
         self.cozy_embers.set_pointer(x, y, active);
         self.bioluminescent.set_pointer(x, y, active);
@@ -192,11 +191,6 @@ impl LiveEngines {
     /// Reset the interactive 3D Solar System camera back to its default angle.
     pub fn reset_solar_orbit(&mut self) {
         self.solar_system.reset_orbit();
-    }
-
-    #[allow(dead_code)]
-    pub fn solar_orbit(&self) -> (f32, f32) {
-        self.solar_system.user_orbit()
     }
 
     /// Render a frame of `scene` (see each engine's `render_bgra_dirty`). Non-procedural scenes
@@ -1079,7 +1073,7 @@ pub fn coalesce_present_rects(
 /// Coalesce dirty rectangles into at most `max_strips` disjoint upload rectangles bounded to
 /// `scr_h` (inferring screen width from input extents; prefer [`coalesce_present_rects`] when
 /// `scr_w` is known).
-#[allow(dead_code)]
+#[cfg(test)]
 pub fn coalesce_present_strips(rects: &[DirtyRect], scr_h: u32, max_strips: usize) -> Vec<DirtyRect> {
     let scr_w = rects
         .iter()

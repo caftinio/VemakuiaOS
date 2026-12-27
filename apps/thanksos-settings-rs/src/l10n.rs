@@ -141,7 +141,6 @@ pub fn tr_for(locale: &str, en: &'static str) -> &'static str {
 
 /// Translate a static English UI string using the globally active locale.
 #[inline]
-#[allow(dead_code)]
 pub fn tr(en: &'static str) -> &'static str {
     tr_for(i18n::current_locale(), en)
 }
@@ -229,7 +228,7 @@ pub fn tr_dyn_for<'a>(locale: &str, en: &'a str) -> Cow<'a, str> {
 
 /// Translate a runtime-borrowed English string using the globally active locale.
 #[inline]
-#[allow(dead_code)]
+#[cfg(test)]
 pub fn tr_dyn<'a>(en: &'a str) -> Cow<'a, str> {
     tr_dyn_for(i18n::current_locale(), en)
 }

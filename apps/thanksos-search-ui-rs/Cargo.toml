@@ -14,3 +14,7 @@ png.workspace = true
 serde_json.workspace = true
 tiny-skia.workspace = true
 x11rb.workspace = true
+
+[features]
+# Declared so the shared searchd-rs power_cmd.rs compiles without its daemon side here.
+searchd_ops = []

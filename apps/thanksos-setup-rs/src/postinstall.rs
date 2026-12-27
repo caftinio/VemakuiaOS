@@ -1304,7 +1304,7 @@ pub(crate) fn write_atomic_secure_under_sync(
 /// enforces `O_NOFOLLOW | O_DIRECTORY` on created/opened parent components, ensures `0755` perms
 /// on newly created directories (regardless of umask), starts leaf at `0600` (`O_EXCL | O_NOFOLLOW`),
 /// sets `mode`, fsyncs, and renames into place.
-#[cfg_attr(not(test), allow(dead_code))]
+#[cfg(test)]
 pub(crate) fn write_atomic_secure(p: &Path, data: &[u8], mode: u32) -> Result<(), String> {
     use std::ffi::CString;
     use std::os::fd::{AsRawFd as _, FromRawFd as _, OwnedFd};

@@ -4436,7 +4436,6 @@ pub fn show_new_volume_dialog(
 }
 
 /// Helper sleep-free short duration alias to avoid unused import warning.
-#[allow(dead_code)]
 fn _dur_check() -> Duration {
     Duration::from_millis(1)
 }

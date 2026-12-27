@@ -343,19 +343,6 @@ impl Layout {
         self.take_changed()
     }
 
-    #[allow(dead_code)]
-    pub fn place(&mut self, ident: &str, gx: f64, gy: f64, align: bool) -> bool {
-        if !self.pos.contains_key(ident) {
-            self.pos.insert(ident.to_string(), (0.0, 0.0));
-            self.pos_order.push(ident.to_string());
-        }
-        if !self.live.iter().any(|x| x == ident) {
-            self.live.push(ident.to_string());
-        }
-        let (ox, oy) = self.pos[ident];
-        self.move_ids(&[ident.to_string()], gx - ox, gy - oy, align)
-    }
-
     pub fn arrange(&mut self, ordered: &[String]) -> bool {
         let mut c = 0i32;
         let mut r = 0i32;

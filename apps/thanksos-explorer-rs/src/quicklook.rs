@@ -17,7 +17,7 @@ use std::fs::{self, File, OpenOptions};
 use std::io::{BufReader, Read};
 use std::os::unix::fs::{MetadataExt, OpenOptionsExt};
 use std::path::{Path, PathBuf};
-use std::time::{Duration, Instant};
+use std::time::Duration;
 
 use image::{GenericImageView, ImageReader, Limits};
 use thanksos_common_rs::i18n::{self, MsgKey};
@@ -150,7 +150,6 @@ pub struct FolderPreviewRow {
 }
 
 #[derive(Debug, Clone)]
-#[allow(dead_code)]
 pub enum QuickLookKind {
     Image {
         pix: IconPixmap,
@@ -165,11 +164,6 @@ pub enum QuickLookKind {
     },
     Archive {
         summary: String,
-        file_count: usize,
-        dir_count: usize,
-        total_bytes: u64,
-        packed_bytes: u64,
-        encrypted: bool,
         loading: bool,
         error: Option<String>,
         entries: Vec<ArchivePreviewRow>,
@@ -196,22 +190,16 @@ pub enum QuickLookKind {
 }
 
 #[derive(Debug, Clone)]
-#[allow(dead_code)]
 pub struct QuickLookState {
     pub path: PathBuf,
     pub name: String,
     pub size: u64,
-    pub mtime: i64,
     pub is_dir: bool,
-    pub archive_member: Option<String>,
     pub meta_pill: String,
     pub kind: QuickLookKind,
     pub scroll: usize,
     pub list_pos: usize,
     pub list_len: usize,
-    pub max_img_w: u32,
-    pub max_img_h: u32,
-    pub loaded_ms: f32,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -261,7 +249,6 @@ impl QuickLookState {
         max_img_w: u32,
         max_img_h: u32,
     ) -> Self {
-        let t0 = Instant::now();
         let max_w = max_img_w.max(120);
         let max_h = max_img_h.max(100);
 
@@ -291,17 +278,12 @@ impl QuickLookState {
                 path: entry.path.clone(),
                 name: entry.name.clone(),
                 size: entry.size,
-                mtime: entry.mtime,
                 is_dir: entry.is_dir,
-                archive_member: entry.archive_member.clone(),
                 meta_pill: pill,
                 kind,
                 scroll: 0,
                 list_pos,
                 list_len,
-                max_img_w: max_w,
-                max_img_h: max_h,
-                loaded_ms: t0.elapsed().as_secs_f32() * 1000.0,
             };
         }
 
@@ -319,17 +301,12 @@ impl QuickLookState {
             path: entry.path.clone(),
             name: entry.name.clone(),
             size: entry.size,
-            mtime: entry.mtime,
             is_dir: entry.is_dir,
-            archive_member: None,
             meta_pill,
             kind,
             scroll: 0,
             list_pos,
             list_len,
-            max_img_w: max_w,
-            max_img_h: max_h,
-            loaded_ms: t0.elapsed().as_secs_f32() * 1000.0,
         }
     }
 
@@ -986,11 +963,6 @@ fn build_archive_kind(
         None => {
             let kind = QuickLookKind::Archive {
                 summary: i18n::tr("Reading archive contents...").to_owned(),
-                file_count: 0,
-                dir_count: 0,
-                total_bytes: 0,
-                packed_bytes: file_size,
-                encrypted: false,
                 loading: true,
                 error: None,
                 entries: Vec::new(),
@@ -1001,11 +973,6 @@ fn build_archive_kind(
         Some(Err(err)) => {
             let kind = QuickLookKind::Archive {
                 summary: format!("{}: {err}", i18n::tr("Error")),
-                file_count: 0,
-                dir_count: 0,
-                total_bytes: 0,
-                packed_bytes: file_size,
-                encrypted: false,
                 loading: false,
                 error: Some(err),
                 entries: Vec::new(),
@@ -1072,11 +1039,6 @@ fn build_archive_kind(
             };
             let kind = QuickLookKind::Archive {
                 summary,
-                file_count,
-                dir_count,
-                total_bytes,
-                packed_bytes,
-                encrypted,
                 loading: false,
                 error: None,
                 entries,

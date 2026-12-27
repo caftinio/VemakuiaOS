@@ -2808,7 +2808,6 @@ pub fn sorted_rule_rows(mut rows: Vec<RuleRow>, col: usize, asc: bool) -> Vec<Ru
     rows
 }
 
-#[allow(dead_code)]
 pub fn demo_mock_state(enabled: bool) -> FirewallState {
     let mut cats = HashMap::new();
     cats.insert("enp1s0".into(), if enabled { "private" } else { "public" }.into());

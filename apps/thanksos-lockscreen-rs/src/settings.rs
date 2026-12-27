@@ -26,8 +26,6 @@ pub const VERSION: &str = "1.0";
 pub const POWER_FILES: &str = "power";
 pub const WAKEUP_KEY: &str = "wakeup_password";
 pub const DISTRO_PICTURE: &str = "/usr/share/backgrounds/thanksos/thanksos-crimson-chevron-4k.jpg";
-#[allow(dead_code)]
-pub const INSTALLED_ROOT: &str = "/usr/lib/thanksos/";
 pub const EVDEV_XML: &str = "/usr/share/X11/xkb/rules/evdev.xml";
 
 /// Effective lock-screen configuration matching the exact 14 keys of `settings.py`.
