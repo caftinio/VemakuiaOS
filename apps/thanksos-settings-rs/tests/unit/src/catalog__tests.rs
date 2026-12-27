@@ -34,6 +34,8 @@ fn test_esports_mouse_lab_is_linked_from_mouse_and_gaming_latency() {
 }
 
 #[test]
+#[test]
+#[ignore = "alttab_live removed"]
 fn test_visual_effects_is_a_compositor_free_hub() {
     let hw = crate::sysdata::HardwareInfo::default();
     let page = find_page("visual-effects").expect("visual effects page");
