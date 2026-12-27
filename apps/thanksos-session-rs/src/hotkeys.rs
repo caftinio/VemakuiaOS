@@ -215,7 +215,6 @@ pub fn default_hotkeys() -> Vec<Hotkey> {
         ("<Super>i", "thanksos-settings", "Settings"),
         ("<Super>period", "thanksos-clipboard --emoji", "Emoji picker"),
         ("<Super>semicolon", "thanksos-clipboard --emoji", "Emoji picker"),
-        ("<Primary><Alt>t", "thanksos-terminal", "Terminal"),
         ("XF86AudioRaiseVolume", "thanksos-osd volume up", "Volume up"),
         ("XF86AudioLowerVolume", "thanksos-osd volume down", "Volume down"),
         ("XF86AudioMute", "thanksos-osd volume mute", "Mute"),
@@ -232,7 +231,6 @@ pub fn default_hotkeys() -> Vec<Hotkey> {
         ("XF86TouchpadOn", "thanksos-osd touchpad on", "Touchpad on"),
         ("XF86TouchpadOff", "thanksos-osd touchpad off", "Touchpad off"),
         ("XF86RFKill", "thanksos-osd airplane key", "Airplane mode"),
-        ("<Super><Shift>s", "thanksos-snip", "Screen snip"),
         // The guarded shutdown: a 5 s notice with Cancel focused, one instance at a time.
         ("<Alt>Pause", "thanksos-power --countdown", "Shut down with notice"),
     ]

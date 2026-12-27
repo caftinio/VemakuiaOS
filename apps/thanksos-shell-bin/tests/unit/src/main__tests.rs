@@ -21,7 +21,7 @@ fn only_the_print_macros_broken_pipe_panic_is_swallowed() {
 
 #[test]
 fn test_all_applets_registered_and_unique() {
-    assert_eq!(APPLETS.len(), 42, "expected 42 applets, got {}", APPLETS.len());
+    assert_eq!(APPLETS.len(), 35, "expected 35 applets, got {}", APPLETS.len());
     let mut seen = std::collections::BTreeSet::new();
     for &name in APPLETS {
         assert!(seen.insert(name), "duplicate applet name: {name}");
@@ -31,7 +31,6 @@ fn test_all_applets_registered_and_unique() {
     assert!(lookup_applet("thanksos-taskbar-rs").is_some());
     assert!(lookup_applet("thanksos-powerd-rs").is_some());
     assert!(lookup_applet("thanksos-polkit-agent-rs").is_some());
-    assert!(lookup_applet("thanksos-shell-rs").is_some());
     assert!(lookup_applet("thanksos-archive-rs").is_some());
     assert!(lookup_applet("thanksos-arcworker-rs").is_some());
 }

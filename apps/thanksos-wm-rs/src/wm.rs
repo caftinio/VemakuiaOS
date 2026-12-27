@@ -373,7 +373,6 @@ pub struct Wm {
     /// When Super+Pause last launched Settings -> About (key repeat starts it once).
     system_about_at: Option<Instant>,
     /// When Super+Print last launched quick full-screen screenshot (key repeat starts it once).
-    quick_screenshot_at: Option<Instant>,
     /// Windows minimized by `Super+M` (bottom-to-top stacking order) for `Super+Shift+M` restore.
     minimized_all_stack: Vec<Window>,
     /// `(active, minimized_ids)` remembered by `Super+Home` to toggle-restore behind `active`.
@@ -482,7 +481,6 @@ impl Wm {
             glass_backdrop_gen: 0,
             shutdown_dialog_at: None,
             system_about_at: None,
-            quick_screenshot_at: None,
             minimized_all_stack: Vec::new(),
             minimized_others: None,
             physics,
@@ -4602,7 +4600,7 @@ impl Wm {
         let throw = physics::is_throw(velocity).then_some(velocity);
         self.with_motion(throw, |wm| match target {
             Target::Zone(z) => wm.snap_to(d.win, z, monitor),
-            Target::Tile(tp) => wm.snap_tile(d.win, tp, monitor, true),
+            Target::Tile(tp) => wm.snap_tile(d.win, tp, monitor),
             Target::Maximize => {
                 wm.move_float(d.win, monitor);
                 wm.set_state(d.win, |s| (s.max_h, s.max_v) = (true, true));
@@ -4654,15 +4652,15 @@ impl Wm {
 
     /// Fill `zone` of `monitor`, remembering the floating geometry and notifying Snap Assist.
     pub fn snap_to(&mut self, win: Window, zone: Zone, monitor: usize) {
-        self.snap_tile(win, TilePlacement::from_zone(zone), monitor, true);
+        self.snap_tile(win, TilePlacement::from_zone(zone), monitor);
     }
 
     /// Fill an arbitrary layout `placement` on `monitor`, remembering the floating geometry.
-    pub fn snap_tile(&mut self, win: Window, placement: TilePlacement, monitor: usize, offer_assist: bool) {
-        self.with_motion(None, |wm| wm.snap_tile_now(win, placement, monitor, offer_assist));
+    pub fn snap_tile(&mut self, win: Window, placement: TilePlacement, monitor: usize) {
+        self.with_motion(None, |wm| wm.snap_tile_now(win, placement, monitor));
     }
 
-    fn snap_tile_now(&mut self, win: Window, placement: TilePlacement, monitor: usize, offer_assist: bool) {
+    fn snap_tile_now(&mut self, win: Window, placement: TilePlacement, monitor: usize) {
         if !self.clients.get(&win).is_some_and(Client::can_snap) {
             return;
         }
@@ -4675,9 +4673,6 @@ impl Wm {
         self.set_state(win, |s| (s.max_h, s.max_v) = (false, false));
         self.apply_geometry(win, false);
         self.write_restore(win);
-        if offer_assist {
-            self.fire_snap_assist(win, placement, monitor);
-        }
     }
 
     /// Handle `_THANKSOS_WM_SNAP_RECT` from Snap Assist (`thanksos-alttab`): snap `win` natively into the
@@ -4692,7 +4687,6 @@ impl Wm {
         let layout = LayoutId::from_code((packed >> 8) & 0xff);
         let slot_raw = (packed & 0xff) as usize;
         let slot = (slot_raw < 255).then_some(slot_raw);
-        let chain = (packed & (1 << 16)) != 0;
         let mon_idx = ((packed >> 17) & 0x1f) as usize;
         let monitor = if mon_idx < self.monitors.len() && (packed & (1 << 22)) != 0 {
             mon_idx
@@ -4704,39 +4698,7 @@ impl Wm {
         }
         self.activate(win);
         let placement = TilePlacement { tile, layout, slot };
-        self.snap_tile(win, placement, monitor, chain);
-    }
-
-    /// Ask `thanksos-alttab` to open Snap Assist inside the next unoccupied sibling slot on `monitor`.
-    fn fire_snap_assist(&self, win: Window, placed: TilePlacement, monitor: usize) {
-        if !self.conf.snap_assist {
-            return;
-        }
-        let Some(mon_rect) = self.monitors.get(monitor).copied() else { return };
-        let wa = self.workarea_in(mon_rect);
-        let gap = self.snap_gap_px();
-        let desktop = self.clients.get(&win).and_then(|c| c.desktop).unwrap_or(self.desktop);
-        let mut occupied = Vec::new();
-        let mut has_other_candidate = false;
-        for o in self.clients.values() {
-            if o.win == win || !o.kind.framed() || o.state.skip_taskbar {
-                continue;
-            }
-            if o.shown && !o.state.hidden && o.on_desktop(desktop) {
-                has_other_candidate = true;
-                if self.monitor_of(o.outer) == monitor {
-                    occupied.push(o.outer);
-                }
-            }
-        }
-        if !has_other_candidate {
-            return;
-        }
-        if let Some((next_tile, next_rect, next_layout, next_slot)) =
-            organize::next_free_slot(placed, wa, gap, &occupied)
-        {
-            let _ = organize::notify_snap_assist(win, next_rect, next_tile, next_layout, next_slot);
-        }
+        self.snap_tile(win, placement, monitor);
     }
 
     /// Back to the floating geometry from maximized or snapped.
@@ -4979,7 +4941,7 @@ impl Wm {
         let Some(tp) = TilePlacement::from_layout(layout, slot) else { return };
         let Some(monitor) = self.clients.get(&win).map(|c| self.monitor_of(c.outer)) else { return };
         self.activate(win);
-        self.snap_tile(win, tp, monitor, true);
+        self.snap_tile(win, tp, monitor);
     }
 
     fn snap_key(&mut self, win: Window, dir: Dir) {
@@ -5054,7 +5016,6 @@ impl Wm {
             (Action::RestoreMinimizedAll, _) => self.restore_minimized_all(),
             (Action::MinimizeOthersToggle, Some(w)) => self.minimize_others_toggle(w),
             (Action::OpenSystemAbout, _) => self.open_system_about(),
-            (Action::QuickFullScreenshot, _) => self.quick_full_screenshot(),
             (Action::Desktop(n), _) => {
                 if let Some(d) = self.desktop.checked_add_signed(n) {
                     self.switch_desktop(d);
@@ -5103,18 +5064,6 @@ impl Wm {
         let _ = self.x.conn.ungrab_keyboard(CURRENT_TIME);
         let _ = self.x.conn.flush();
         launch_system_about();
-    }
-
-    /// `Super+Print`: take an instant full-screen screenshot via `thanksos-snip --quick-save`, detached and reaped.
-    pub fn quick_full_screenshot(&mut self) {
-        let now = Instant::now();
-        if self.quick_screenshot_at.is_some_and(|t| now.duration_since(t) < QUICK_SCREENSHOT_DEBOUNCE) {
-            return;
-        }
-        self.quick_screenshot_at = Some(now);
-        let _ = self.x.conn.ungrab_keyboard(CURRENT_TIME);
-        let _ = self.x.conn.flush();
-        launch_quick_screenshot();
     }
 
     pub fn open_menu(&mut self, win: Window, at: (i32, i32)) {
@@ -6625,15 +6574,11 @@ pub fn key_target(focus: Option<Window>, clients: &HashMap<Window, Client>) -> O
 
 /// Key repeat of a held Alt+F4 or Super+Pause starts the app only once.
 const SHUTDOWN_DIALOG_DEBOUNCE: Duration = Duration::from_millis(700);
-/// Key repeat of a held Super+Print does not spam screenshots.
-const QUICK_SCREENSHOT_DEBOUNCE: Duration = Duration::from_millis(400);
 
 /// Program that shows the Shut Down box.
 const SHUTDOWN_DIALOG_APP: &str = "thanksos-taskbar";
 /// Program that shows Settings -> System -> About (`Super+Pause`).
 const SETTINGS_APP: &str = "thanksos-settings";
-/// Program that saves instant full-screen screenshots (`Super+Print`).
-const SNIP_APP: &str = "thanksos-snip";
 
 /// Resolve a shell companion command: optional test override (words split on blanks),
 /// else `app` or `dev_app` next to this program, else `app` on `PATH`, with `extra_args`.
@@ -6743,15 +6688,6 @@ pub fn system_about_argv(
     shell_app_argv(SETTINGS_APP, "thanksos-settings-rs", &["--page", "about"], override_cmd, exe, path_var)
 }
 
-/// Command line for `Super+Print`: invokes `thanksos-snip --quick-save`.
-pub fn quick_screenshot_argv(
-    override_cmd: Option<&str>,
-    exe: Option<&std::path::Path>,
-    path_var: Option<&std::ffi::OsStr>,
-) -> Option<Vec<std::ffi::OsString>> {
-    shell_app_argv(SNIP_APP, "thanksos-snip-rs", &["--quick-save"], override_cmd, exe, path_var)
-}
-
 /// Spawn a detached, cleanly reaped child process without blocking the WM event loop.
 /// `THANKSOS_WM_NO_SPAWN=1` logs what would run without spawning.
 fn spawn_detached_shell_app(label: &str, argv: &[std::ffi::OsString]) -> Option<u32> {
@@ -6807,18 +6743,6 @@ pub fn launch_system_about() -> Option<u32> {
         return None;
     };
     spawn_detached_shell_app("system about", &argv)
-}
-
-/// Trigger an instant full-screen screenshot (`Super+Print`), detached and reaped.
-pub fn launch_quick_screenshot() -> Option<u32> {
-    let over = std::env::var("THANKSOS_WM_QUICKSHOT_CMD").ok().filter(|v| !v.trim().is_empty());
-    let exe = std::env::current_exe().ok();
-    let path = std::env::var_os("PATH");
-    let Some(argv) = quick_screenshot_argv(over.as_deref(), exe.as_deref(), path.as_deref()) else {
-        debug("quick screenshot: no thanksos-snip found");
-        return None;
-    };
-    spawn_detached_shell_app("quick screenshot", &argv)
 }
 
 /// Normal visible, minimizable windows on `desktop` in `order` (bottom-to-top) for `Super+M`.

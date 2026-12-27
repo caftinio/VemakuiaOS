@@ -23,7 +23,6 @@ const XK_D: u32 = 0x64;
 const XK_M: u32 = 0x6d;
 const XK_Z: u32 = 0x7a;
 const XK_PAUSE: u32 = 0xff13;
-const XK_PRINT: u32 = 0xff61;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Action {
@@ -43,13 +42,11 @@ pub enum Action {
     MinimizeOthersToggle,
     /// Open Settings on the System About page (`Super+Pause`).
     OpenSystemAbout,
-    /// Capture and save an instant full-screen screenshot (`Super+Print`).
-    QuickFullScreenshot,
     /// Carry the window to the monitor `n` places further (left to right, wrapping).
     MoveMonitor(i32),
 }
 
-const TABLE: [(u32, u16, &str, Action); 17] = [
+const TABLE: [(u32, u16, &str, Action); 16] = [
     (XK_F4, ALT, "Alt+F4", Action::Close),
     (XK_SPACE, ALT, "Alt+Space", Action::Menu),
     (XK_LEFT, SUPER, "Super+Left", Action::Snap(Dir::Left)),
@@ -64,7 +61,6 @@ const TABLE: [(u32, u16, &str, Action); 17] = [
     (XK_M, SUPER | SHIFT, "Super+Shift+M", Action::RestoreMinimizedAll),
     (XK_HOME, SUPER, "Super+Home", Action::MinimizeOthersToggle),
     (XK_PAUSE, SUPER, "Super+Pause", Action::OpenSystemAbout),
-    (XK_PRINT, SUPER, "Super+Print", Action::QuickFullScreenshot),
     (XK_LEFT, SUPER | SHIFT, "Super+Shift+Left", Action::MoveMonitor(-1)),
     (XK_RIGHT, SUPER | SHIFT, "Super+Shift+Right", Action::MoveMonitor(1)),
 ];

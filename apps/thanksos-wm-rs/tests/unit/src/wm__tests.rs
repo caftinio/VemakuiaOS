@@ -1145,8 +1145,6 @@ fn super_pause_and_super_print_resolve_companion_commands() {
         about,
         vec![OsString::from("thanksos-settings"), OsString::from("--page"), OsString::from("about")]
     );
-    let shot = quick_screenshot_argv(Some("thanksos-snip --quick-save"), None, None).unwrap();
-    assert_eq!(shot, vec![OsString::from("thanksos-snip"), OsString::from("--quick-save")]);
 }
 
 #[test]

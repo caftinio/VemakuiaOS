@@ -1145,17 +1145,6 @@ dependencies = [
 ]
 
 [[package]]
-name = "thanksos-alttab-rs"
-version = "0.1.0"
-dependencies = [
- "libc",
- "png 0.17.16",
- "serde_json",
- "thanksos-common-rs",
- "x11rb",
-]
-
-[[package]]
 name = "thanksos-archive-core"
 version = "0.1.0"
 dependencies = [
@@ -1223,15 +1212,6 @@ name = "thanksos-btrfs-rs"
 version = "0.1.0"
 dependencies = [
  "libc",
-]
-
-[[package]]
-name = "thanksos-cap"
-version = "0.1.0"
-dependencies = [
- "libc",
- "serde",
- "serde_json",
 ]
 
 [[package]]
@@ -1304,16 +1284,6 @@ dependencies = [
  "thanksos-greeter-rs",
  "x11rb",
  "zbus",
-]
-
-[[package]]
-name = "thanksos-edge-grab-rs"
-version = "0.1.0"
-dependencies = [
- "libc",
- "serde_json",
- "thanksos-common-rs",
- "x11rb",
 ]
 
 [[package]]
@@ -1390,13 +1360,6 @@ dependencies = [
  "serde_json",
  "thanksos-common-rs",
  "zbus",
-]
-
-[[package]]
-name = "thanksos-icons-rs"
-version = "0.1.0"
-dependencies = [
- "thanksos-common-rs",
 ]
 
 [[package]]
@@ -1556,7 +1519,6 @@ version = "0.1.0"
 dependencies = [
  "libc",
  "thanksos-accounts-rs",
- "thanksos-alttab-rs",
  "thanksos-archive-rs",
  "thanksos-arcworker-rs",
  "thanksos-clipboard-rs",
@@ -1564,7 +1526,6 @@ dependencies = [
  "thanksos-desktop-rs",
  "thanksos-devices-rs",
  "thanksos-diskmgmt-rs",
- "thanksos-edge-grab-rs",
  "thanksos-explorer-rs",
  "thanksos-filedialog-rs",
  "thanksos-firewall-rs",
@@ -1580,40 +1541,12 @@ dependencies = [
  "thanksos-searchd-rs",
  "thanksos-services-rs",
  "thanksos-settings-rs",
- "thanksos-shell-rs",
- "thanksos-snip-rs",
  "thanksos-sound-rs",
  "thanksos-startmenu-rs",
  "thanksos-sysprop-rs",
  "thanksos-taskbar-rs",
  "thanksos-taskmgr-rs",
- "thanksos-terminal-rs",
- "thanksos-tray-rs",
  "thanksos-watchers-rs",
- "thanksos-window-memory-rs",
-]
-
-[[package]]
-name = "thanksos-shell-rs"
-version = "0.1.0"
-dependencies = [
- "libc",
- "serde",
- "serde_json",
- "thanksos-common-rs",
- "x11rb",
- "zbus",
-]
-
-[[package]]
-name = "thanksos-snip-rs"
-version = "0.1.0"
-dependencies = [
- "libc",
- "png 0.17.16",
- "serde_json",
- "thanksos-common-rs",
- "x11rb",
 ]
 
 [[package]]
@@ -1688,29 +1621,6 @@ dependencies = [
 ]
 
 [[package]]
-name = "thanksos-terminal-rs"
-version = "0.1.0"
-dependencies = [
- "libc",
- "png 0.17.16",
- "serde_json",
- "thanksos-common-rs",
- "x11rb",
-]
-
-[[package]]
-name = "thanksos-tray-rs"
-version = "0.1.0"
-dependencies = [
- "libc",
- "serde",
- "serde_json",
- "thanksos-common-rs",
- "x11rb",
- "zbus",
-]
-
-[[package]]
 name = "thanksos-ui"
 version = "0.1.0"
 dependencies = [
@@ -1730,16 +1640,6 @@ dependencies = [
  "thanksos-common-rs",
  "x11rb",
  "zbus",
-]
-
-[[package]]
-name = "thanksos-window-memory-rs"
-version = "0.1.0"
-dependencies = [
- "libc",
- "serde_json",
- "thanksos-common-rs",
- "x11rb",
 ]
 
 [[package]]

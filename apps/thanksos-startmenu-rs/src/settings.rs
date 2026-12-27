@@ -17,7 +17,6 @@ pub const HEIGHT_MIN: i32 = 380;
 
 pub const DEFAULT_PINNED: &[&str] = &[
     "thanksos-explorer.desktop",
-    "thanksos-terminal.desktop",
     "thanksos-settings.desktop",
     "thanksos-taskmgr.desktop",
 ];

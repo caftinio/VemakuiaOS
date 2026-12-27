@@ -431,13 +431,6 @@ impl SettingBinding {
             write_dotted(&p, self.key, val.clone())?;
         }
 
-        // Snap Assist is enforced by both thanksos-alttab (picker) and thanksos-wm (snap trigger).
-        if self.app == "alttab" && self.key == "snap_assist" {
-            let wm_path = app_cfg_path("wm", "config.json");
-            let _ = write_dotted(&wm_path, "snap_assist", val.clone());
-            notify_frames();
-        }
-
         if !is_sandboxed() {
             match self.hook {
                 SettingHook::None => {}

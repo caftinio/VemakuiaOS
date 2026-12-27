@@ -118,7 +118,7 @@ use crate::config::{
     compute_bar_rect_on_monitor, compute_layout_with_drives, config_path, flatten_for_hooks,
     gamemode_state_path, geometry_path, is_dryrun, key_table, nearest_edge, presets_state_path,
     read_nested, remote_active_state_path, socket_path, startmenu_state_path, switched_clock_items,
-    taskview_state_path, write_nested_config, BarAlign, BarEdge, BarLayout, BarSize, BarStyle,
+    write_nested_config, BarAlign, BarEdge, BarLayout, BarSize, BarStyle,
     SearchMode, TaskbarConfig, APP,
 };
 use crate::dbus_hooks::{HooksRequest, TaskbarDbusBridge};
@@ -131,7 +131,7 @@ use crate::edge::{compute_struts, query_primary_monitor, HardEdgeGuard};
 use crate::glyphs::{
     blit_straight_rgba_alpha, draw_ac_bubble_glyph, draw_chevron_glyph, draw_grip_dots,
     draw_magnifier_glyph, draw_network_glyph, draw_remote_active_start_button, draw_rounded_tile,
-    draw_speaker_glyph, draw_start_logo_with_options, draw_taskview_glyph, draw_text_centered_hv,
+    draw_speaker_glyph, draw_start_logo_with_options, draw_text_centered_hv,
     draw_text_centered_v, draw_usb_eject_icon, draw_wall_dot, fit_icon_content, glyph_height,
     scale_rgba, tray_icon_px, IconRgba, Rgb,
 };
@@ -681,8 +681,6 @@ fn build_winx_menu() -> Vec<MenuItem> {
         MenuItem::action("network_conn", i18n::tr("Network Connections")).with_icon("thanksos-network"),
         MenuItem::action("disk_mgmt", i18n::tr("Disk Management")).with_icon("thanksos-diskmgmt"),
         MenuItem::Separator,
-        MenuItem::action("terminal", i18n::tr("Terminal")).with_icon("thanksos-terminal"),
-        MenuItem::action("terminal_admin", i18n::tr("Terminal (Admin)")).with_icon("thanksos-terminal-admin"),
         MenuItem::Separator,
         MenuItem::action("task_mgr", i18n::t(MsgKey::TaskManager))
             .with_icon("thanksos-taskmgr")
@@ -2660,7 +2658,6 @@ struct TaskbarDaemon {
     last_jump_recent: Vec<RecentFile>,
     last_jump_app_id: String,
     startmenu_open: bool,
-    taskview_open: bool,
     unread_count: u32,
     manual_unread: Option<u32>,
     hover_part: Option<String>,
@@ -2983,7 +2980,6 @@ impl TaskbarDaemon {
             last_jump_recent: Vec::new(),
             last_jump_app_id: String::new(),
             startmenu_open: false,
-            taskview_open: false,
             unread_count: 0,
             manual_unread: None,
             hover_part: None,
@@ -3236,7 +3232,6 @@ impl TaskbarDaemon {
             i18n::locale_file(),
             paths::shell_file("region.json"),
             startmenu_state_path(),
-            taskview_state_path(),
             gamemode_state_path(),
             presets_state_path(),
             clock_state_path(raw_cfg),
@@ -3260,9 +3255,6 @@ impl TaskbarDaemon {
             self.autohide.reveal("startmenu", false, Instant::now());
             self.sync_autohide_window(false);
         }
-        self.taskview_open = fs::read_to_string(taskview_state_path())
-            .map(|s| s.trim() == "open")
-            .unwrap_or(false);
         if let Ok(raw) = fs::read_to_string(gamemode_state_path()) {
             if let Ok(v) = serde_json::from_str::<Value>(&raw) {
                 self.gamemode_on = v.get("on").and_then(|b| b.as_bool()).unwrap_or(false);
@@ -5812,47 +5804,6 @@ impl TaskbarDaemon {
             }
         }
 
-        // 3. Task View Button
-        if let Some([vx, vy, vw, vh]) = lay.taskview {
-            let tv_hot = self.taskview_open || self.hover_part.as_deref() == Some("taskview");
-            if tv_hot {
-                if glass_painted {
-                    let tsz = if modern {
-                        tile_px
-                    } else {
-                        (vw.min(vh) - p(6)).max(p(28))
-                    };
-                    let kind = if self.taskview_open {
-                        GlassSlotKind::Active
-                    } else {
-                        GlassSlotKind::Hover
-                    };
-                    paint_glass_pill_into(&mut self.surface, [vx, vy, vw, vh], scale, Some(tsz), !dark, kind);
-                } else if modern {
-                    let tsz = tile_px.min(vw).min(vh);
-                    draw_rounded_tile(
-                        &mut self.surface,
-                        vx + (vw - tsz) / 2,
-                        vy + (vh - tsz) / 2,
-                        tsz,
-                        tsz,
-                        tile_r,
-                        pal.hover_bg,
-                        None,
-                    );
-                } else {
-                    self.paint_part_hover([vx, vy, vw, vh], false, edge_inset, pal.hover_bg);
-                }
-            }
-            draw_taskview_glyph(
-                &mut self.surface,
-                vx + vw / 2,
-                vy + vh / 2,
-                p(self.cfg.start_logo_px.min(20)),
-                pal.glyph_ink,
-            );
-        }
-
         // 4. Task Strip (Pinned + Running + Active + Multi-Window + Urgent + R25 Hidden-Process Wall!)
         let ico_px = p(self.cfg.task_icon_size);
         let line_h = (((self.cfg.height_logical as f32 / 20.0).round() as i32).max(2) as f32 * scale)
@@ -6620,9 +6571,6 @@ impl TaskbarDaemon {
         parts.insert("start".into(), json!(abs(self.layout.start)));
         if let Some(r) = self.layout.search {
             parts.insert("search".into(), json!(abs(r)));
-        }
-        if let Some(r) = self.layout.taskview {
-            parts.insert("taskview".into(), json!(abs(r)));
         }
         parts.insert("tasks".into(), json!(abs(self.layout.tasks_area)));
         parts.insert("tray".into(), json!(abs(self.layout.tray)));
@@ -7764,14 +7712,6 @@ impl TaskbarDaemon {
                 let _ = write_nested_config(&config_path(), "search.mode", json!("box"));
                 self.reload_config_and_theme();
             }
-            "toggle_taskview" => {
-                let _ = write_nested_config(
-                    &config_path(),
-                    "taskview.shown",
-                    json!(!self.cfg.taskview_shown),
-                );
-                self.reload_config_and_theme();
-            }
             "toggle_locked" => {
                 let _ = write_nested_config(&config_path(), "locked", json!(!self.cfg.locked));
                 self.reload_config_and_theme();
@@ -8061,23 +8001,12 @@ impl TaskbarDaemon {
             "system" => self.spawn_cmd("thanksos-settings", &["--system"]),
             "network_conn" => self.spawn_cmd("thanksos-network", &[]),
             "disk_mgmt" => self.spawn_cmd("thanksos-diskmgmt", &[]),
-            "terminal" => self.spawn_cmd("thanksos-terminal", &[]),
-            "terminal_admin" => self.spawn_cmd(
-                "thanksos-terminal",
-                &["--title", "Terminal (Admin)", "-x", "sudo", "-i"],
-            ),
             "task_mgr" => self.spawn_cmd("thanksos-taskmgr", &["--show"]),
             "personalize" => self.spawn_cmd("thanksos-desktop", &["--personalize"]),
             "settings" => self.spawn_cmd("thanksos-settings", &[]),
             "start_settings" => self.spawn_cmd("thanksos-settings", &["--page", "start"]),
             "taskbar_settings" => self.spawn_cmd("thanksos-settings", &["--page", "taskbar"]),
-            "tray_settings" => {
-                if command_on_path("thanksos-tray") {
-                    self.spawn_cmd("thanksos-tray", &[]);
-                } else {
-                    self.spawn_cmd("thanksos-settings", &["--page", "taskbar"]);
-                }
-            }
+            "tray_settings" => self.spawn_cmd("thanksos-settings", &["--page", "taskbar"]),
             "explorer" => self.launch_app_id("thanksos-explorer"),
             "search" => self.spawn_cmd("thanksos-search", &[]),
             "run" => self.spawn_cmd("thanksos-run", &[]),
@@ -8381,9 +8310,6 @@ impl TaskbarDaemon {
         if self.layout.search.is_some_and(hit) {
             return Some("search");
         }
-        if self.layout.taskview.is_some_and(hit) {
-            return Some("taskview");
-        }
         if self.layout.chevron.is_some_and(hit) {
             return Some("chevron");
         }
@@ -8472,13 +8398,6 @@ impl TaskbarDaemon {
                 } else {
                     self.spawn_cmd("thanksos-search", &[]);
                 }
-                return;
-            }
-        }
-        if let Some(tr) = self.layout.taskview {
-            if hit(tr) && button == 1 {
-                self.dismiss_popups();
-                self.spawn_cmd("thanksos-alttab", &["--standalone", "--taskview"]);
                 return;
             }
         }
@@ -9680,7 +9599,6 @@ impl TaskbarDaemon {
                 "search" if self.cfg.search_mode == SearchMode::Icon => {
                     (i18n::tr("Search (Win+S)").into(), self.layout.search)
                 }
-                "taskview" => (i18n::tr("Task View").into(), self.layout.taskview),
                 "volume" => {
                     let devs = self.merged_device_batteries();
                     (
@@ -9977,9 +9895,6 @@ impl TaskbarDaemon {
         parts_obj.insert("start".into(), json!(abs(self.layout.start)));
         if let Some(r) = self.layout.search {
             parts_obj.insert("search".into(), json!(abs(r)));
-        }
-        if let Some(r) = self.layout.taskview {
-            parts_obj.insert("taskview".into(), json!(abs(r)));
         }
         parts_obj.insert("tasks".into(), json!(abs(self.layout.tasks_area)));
         parts_obj.insert("tray".into(), json!(abs(self.layout.tray)));
@@ -11929,8 +11844,6 @@ impl TaskbarDaemon {
                     Some("start".into())
                 } else if self.layout.search.map(hit).unwrap_or(false) {
                     Some("search".into())
-                } else if self.layout.taskview.map(hit).unwrap_or(false) {
-                    Some("taskview".into())
                 } else if self.layout.chevron.map(hit).unwrap_or(false) {
                     Some("chevron".into())
                 } else if self.layout.drives.map(hit).unwrap_or(false) {
@@ -12718,7 +12631,6 @@ fn pretty_app_name(id: &str) -> String {
         "thanksos-explorer" => "File Explorer".into(),
         "thanksos-settings" => "Settings".into(),
         "firefox" => "Firefox".into(),
-        "thanksos-terminal" => "Terminal".into(),
         "thanksos-taskmgr" => "Task Manager".into(),
         _ => id.to_string(),
     }

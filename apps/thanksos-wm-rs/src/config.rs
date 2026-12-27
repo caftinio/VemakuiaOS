@@ -69,8 +69,6 @@ pub struct WmConfig {
     pub workspaces: u32,
     /// Half, quarter and maximize zones at the screen edges while dragging.
     pub edge_snap: bool,
-    /// Notify Snap Assist (`thanksos-alttab`) after snapping a window so the user can glue a neighbor.
-    pub snap_assist: bool,
     /// Show the Top-Edge Snap Bar when dragging a window to the top-center border.
     pub snap_bar: bool,
     /// Show the Snap Layouts Flyout when hovering a window's Maximize button (Super+Z always works).
@@ -140,10 +138,6 @@ pub fn key_table() -> KeyTable {
     );
     t.insert("workspaces", KeySpec::int(4, 1, 16, "number of virtual desktops"));
     t.insert("edge_snap", KeySpec::bool(true, "snap windows dragged to a screen edge or corner"));
-    t.insert(
-        "snap_assist",
-        KeySpec::bool(true, "offer remaining windows to glue next to a freshly snapped window"),
-    );
     t.insert(
         "snap_bar",
         KeySpec::bool(false, "show the top-edge layout bar when dragging a window to the top center"),
@@ -241,7 +235,6 @@ impl WmConfig {
             },
             workspaces: int("workspaces", 4) as u32,
             edge_snap: on("edge_snap"),
-            snap_assist: on("snap_assist"),
             snap_bar: on("snap_bar"),
             snap_layouts_hover: on("snap_layouts_hover"),
             snap_resize_adjacent: on("snap_resize_adjacent"),

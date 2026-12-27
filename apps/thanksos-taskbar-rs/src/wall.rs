@@ -29,11 +29,8 @@ const RESIDENT_THANKSOS_APPS: &[&str] = &[
     "thanksos-startmenu",
     "thanksos-search",
     "thanksos-search-ui",
-    "thanksos-snip",
     "thanksos-project",
     "thanksos-clipboard",
-    "thanksos-alttab",
-    "thanksos_alttab",
     "thanksos-osd",
     "thanksos-power",
     "thanksos-lockscreen",
@@ -44,7 +41,6 @@ const RESIDENT_THANKSOS_APPS: &[&str] = &[
     "thanksos-taskbar",
     "thanksos-filedialog",
     "thanksos-eventviewer",
-    "thanksos-tray",
 ];
 
 const RESIDENT_FLAGS: &[&str] = &[

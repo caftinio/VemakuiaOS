@@ -455,7 +455,6 @@ const ALIAS_AS_SETTING: &[&str] = &[
     "system-config-printer",
     "qt6ct",
     "qt5ct",
-    "thanksos-tray",
     "xfce4-about",
     "gnome-disks",
     "lightdm-gtk-greeter-settings",
@@ -567,17 +566,9 @@ fn settings_alias(binary: &str) -> Option<(Option<&'static str>, &'static str)> 
             Some("About your PC"),
             "system information version specs about",
         )),
-        "thanksos-tray" => Some((
-            Some("Notification Area Icons"),
-            "tray icons taskbar corner system icons",
-        )),
         "thanksos-taskmgr" => Some((
             None,
             "task manager processes performance taskmgr services startup app history resource monitor",
-        )),
-        "thanksos-terminal" => Some((
-            None,
-            "cmd command prompt console terminal shell bash cli prompt",
         )),
         "thanksos-explorer" => Some((
             None,
@@ -587,7 +578,6 @@ fn settings_alias(binary: &str) -> Option<(Option<&'static str>, &'static str)> 
             None,
             "settings control panel preferences system display audio network update",
         )),
-        "thanksos-snip" => Some((None, "snip snipping tool screenshot capture screen")),
         "thanksos-sound" => Some((None, "sound audio speakers volume mixer microphone mmsys")),
         "thanksos-diskmgmt" => Some((None, "disk management diskmgmt partition format volume drive")),
         "thanksos-services" => Some((None, "services services.msc systemd daemons")),

@@ -1064,8 +1064,6 @@ fn shell_restart_name(proc_name: &str, cmdline: &str) -> Option<&'static str> {
         ("thanksos-desktop", "desktop"),
         ("thanksos-startmenu", "startmenu"),
         ("thanksos-osd", "osd"),
-        ("thanksos-tray", "tray"),
-        ("thanksos-alttab", "alttab"),
         ("thanksos-clipboard", "clipboard"),
         ("thanksos-search", "search"),
     ] {

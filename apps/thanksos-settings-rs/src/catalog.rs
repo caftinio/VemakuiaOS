@@ -189,7 +189,6 @@ pub enum CustomKind {
     CursorLive,
     UsbTopologyLive,
     DisplayMultiMonitorSync,
-    IconPacks,
 }
 
 #[derive(Debug, Clone)]
@@ -380,7 +379,6 @@ pub const PAGES: &[PageDef] = &[
     PageDef { id: "storage", cat_id: "system", title: "Storage", icon: "page-storage", aliases: &["storagesense", "disks"], keywords: "disks drives space free used health smart shares storage sense cleanup", hidden_in_nav: false },
     PageDef { id: "clipboard", cat_id: "system", title: "Clipboard", icon: "page-clipboard", aliases: &[], keywords: "clipboard history win+v persistence pinned clear", hidden_in_nav: false },
     PageDef { id: "multitasking", cat_id: "system", title: "Multitasking", icon: "page-multitasking", aliases: &["snap", "tiling", "zones", "layouts"], keywords: "snap windows edge resize snap assist snap bar snap layouts glued seam resize power zones shift drag tiling gap magnet vertical stretch super z", hidden_in_nav: false },
-    PageDef { id: "alttab", cat_id: "system", title: "Alt+Tab switcher", icon: "page-alttab", aliases: &["alt-tab", "taskswitcher", "multitasking-alttab"], keywords: "alt tab task switcher window pictures thumbnails live fps", hidden_in_nav: false },
     PageDef { id: "about", cat_id: "system", title: "About", icon: "page-about", aliases: &[], keywords: "about pc version device name specs", hidden_in_nav: false },
 
     // --- Devices (8) ---
@@ -412,7 +410,6 @@ pub const PAGES: &[PageDef] = &[
     PageDef { id: "visual-effects", cat_id: "personalisation", title: "Visual effects", icon: "settings-personalisation", aliases: &["visualeffects", "performance-options"], keywords: "visual effects performance animations window physics springs rounded corners title bar buttons accent border live thumbnails dragging", hidden_in_nav: false },
     PageDef { id: "lockscreen", cat_id: "personalisation", title: "Lock screen", icon: "page-lockscreen", aliases: &["lock-screen", "personalization-lock"], keywords: "lock screen background picture slideshow sign-in clock idle timeout win+l", hidden_in_nav: false },
     PageDef { id: "fonts", cat_id: "personalisation", title: "Fonts", icon: "page-fonts", aliases: &["personalization-fonts", "cleartype", "font-smoothing"], keywords: "fonts font smoothing cleartype antialias hard pixels crisp text", hidden_in_nav: false },
-    PageDef { id: "icon-packs", cat_id: "personalisation", title: "Icon packs", icon: "page-colours", aliases: &["icons", "icon-theme", "icon-themes", "icon-pack"], keywords: "icon pack icon theme icons papirus numix download apply install remove reset taskbar start menu folders apps system", hidden_in_nav: false },
 
     // --- Apps (7) ---
     PageDef { id: "appsfeatures", cat_id: "apps", title: "Apps & features", icon: "settings-apps", aliases: &["apps", "apps-features", "optionalfeatures"], keywords: "apps features installed packages dpkg flatpak uninstall", hidden_in_nav: false },
@@ -829,13 +826,6 @@ pub fn build_page_items(page_id: &str, hw: &crate::sysdata::HardwareInfo) -> Vec
                     binding: SettingBinding::hook("taskbar", "config.json", "search.mode", "thanksos-taskbar", json!("icon")),
                 },
             ),
-            PageItem::base(
-                "tb.taskview",
-                "Show Task View button",
-                ItemKind::Toggle {
-                    binding: SettingBinding::hook("taskbar", "config.json", "taskview.shown", "thanksos-taskbar", json!(true)),
-                },
-            ),
             PageItem::base("tb.sys_clock", "Clock", ItemKind::Toggle { binding: SettingBinding::hook("taskbar", "config.json", "system_icons.clock", "thanksos-taskbar", json!(true)) }),
             PageItem::base("tb.sys_volume", "Volume", ItemKind::Toggle { binding: SettingBinding::hook("taskbar", "config.json", "system_icons.volume", "thanksos-taskbar", json!(true)) }),
             PageItem::base("tb.sys_network", "Network", ItemKind::Toggle { binding: SettingBinding::hook("taskbar", "config.json", "system_icons.network", "thanksos-taskbar", json!(true)) }),
@@ -923,11 +913,6 @@ pub fn build_page_items(page_id: &str, hw: &crate::sysdata::HardwareInfo) -> Vec
                     binding: SettingBinding::hook("taskbar", "config.json", "tray.show_all", "thanksos-taskbar", json!(false)),
                 },
             ),
-            PageItem::base(
-                "tb.tray_select",
-                "Select which icons appear on the taskbar",
-                ItemKind::Link { action: ItemAction::Spawn("thanksos-tray", &[]) },
-            ).desc("Manage individual notification area icons."),
             PageItem::base("tb.clock_hdr", "Clock and calendar", ItemKind::Header { desc: "" }),
             PageItem::base(
                 "tb.clock_sec",
@@ -1202,13 +1187,6 @@ pub fn build_page_items(page_id: &str, hw: &crate::sysdata::HardwareInfo) -> Vec
             .desc("Outline the window you are working in with your accent colour.")
             .kw("accent colour color border outline active focused window highlight"),
             PageItem::base("vfx.switch_hdr", "Switching windows", ItemKind::Header { desc: "" }),
-            PageItem::base(
-                "vfx.alttab_live",
-                "Live window thumbnails in Alt+Tab",
-                ItemKind::Toggle { binding: SettingBinding::hook("alttab", "config.json", "live", "thanksos-alttab", json!(true)) },
-            )
-            .desc("Pictures in the Alt+Tab panel keep moving while it is open. Off shows the last still picture of each window.")
-            .kw("alt tab live thumbnails previews pictures task switcher"),
             PageItem::base("vfx.more_hdr", "More effects", ItemKind::Header { desc: "" }),
             PageItem::base("vfx.background", "Live wallpapers & 3D Polyhedra", ItemKind::Link { action: ItemAction::OpenPage("background") })
                 .desc("Aurora Silk, Polyhedra, Midnight Rain and other live scenes; they pause on their own in games.")
@@ -1246,13 +1224,6 @@ pub fn build_page_items(page_id: &str, hw: &crate::sysdata::HardwareInfo) -> Vec
                 "Lock the PC after",
                 ItemKind::Number { min: 0, max: 720, step: 1, suffix: "min idle", binding: SettingBinding::hook("lockscreen", "config.json", "idle_minutes", "thanksos-lockscreen", json!(0)) },
             ).desc("0 = never. Lock now: Win+L."),
-        ],
-
-        "icon-packs" => vec![
-            PageItem::base("icons.packs", "Icon packs", ItemKind::Custom { kind: CustomKind::IconPacks })
-                .desc("Install an open icon pack and apply it to the whole desktop.")
-                .stored("~/.local/share/icons, ~/.config/thanksos/shell/icon-theme", "all running apps switch at once")
-                .kw("icon pack theme papirus numix install apply remove reset taskbar start menu folders apps system per-app"),
         ],
 
         "fonts" => vec![
@@ -1681,11 +1652,6 @@ pub fn build_page_items(page_id: &str, hw: &crate::sysdata::HardwareInfo) -> Vec
                 ItemKind::Toggle { binding: SettingBinding::hook("wm", "config.json", "edge_snap", "thanksos-wm", json!(true)) },
             ).desc("Drag a window to the left/right edge for halves, corners for quarters, or top edge to maximize."),
             PageItem::base(
-                "alttab.snap_assist",
-                "When I snap a window, show what I can glue next to it",
-                ItemKind::Toggle { binding: SettingBinding::hook("alttab", "config.json", "snap_assist", "thanksos-alttab", json!(true)) },
-            ).desc("Snap Assist: opens a live thumbnail picker in the remaining open slot(s) to glue another window with one click."),
-            PageItem::base(
                 "wm.snap_bar",
                 "Top-edge Snap Bar when dragging a window to the top center",
                 ItemKind::Toggle { binding: SettingBinding::hook("wm", "config.json", "snap_bar", "thanksos-wm", json!(false)) },
@@ -1745,21 +1711,7 @@ pub fn build_page_items(page_id: &str, hw: &crate::sysdata::HardwareInfo) -> Vec
                 "Keyboard shortcuts",
                 ItemKind::Value { text: "Super+Arrows: Snap  |  Super+Z: Layout Grid  |  Shift+Drag: Power Zones  |  Shift+Ctrl+Drag: Span Zones".into() },
             ),
-            PageItem::base("mt.alttab", "Alt+Tab switcher settings", ItemKind::Link { action: ItemAction::OpenPage("alttab") }),
             PageItem::base("mt.frames", "Window frames & spring physics", ItemKind::Link { action: ItemAction::OpenPage("window-frames") }),
-        ],
-
-        "alttab" => vec![
-            PageItem::base("at.hdr", "Alt+Tab switcher", ItemKind::Header { desc: "" }),
-            PageItem::base("alttab.delay", "Wait before the panel shows", ItemKind::Number { min: 0, max: 2000, step: 10, suffix: "ms", binding: SettingBinding::hook("alttab", "config.json", "show_delay_ms", "thanksos-alttab", json!(120)) })
-                .desc("A quicker tap switches without showing it; 0 = show at once."),
-            PageItem::base("alttab.live", "Live pictures while the panel is open", ItemKind::Toggle { binding: SettingBinding::hook("alttab", "config.json", "live", "thanksos-alttab", json!(true)) }),
-            PageItem::base("alttab.ws", "Show only windows of the current workspace", ItemKind::Toggle { binding: SettingBinding::hook("alttab", "config.json", "this_workspace_only", "thanksos-alttab", json!(false)) }),
-            PageItem::base("alttab.sticky", "Ctrl+Alt+Tab keeps the panel open until Enter, Esc or a click", ItemKind::Toggle { binding: SettingBinding::hook("alttab", "config.json", "sticky", "thanksos-alttab", json!(true)) }),
-            PageItem::base("alttab.advanced", "Advanced", ItemKind::Expander { desc: "Thumbnail height, FPS, and scale." }),
-            PageItem::base("alttab.thumb_h", "Picture height", ItemKind::Number { min: 48, max: 400, step: 4, suffix: "px", binding: SettingBinding::hook("alttab", "config.json", "thumb_height", "thanksos-alttab", json!(180)) }).under("alttab.advanced"),
-            PageItem::base("alttab.fps", "Live refreshes per second, per window", ItemKind::Number { min: 1, max: 60, step: 1, suffix: "fps", binding: SettingBinding::hook("alttab", "config.json", "live_fps", "thanksos-alttab", json!(15)) }).under("alttab.advanced"),
-            PageItem::base("alttab.snap", "Take a small picture of a window when it comes to the front", ItemKind::Toggle { binding: SettingBinding::hook("alttab", "config.json", "snapshot_on_focus", "thanksos-alttab", json!(true)) }).under("alttab.advanced"),
         ],
 
         "about" => vec![
@@ -2057,11 +2009,6 @@ pub fn build_page_items(page_id: &str, hw: &crate::sysdata::HardwareInfo) -> Vec
             PageItem::base("exp.open", "Open File Explorer", ItemKind::Link { action: ItemAction::Spawn("thanksos-explorer", &[]) }),
         ],
         "app-options" => vec![
-            PageItem::base("ao.snip_hdr", "Snip", ItemKind::Header { desc: "" }),
-            PageItem::base("ao.snip_delay", "Wait before every Print snip", ItemKind::Number { min: 0, max: 30, step: 1, suffix: "s", binding: SettingBinding::hook("snip", "settings.json", "default_delay", "thanksos-snip", json!(0)) }),
-            PageItem::base("ao.snip_png", "PNG quality", ItemKind::Number { min: 0, max: 100, step: 5, suffix: "", binding: SettingBinding::hook("snip", "settings.json", "png_quality", "thanksos-snip", json!(80)) }),
-            PageItem::base("ao.snip_marker", "Marker width in the editor", ItemKind::Number { min: 1, max: 20, step: 1, suffix: "px", binding: SettingBinding::hook("snip", "settings.json", "marker_width", "thanksos-snip", json!(4)) }),
-
             PageItem::base("ao.tm_hdr", "Task Manager", ItemKind::Header { desc: "White mode is under Personalisation > Colours." }),
             PageItem::base(
                 "ao.tm_tab",

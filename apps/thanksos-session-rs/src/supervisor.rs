@@ -574,7 +574,6 @@ const CORE: &[(&str, &str)] = &[
     ("thanksos-startmenu", "thanksos-startmenu --daemon"),
     ("thanksos-searchd", "thanksos-searchd"),
     ("thanksos-clipboard", "thanksos-clipboard --daemon"),
-    ("thanksos-alttab", "thanksos-alttab --daemon"),
     ("thanksos-osd", "thanksos-osd --daemon"),
     ("thanksos-lockscreen", "thanksos-lockscreen --daemon"),
     // Hands over to its own guarded unit and returns.

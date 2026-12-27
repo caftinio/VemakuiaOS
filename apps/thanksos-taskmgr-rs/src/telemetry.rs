@@ -2725,8 +2725,6 @@ impl Telemetry {
                     | "zsh"
                     | "fish"
                     | "xfce4-terminal"
-                    | "thanksos-terminal"
-                    | "thanksos-terminal-rs"
                     | "thanksos-startmenu"
                     | "thanksos-taskbar"
                     | "thanksos-desktop"
@@ -3986,7 +3984,6 @@ const THANKSOS_FALLBACK_TABLE: &[(&str, &str, &str)] = &[
     ("thanksos-explorer", "File Explorer", "thanksos-explorer"),
     ("thanksos-copydialog", "File Operations", "thanksos-explorer"),
     ("thanksos-settings", "Settings", "thanksos-settings"),
-    ("thanksos-terminal", "Terminal", "thanksos-terminal"),
     ("thanksos-diskmgmt", "Disk Management", "thanksos-diskmgmt"),
     ("thanksos-usbwriter", "USB Image Writer", "thanksos-diskmgmt"),
     ("thanksos-services", "Services", "thanksos-services"),
@@ -4000,9 +3997,7 @@ const THANKSOS_FALLBACK_TABLE: &[(&str, &str, &str)] = &[
     ("thanksos-network", "Network & Internet", "thanksos-network"),
     ("thanksos-netflyout", "Network Flyout", "thanksos-network"),
     ("thanksos-clipboard", "Clipboard", "thanksos-clipboard"),
-    ("thanksos-alttab", "Task Switcher", "thanksos-alttab"),
     ("thanksos-osd", "On-Screen Display", "thanksos-osd"),
-    ("thanksos-snip", "Snipping Tool", "thanksos-snip"),
     ("thanksos-devices", "Devices and Printers", "thanksos-devices"),
     ("thanksos-filedialog", "File Dialog", "thanksos-explorer"),
     ("thanksos-polkit-agent", "Authentication Agent", "thanksos-accounts"),
@@ -4017,17 +4012,13 @@ const THANKSOS_FALLBACK_TABLE: &[(&str, &str, &str)] = &[
     ("thanksos-hwsetup", "Hardware Setup", "thanksos-hwsetup"),
     ("thanksos-setup", "ThanksOS Setup", "system-software-install"),
     ("thanksos-taskbar", "Taskbar", "thanksos-taskbar"),
-    ("thanksos-tray", "System Tray", "thanksos-tray"),
     ("thanksos-desktop", "Desktop", "thanksos-desktop"),
     ("thanksos-startmenu", "Start Menu", "thanksos-startmenu"),
-    ("thanksos-edge-grab", "Edge Snap", "thanksos-settings"),
     ("thanksos-wm", "Window Manager", "thanksos-settings"),
-    ("thanksos-window-memory", "Window Memory", "thanksos-settings"),
     ("thanksos-fmproxy", "File Manager Proxy", "thanksos-explorer"),
     ("thanksos-powerd", "Power Service", "thanksos-power"),
     ("thanksos-lockscreend", "Lock Screen Service", "thanksos-lockscreen"),
     ("thanksos-network-agent", "Network Agent", "thanksos-network"),
-    ("thanksos-shell", "THANKSOS Shell", "thanksos-settings"),
     ("thanksos-sessiond", "Session Manager", "thanksos-settings"),
     ("thanksos-session", "Session Manager", "thanksos-settings"),
     ("thanksos-helperd", "System Helper Service", "thanksos-services"),

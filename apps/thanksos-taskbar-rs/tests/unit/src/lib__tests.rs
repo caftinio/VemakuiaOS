@@ -148,7 +148,6 @@
         let lay = compute_horizontal_layout(&cfg, 3840, 80, 2.0, 4, 0, false);
         assert_eq!(lay.start, [0, 0, 100, 80]);
         assert_eq!(lay.search, Some([100, 0, 96, 80]));
-        assert_eq!(lay.taskview, None, "no Task View button");
         assert_eq!(lay.peek, [3828, 0, 12, 80]);
         assert_eq!(lay.actioncenter, None, "no Action Center button");
         assert_eq!(lay.clock, Some([3672, 0, 156, 80]));

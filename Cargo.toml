@@ -3,7 +3,6 @@ resolver = "2"
 members = [
     # Shared core crates
     "crates/thanksos-common-rs",
-    "crates/thanksos-cap",
     "crates/thanksos-ui",
     "crates/thanksos-bootlogo",
     "crates/thanksos-btrfs-rs",
@@ -11,7 +10,6 @@ members = [
     "crates/thanksos-archive-core",
 
     # Display manager, session, window manager & boot
-    "apps/thanksos-icons-rs",
     "apps/thanksos-dm-rs",
     "apps/thanksos-greeter-rs",
     "apps/thanksos-session-rs",
@@ -21,19 +19,14 @@ members = [
     "apps/thanksos-bootctl-rs",
 
     # Desktop shell surfaces & background watchers
-    "apps/thanksos-shell-rs",
     "apps/thanksos-shell-bin",
     "apps/thanksos-desktop-rs",
     "apps/thanksos-taskbar-rs",
     "apps/thanksos-startmenu-rs",
     "apps/thanksos-search-ui-rs",
     "apps/thanksos-searchd-rs",
-    "apps/thanksos-alttab-rs",
     "apps/thanksos-osd-rs",
-    "apps/thanksos-tray-rs",
     "apps/thanksos-clipboard-rs",
-    "apps/thanksos-edge-grab-rs",
-    "apps/thanksos-window-memory-rs",
     "apps/thanksos-watchers-rs",
     "apps/thanksos-polkit-agent-rs",
     "apps/thanksos-network-agent-rs",
@@ -52,8 +45,6 @@ members = [
     "apps/thanksos-filedialog-rs",
     "apps/thanksos-archive-rs",
     "apps/thanksos-arcworker-rs",
-    "apps/thanksos-terminal-rs",
-    "apps/thanksos-snip-rs",
 
     # Admin tools, security, root helper & installer
     "apps/thanksos-helperd-rs",
@@ -100,9 +91,6 @@ opt-level = 3
 opt-level = 3
 
 [profile.release.package.thanksos-settings-rs]
-opt-level = 3
-
-[profile.release.package.thanksos-terminal-rs]
 opt-level = 3
 
 [profile.release.package.thanksos-common-rs]

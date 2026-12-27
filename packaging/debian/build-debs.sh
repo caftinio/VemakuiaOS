@@ -106,10 +106,8 @@ install -m 0755 "$BIN_DIR/thanksos-helperd" "$SHELL_STAGE/usr/libexec/thanksos/t
 install -m 0755 "$BIN_DIR/thanksos-snapshot" "$SHELL_STAGE/usr/libexec/thanksos/thanksos-snapshot"
 install -m 0755 "$BIN_DIR/thanksos-bootctl" "$SHELL_STAGE/usr/libexec/thanksos/thanksos-bootctl"
 install -m 0755 "$BIN_DIR/thanksos-splash" "$SHELL_STAGE/usr/libexec/thanksos/thanksos-splash"
-install -m 0755 "$BIN_DIR/thanksos-icons" "$SHELL_STAGE/usr/bin/thanksos-icons"
 
 "$BIN_DIR/thanksos-shell-bin" --install-symlinks "$SHELL_STAGE/usr/bin" --target /usr/lib/thanksos-os/thanksos-shell-bin
-cp -a "$REPO_ROOT/data/locales/"*.thanksoslang "$SHELL_STAGE/usr/share/thanksos/locales/"
 cp -a "$REPO_ROOT/data/settingsicons/"* "$SHELL_STAGE/usr/share/thanksos/settings/settingsicons/"
 
 install -m 0644 "$REPO_ROOT/apps/thanksos-archive-rs/data/thanksos-archive.desktop" "$SHELL_STAGE/usr/share/applications/"
@@ -194,7 +192,7 @@ cat > "$SHELL_STAGE/etc/environment.d/10-thanksos-ram.conf" <<'EOF'
 MALLOC_ARENA_MAX=2
 EOF
 
-for opt_svc in thanksos-searchd thanksos-clipboard thanksos-alttab; do
+for opt_svc in thanksos-searchd thanksos-clipboard; do
     cat > "$SHELL_STAGE/etc/skel/.config/autostart/${opt_svc}.desktop" <<EOF
 [Desktop Entry]
 Type=Application

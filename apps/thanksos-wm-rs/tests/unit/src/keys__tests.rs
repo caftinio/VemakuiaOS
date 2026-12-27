@@ -43,7 +43,6 @@ fn super_everyday_shortcuts_are_bound_cleanly_without_collisions() {
     assert_eq!(row("Super+Shift+M"), (XK_M, SUPER | SHIFT, "Super+Shift+M", Action::RestoreMinimizedAll));
     assert_eq!(row("Super+Home"), (XK_HOME, SUPER, "Super+Home", Action::MinimizeOthersToggle));
     assert_eq!(row("Super+Pause"), (XK_PAUSE, SUPER, "Super+Pause", Action::OpenSystemAbout));
-    assert_eq!(row("Super+Print"), (XK_PRINT, SUPER, "Super+Print", Action::QuickFullScreenshot));
 
     // Super+M and Super+Shift+M share a physical keycode but stay distinct by modifier mask,
     // while Super+Print never matches an unmodified Print press.
@@ -53,7 +52,6 @@ fn super_everyday_shortcuts_are_bound_cleanly_without_collisions() {
             (58, SUPER | SHIFT, Action::RestoreMinimizedAll),
             (110, SUPER, Action::MinimizeOthersToggle),
             (127, SUPER, Action::OpenSystemAbout),
-            (107, SUPER, Action::QuickFullScreenshot),
         ],
         ..Keys::default()
     };
@@ -67,9 +65,6 @@ fn super_everyday_shortcuts_are_bound_cleanly_without_collisions() {
     assert_eq!(keys.find(110, SUPER | SHIFT), None);
     assert_eq!(keys.find(127, SUPER), Some(Action::OpenSystemAbout));
     assert_eq!(keys.find(127, SUPER | LOCK), Some(Action::OpenSystemAbout));
-    assert_eq!(keys.find(107, SUPER), Some(Action::QuickFullScreenshot));
-    assert_eq!(keys.find(107, SUPER | NUM), Some(Action::QuickFullScreenshot));
-    assert_eq!(keys.find(107, 0), None);
 }
 
 #[test]

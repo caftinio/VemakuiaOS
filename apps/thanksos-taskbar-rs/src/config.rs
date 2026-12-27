@@ -75,15 +75,6 @@ pub fn startmenu_state_path() -> PathBuf {
     paths::runtime_dir().join("thanksos-startmenu.state")
 }
 
-pub fn taskview_state_path() -> PathBuf {
-    if let Ok(p) = env::var("THANKSOS_ALTTAB_TASKVIEW_STATE_FILE") {
-        if !p.is_empty() {
-            return PathBuf::from(p);
-        }
-    }
-    paths::runtime_dir().join("thanksos-alttab-taskview.state")
-}
-
 pub fn gamemode_state_path() -> PathBuf {
     paths::runtime_dir()
         .join("thanksos")
@@ -226,10 +217,6 @@ pub fn key_table() -> KeyTable {
     t.insert(
         "search.box_text",
         KeySpec::text("Type here to search", 80, true, "Search box placeholder text"),
-    );
-    t.insert(
-        "taskview.shown",
-        KeySpec::bool(true, "Show the Task View button next to Search"),
     );
     // Tasks
     t.insert(
@@ -693,8 +680,6 @@ pub struct TaskbarConfig {
     pub search_box_width: i32,
     pub search_box_text: String,
     pub search_icon_w: i32,
-    pub taskview_shown: bool,
-    pub taskview_w: i32,
     pub task_btn_w: i32,
     pub task_icon_size: i32,
     pub task_gap: i32,
@@ -1003,8 +988,6 @@ impl TaskbarConfig {
             search_box_width: get_i32("search.box_width", 220).clamp(120, 600),
             search_box_text: get_str("search.box_text", "Type here to search"),
             search_icon_w: default_search_w,
-            taskview_shown: false,
-            taskview_w: default_search_w,
             task_btn_w: default_btn_w,
             task_icon_size: default_ico,
             task_gap: default_gap,
@@ -1143,7 +1126,6 @@ pub fn switched_clock_items(current_items: &[String], target: &str) -> Vec<Strin
 pub struct BarLayout {
     pub start: [i32; 4],
     pub search: Option<[i32; 4]>,
-    pub taskview: Option<[i32; 4]>,
     pub grip_tasks: Option<[i32; 4]>,
     pub tasks_area: [i32; 4],
     pub task_rects: Vec<[i32; 4]>,
@@ -1377,11 +1359,6 @@ pub fn compute_horizontal_layout_ex(
         SearchMode::Icon => p(cfg.search_icon_w),
         SearchMode::Box => p(cfg.search_box_width),
     };
-    let tv_w = if cfg.taskview_shown {
-        p(cfg.taskview_w)
-    } else {
-        0
-    };
     let grip_w = if !cfg.locked { p(8) } else { 0 };
     let btn_w = p(cfg.task_btn_w);
     let gap = p(cfg.task_gap);
@@ -1390,7 +1367,7 @@ pub fn compute_horizontal_layout_ex(
     } else {
         (task_count as i32) * btn_w + ((task_count as i32) - 1) * gap
     };
-    let group_total_w = start_w + search_w + tv_w + grip_w + tasks_total_w;
+    let group_total_w = start_w + search_w + grip_w + tasks_total_w;
 
     let x0 = if cfg.effective_alignment() == BarAlign::Center {
         let centered = (bar_w - group_total_w) / 2;
@@ -1408,10 +1385,6 @@ pub fn compute_horizontal_layout_ex(
     if search_w > 0 {
         lay.search = Some([cx, 0, search_w, row_h]);
         cx += search_w;
-    }
-    if tv_w > 0 {
-        lay.taskview = Some([cx, 0, tv_w, row_h]);
-        cx += tv_w;
     }
     if grip_w > 0 {
         lay.grip_tasks = Some([cx, 0, grip_w, row_h]);
@@ -1556,11 +1529,6 @@ fn compute_vertical_layout(
         let sh = p(cfg.height_logical);
         lay.search = Some([0, cy, bar_w, sh]);
         cy += sh;
-    }
-    if cfg.taskview_shown {
-        let th = p(cfg.height_logical);
-        lay.taskview = Some([0, cy, bar_w, th]);
-        cy += th;
     }
     if !cfg.locked {
         let gh = p(8);

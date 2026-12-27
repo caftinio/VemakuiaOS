@@ -14,25 +14,23 @@ import sys
 CATEGORIES = [
     ("core-common", ["thanksos-common-rs"]),
     ("core-system", [
-        "thanksos-cap", "thanksos-ui", "thanksos-bootlogo",
+        "thanksos-ui", "thanksos-bootlogo",
         "thanksos-btrfs-rs", "thanksos-bpf", "thanksos-archive-core",
     ]),
     ("boot-and-login", [
         "thanksos-dm-rs", "thanksos-greeter-rs", "thanksos-lockscreen-rs",
-        "thanksos-splash-rs", "thanksos-bootctl-rs", "thanksos-icons-rs",
+        "thanksos-splash-rs", "thanksos-bootctl-rs",
     ]),
     ("session-and-wm", [
-        "thanksos-session-rs", "thanksos-wm-rs", "thanksos-alttab-rs",
-        "thanksos-osd-rs",
+        "thanksos-session-rs", "thanksos-wm-rs", "thanksos-osd-rs",
     ]),
     ("desktop-shell", [
-        "thanksos-shell-rs", "thanksos-shell-bin", "thanksos-desktop-rs",
+        "thanksos-shell-bin", "thanksos-desktop-rs",
         "thanksos-taskbar-rs", "thanksos-startmenu-rs",
         "thanksos-search-ui-rs", "thanksos-searchd-rs",
     ]),
     ("tray-clipboard-agents", [
-        "thanksos-tray-rs", "thanksos-clipboard-rs", "thanksos-edge-grab-rs",
-        "thanksos-window-memory-rs", "thanksos-watchers-rs",
+        "thanksos-clipboard-rs", "thanksos-watchers-rs",
         "thanksos-polkit-agent-rs", "thanksos-network-agent-rs",
     ]),
     ("settings", ["thanksos-settings-rs", "thanksos-hwsetup-rs"]),
@@ -45,7 +43,7 @@ CATEGORIES = [
         "thanksos-archive-rs", "thanksos-arcworker-rs",
     ]),
     ("user-apps", [
-        "thanksos-terminal-rs", "thanksos-snip-rs", "thanksos-taskmgr-rs",
+        "thanksos-taskmgr-rs",
     ]),
     ("admin-security", [
         "thanksos-helperd-rs", "thanksos-setup-rs", "thanksos-diskmgmt-rs",

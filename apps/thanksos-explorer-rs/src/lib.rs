@@ -2723,7 +2723,7 @@ fn iconify_window(conn: &RustConnection, root: Window, win: Window) {
 }
 
 fn open_terminal_in(dir: &Path) {
-    for bin in ["thanksos-terminal", "xfce4-terminal", "x-terminal-emulator", "kitty", "alacritty"] {
+    for bin in ["xfce4-terminal", "x-terminal-emulator", "kitty", "alacritty"] {
         if Command::new(bin)
             .current_dir(dir)
             .stdin(Stdio::null())
@@ -12039,7 +12039,7 @@ fn __thanksos_orig_main() {
                     "run_in_terminal" => {
                         if let Some(first) = tabs[active_tab].selected_entries().first() {
                             let dir = first.path.parent().unwrap_or(Path::new("/"));
-                            for bin in ["thanksos-terminal", "xfce4-terminal", "x-terminal-emulator"] {
+                            for bin in ["xfce4-terminal", "x-terminal-emulator"] {
                                 if Command::new(bin)
                                     .arg("-e")
                                     .arg(&first.path)

@@ -2449,11 +2449,6 @@ pub fn watched_paths_for_view(mode: ViewMode, page_items: &[PageItem]) -> Vec<Pa
         ViewMode::Page("start") => {
             push(sysdata::startmenu_cfg_path());
         }
-        ViewMode::Page("icon-packs") => {
-            push(thanksos_common_rs::icon_packs::status_file());
-            push(thanksos_common_rs::icon_loader::active_theme_pointer());
-            push(thanksos_common_rs::icon_packs::themes_dir());
-        }
         ViewMode::Page("colours") => {
             push(sysdata::taskbar_cfg_path());
             push(backends::frames_cfg_path());
@@ -5836,41 +5831,6 @@ fn apply_pin_fastest_sync_click(
 }
 
 fn handle_live_action(st: &mut AppState, act: &str) -> bool {
-    if let Some(name) = act.strip_prefix("icon_apply:") {
-        st.status_banner = match thanksos_common_rs::icon_packs::apply(name) {
-            Ok(()) => format!("Applied the {name} icon pack to the whole desktop."),
-            Err(e) => e,
-        };
-        return true;
-    }
-    if let Some(name) = act.strip_prefix("icon_remove:") {
-        st.status_banner = match thanksos_common_rs::icon_packs::remove(name) {
-            Ok(()) => format!("Removed the {name} icon pack."),
-            Err(e) => e,
-        };
-        return true;
-    }
-    if let Some(id) = act.strip_prefix("icon_install:") {
-        let id_s = id.to_string();
-        let shown = match id {
-            "papirus" => "Papirus",
-            "numix" => "Numix",
-            other => other,
-        };
-        st.status_banner =
-            format!("Downloading the {shown} icon pack in the background. It applies when ready.");
-        std::thread::spawn(move || {
-            let _ = thanksos_common_rs::icon_packs::install_preset(&id_s);
-        });
-        return true;
-    }
-    if act == "icon_reset" {
-        st.status_banner = match thanksos_common_rs::icon_packs::reset() {
-            Ok(()) => "Icon pack reset: the desktop uses the built-in icons.".into(),
-            Err(e) => e,
-        };
-        return true;
-    }
     if let Some(val_s) = act.strip_prefix("corner_radius_") {
         if let Ok(v) = val_s.parse::<i64>() {
             st.search_focused = false;

@@ -178,16 +178,6 @@ fn core_tool_alias_bonus(it: &CatalogItem, qf: &str) -> f64 {
             "провідник",
             "файли",
         ],
-        "thanksos-terminal" => &[
-            "terminal",
-            "term",
-            "cmd",
-            "console",
-            "shell",
-            "bash",
-            "cli",
-            "термінал",
-        ],
         _ => return 0.0,
     };
     if aliases.contains(&qf) {

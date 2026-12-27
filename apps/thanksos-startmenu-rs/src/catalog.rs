@@ -252,7 +252,6 @@ const THANKSOS_SYSTEM_IDS: &[&str] = &[
     "thanksos-startmenu-control-panel.desktop",
     "thanksos-explorer-this-pc.desktop",
     "thanksos-explorer.desktop",
-    "thanksos-terminal.desktop",
     "xfce4-terminal.desktop",
     "thanksos-devices.desktop",
 ];
@@ -1058,8 +1057,7 @@ pub fn ordered_home_apps_from(
 
     // 2. MORE backfill (terminal, settings, explorer, taskmgr). Each slot lists
     //    alternatives in preference order; the first installed one wins.
-    let more_ids: [&[&str]; 4] = [
-        &["thanksos-terminal.desktop"],
+    let more_ids: [&[&str]; 3] = [
         &["thanksos-settings.desktop"],
         &["thanksos-explorer.desktop"],
         &["thanksos-taskmgr.desktop"],
@@ -1434,7 +1432,7 @@ const EMBEDDED_CPANEL_JSON: &str = r#"{
     {"id": "users", "title": "User Accounts", "category": "users", "target": {"first": [{"app": "thanksos-accounts"}, {"settings": "signin"}]}, "aliases": ["accounts"]},
     {"id": "taskbar", "title": "Taskbar and Navigation", "category": "appearance", "target": {"settings": "taskbar"}, "aliases": []},
     {"id": "explorer", "title": "Explorer Options", "category": "appearance", "target": {"app": "thanksos-explorer", "args": ["--options", "general"]}, "aliases": ["folder options"]},
-    {"id": "tray", "title": "Notification Area Icons", "category": "appearance", "target": {"app": "thanksos-tray"}, "aliases": []},
+    {"id": "tray", "title": "Notification Area Icons", "category": "appearance", "target": {"settings": "taskbar"}, "aliases": []},
     {"id": "datetime", "title": "Date and Time", "category": "clock", "target": {"settings": "dateandtime"}, "aliases": ["clock", "time zone"]},
     {"id": "region", "title": "Region", "category": "clock", "target": {"settings": "region"}, "aliases": []},
     {"id": "ease", "title": "Ease of Access Center", "category": "ease", "target": {"settings": "a11y-vision"}, "aliases": ["accessibility"]}
@@ -2839,9 +2837,6 @@ pub fn merge_searchd_and_local(
 /// Terminal used to run `Terminal=true` entries: the THANKSOS terminal on a fresh install, the
 /// legacy desktop's terminal only when the THANKSOS one is missing from `PATH`.
 pub fn terminal_program() -> (String, &'static str) {
-    if let Some(p) = find_command("thanksos-terminal") {
-        return (p.to_string_lossy().to_string(), "--");
-    }
     ("xfce4-terminal".to_string(), "-x")
 }
 
