@@ -1359,6 +1359,20 @@ mod tests {
             .unwrap_or(0)
     }
 
+    /// Wait up to `ms` for `name` to have exactly `want` threads, then report the count.
+    /// A new thread sets its name (comm) shortly after spawn returns, so poll for it.
+    fn wait_threads_named(name: &str, want: usize, ms: u64) -> usize {
+        let mut n = 0;
+        for _ in 0..(ms / 10) {
+            n = threads_named(name);
+            if n == want {
+                return n;
+            }
+            thread::sleep(std::time::Duration::from_millis(10));
+        }
+        n
+    }
+
     #[test]
     fn test_signal_fanin_uses_one_thread_for_many_rules() {
         // Private throw-away bus on its own socket (never the real session/system bus).
@@ -1412,7 +1426,7 @@ mod tests {
             })
             .collect();
         let rx = spawn_signal_fanin(&conn, rules, "fanin9t").expect("subscribed");
-        assert_eq!(threads_named("fanin9t-signals"), 1, "one thread for all 9 rules");
+        assert_eq!(wait_threads_named("fanin9t-signals", 1, 2000), 1, "one thread for all 9 rules");
         // The pool-free connect never started zbus' immortal 500 ms `blocking-N` pool thread.
         assert_eq!(threads_named("blocking-1"), 0, "no blocking pool thread");
         // Unrelated signal (no rule matches) must not arrive; matching ones from any rule do.
