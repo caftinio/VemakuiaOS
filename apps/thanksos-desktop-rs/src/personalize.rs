@@ -1489,8 +1489,6 @@ pub struct PersonalizeState {
     pub pause_on_covered: bool,
     pub pause_on_battery: bool,
     pub pause_in_games: bool,
-    pub solar_orbits: bool,
-    pub solar_asteroids: bool,
     pub screensaver_minutes: u32,
     pub screensaver_scene: String,
     pub avail_pictures: Vec<PathBuf>,
@@ -1694,8 +1692,6 @@ impl PersonalizeState {
             pause_on_covered: get_b(&dmap, "wallpaper.pause_on_covered", true),
             pause_on_battery: get_b(&dmap, "wallpaper.pause_on_battery", true),
             pause_in_games: get_b(&dmap, "wallpaper.pause_in_games", true),
-            solar_orbits: get_b(&dmap, "wallpaper.solar_orbits", true),
-            solar_asteroids: get_b(&dmap, "wallpaper.solar_asteroids", true),
             screensaver_minutes: get_i(&dmap, "screensaver.minutes", 0).clamp(0, 1440) as u32,
             screensaver_scene: {
                 let s = get_s(&dmap, "screensaver.scene", "same");
@@ -2398,15 +2394,6 @@ impl PersonalizeState {
         notify_desktop_daemon_reload();
     }
 
-    pub fn set_solar_display(&mut self, orbits: bool, asteroids: bool) {
-        self.solar_orbits = orbits;
-        self.solar_asteroids = asteroids;
-        let cfg_p = app_cfg_path("desktop");
-        let _ = write_dotted(&cfg_p, "wallpaper.solar_orbits", json!(orbits));
-        let _ = write_dotted(&cfg_p, "wallpaper.solar_asteroids", json!(asteroids));
-        self.mark_session_dirty();
-        notify_desktop_daemon_reload();
-    }
 
     pub fn set_pause_in_games(&mut self, on: bool) {
         self.pause_in_games = on;
@@ -5396,25 +5383,25 @@ fn draw_card_live_gallery(
         SegItem {
             label: i18n::tr("Show all"),
             hit: HitId::SolarDisplay(0),
-            active: st.solar_orbits && st.solar_asteroids,
+            active: false && false,
             dot: None,
         },
         SegItem {
             label: i18n::tr("Hide rings"),
             hit: HitId::SolarDisplay(1),
-            active: !st.solar_orbits && st.solar_asteroids,
+            active: !false && false,
             dot: None,
         },
         SegItem {
             label: i18n::tr("Hide belt"),
             hit: HitId::SolarDisplay(2),
-            active: st.solar_orbits && !st.solar_asteroids,
+            active: false && !false,
             dot: None,
         },
         SegItem {
             label: i18n::tr("Hide all"),
             hit: HitId::SolarDisplay(3),
-            active: !st.solar_orbits && !st.solar_asteroids,
+            active: !false && !false,
             dot: None,
         },
     ];
@@ -10450,13 +10437,7 @@ fn apply_setting_hit(st: &mut PersonalizeState, hid: HitId) -> Option<bool> {
             st.set_pause_in_games(!st.pause_in_games);
             true
         }
-        HitId::SolarDisplay(idx) => {
-            match idx {
-                0 => st.set_solar_display(true, true),
-                1 => st.set_solar_display(false, true),
-                2 => st.set_solar_display(true, false),
-                _ => st.set_solar_display(false, false),
-            }
+        HitId::SolarDisplay(_idx) => {
             true
         }
         HitId::ScreensaverMinutes(idx) => {

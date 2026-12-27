@@ -542,8 +542,6 @@ struct DesktopConfig {
     pause_on_covered: bool,
     pause_on_battery: bool,
     pause_in_games: bool,
-    solar_orbits: bool,
-    solar_asteroids: bool,
     screensaver_minutes: u32,
     screensaver_scene: String,
     thumbnails: bool,
@@ -769,8 +767,6 @@ fn load_config() -> DesktopConfig {
         pause_on_covered: get_bool("wallpaper.pause_on_covered", true),
         pause_on_battery: get_bool("wallpaper.pause_on_battery", true),
         pause_in_games: get_bool("wallpaper.pause_in_games", true),
-        solar_orbits: false,
-        solar_asteroids: false,
         screensaver_minutes: get_i32("screensaver.minutes", 0).clamp(0, 1440) as u32,
         screensaver_scene: {
             let s = get_str("screensaver.scene", "same");
