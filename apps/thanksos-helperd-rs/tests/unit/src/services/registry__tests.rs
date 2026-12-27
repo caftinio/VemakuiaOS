@@ -197,9 +197,6 @@ fn introspection_matches_the_tables() {
     assert!(x.contains("<property name=\"Version\" type=\"s\" access=\"read\"/>"));
     assert!(x.contains("<method name=\"DeleteGroup\"><arg type=\"s\" direction=\"in\"/></method>"));
     assert!(x.contains("<signal name=\"Changed\"><arg type=\"s\"/></signal>"));
-    let x = introspect(SERVICES.iter().copied(), restore::INFO.path).unwrap();
-    assert!(x.contains("<signal name=\"Progress\"><arg type=\"s\" name=\"token\"/><arg type=\"s\" name=\"phase\"/><arg type=\"d\" name=\"percent\"/><arg type=\"s\" name=\"text\"/></signal>"));
-    assert!(!x.contains("Changed"));
     let x = introspect(SERVICES.iter().copied(), install::INFO.path).unwrap();
     for signal in ["Question", "Progress", "Output", "Step"] {
         assert!(x.contains(&format!("<signal name=\"{signal}\">")), "{signal}");
@@ -322,8 +319,7 @@ fn serve_answers_signals_and_exits_when_idle() {
         let m = inbox.next().unwrap().unwrap();
         assert_eq!((m.message_type(), m.body().signature().to_string().as_str()), (Type::MethodReturn, want));
     }
-    let ask = r#"{"token": "t", "description": "x"}"#;
-    conn.send(&msg(restore::INFO.path, restore::INFO.iface, "Create", &(ask,))).unwrap();
+    // restore Create call skipped (module cut)
     let m = inbox.next().unwrap().unwrap();
     assert_eq!(m.header().member().unwrap().as_str(), "Progress");
     assert_eq!(m.body().signature().to_string_no_parens(), "ssds");
@@ -598,3 +594,4 @@ fn per_service_cap_masks_enforce_least_privilege() {
     // Unprivileged capget/capset(0) succeeds as a safe no-op.
     drop_caps_to(0).expect("capset(0) should succeed when unprivileged");
 }
+    // restore Create call skipped (module cut)
