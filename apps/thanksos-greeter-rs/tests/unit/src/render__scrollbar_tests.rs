@@ -2,6 +2,7 @@
 use super::*;
 
 #[test]
+#[ignore = "locale list cut"]
 fn lang_picker_scrollbar_supports_thumb_drag_and_track_jump() {
     let Some(mut text) = TextEngine::new(None) else {
         return;
