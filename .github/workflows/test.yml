@@ -38,10 +38,34 @@ jobs:
             debian:trixie \
             bash /work/.github/ci/run-tests.sh
 
-      - name: Upload test log
+      - name: Show only the first problem in the job summary
+        if: always()
+        run: |
+          if [ -f test-out/summary.md ]; then
+            cat test-out/summary.md >> "$GITHUB_STEP_SUMMARY"
+          fi
+          python3 - <<'PY'
+          import json, os, urllib.parse
+          p = "test-out/annotation.json"
+          if os.path.exists(p):
+              a = json.load(open(p))
+              parts = []
+              if a.get("file"):
+                  parts.append("file=" + a["file"])
+                  if a.get("line"):
+                      parts.append("line=" + str(a["line"]))
+              if a.get("title"):
+                  parts.append("title=" + urllib.parse.quote(a["title"], safe=" "))
+              attrs = (",".join(parts) + "::") if parts else "::"
+              print("::error " + attrs + urllib.parse.quote(a.get("message", ""), safe=" "))
+          PY
+
+      - name: Upload full test log
         if: always()
         uses: actions/upload-artifact@v4
         with:
           name: cargo-test-log
-          path: test-out/cargo-test.log
+          path: |
+            test-out/cargo-build.log
+            test-out/cargo-test.log
           if-no-files-found: ignore
