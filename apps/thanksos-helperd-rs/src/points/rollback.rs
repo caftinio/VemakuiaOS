@@ -514,10 +514,7 @@ impl Points {
             Kind::Btrfs => {
                 let out = self.restore_btrfs(id, undo_id, policy, progress, log)?;
                 if out.result["ok"] == true {
-                    // The restored system starts normally: no failed-start counter, no one-time entry.
-                    if let Err(e) = crate::bootmenu::esp_reset(&self.cfg) {
-                        log(&format!("the boot counter could not be reset: {}", e.message));
-                    }
+                    // Boot counter reset skipped (bootmenu module cut).
                 }
                 Ok(out)
             }
