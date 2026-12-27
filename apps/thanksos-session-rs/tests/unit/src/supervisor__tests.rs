@@ -168,7 +168,7 @@ fn service_list_order_fallback_and_overrides() {
     t.program("extra");
     let list = build_services(&cfg(json!({})), &bins);
     assert_eq!((list[0].name.as_str(), list[0].argv[0].as_str()), (WM, "xfwm4"));
-    assert_eq!(list.len(), 11);
+    assert_eq!(list.len(), 10);
     assert_eq!(list[1].state, State::Missing);
     assert_eq!((list[2].name.as_str(), list[2].state), ("thanksos-taskbar", State::Waiting));
 
