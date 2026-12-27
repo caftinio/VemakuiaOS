@@ -2,7 +2,7 @@
 //! idle exit that D-Bus activation expects.
 
 use super::{
-    accounts, chargelimit, diskmgmt, firewall, gpu, hwsetup, install, locale, memory, restore,
+    accounts, chargelimit, diskmgmt, firewall, gpu, hwsetup, install, locale, memory,
     sysprop, Access, Bus, Event, Info, Reply, Service,
 };
 use crate::error::{HelperError, Kind};
@@ -35,7 +35,6 @@ pub const SERVICES: &[&Info] = &[
     &firewall::INFO,
     &sysprop::INFO,
     &install::INFO,
-    &restore::INFO,
     &accounts::INFO,
     &diskmgmt::INFO,
     &hwsetup::INFO,
@@ -56,7 +55,6 @@ pub fn create(which: &str, cfg: &Config, runner: Arc<dyn Runner>) -> Option<Vec<
                 "firewall" => Arc::new(firewall::Firewall::new(c, r)) as Arc<dyn Service>,
                 "sysprop" => Arc::new(sysprop::SysProp::new(c, r)),
                 "accounts" => Arc::new(accounts::Accounts::new(c, r)),
-                "restore" => Arc::new(restore::Restore::new(c, r)),
                 "install" => Arc::new(install::Install::new(c, r)),
                 "diskmgmt" => Arc::new(diskmgmt::DiskMgmt::new(c, r)),
                 "hwsetup" => Arc::new(hwsetup::HwSetup::new(c, r)),
@@ -773,7 +771,7 @@ pub fn service_cap_mask(key: &str) -> Option<u64> {
         "chargelimit" => Some(mask(&[DAC_OVERRIDE, SYS_PTRACE])),
         "locale" => Some(mask(&[DAC_OVERRIDE, CHOWN, FOWNER, SYS_PTRACE])),
         "memory" => Some(mask(&[DAC_OVERRIDE, SYS_PTRACE])),
-        "install" | "restore" | "all" => None,
+        "install" | "all" => None,
         _ => Some(0),
     }
 }

@@ -19,6 +19,7 @@ pub mod hash;
 pub mod kernels;
 pub mod ntfs;
 pub mod packages;
+pub mod points;
 pub mod polkit;
 pub mod runner;
 pub mod safety;
