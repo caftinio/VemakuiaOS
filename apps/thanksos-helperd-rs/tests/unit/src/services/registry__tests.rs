@@ -402,7 +402,7 @@ fn root_probes_are_rate_limited_and_the_gpu_query_needs_polkit() {
 fn shipped_activation_files_point_at_the_hardened_units() {
     macro_rules! bus_file {
         ($iface:literal) => {
-            ($iface, include_str!(concat!("../../data/dbus/io.github.thanksos.", $iface, ".service")))
+            ($iface, include_str!(concat!(env!("CARGO_MANIFEST_DIR"), "/data/dbus/io.github.thanksos.", $iface, ".service")))
         };
     }
     let files: &[(&str, &str)] = &[
