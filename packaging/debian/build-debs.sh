@@ -52,7 +52,7 @@ if [[ "$SKIP_BUILD" -eq 0 ]]; then
 fi
 
 BIN_DIR="$REPO_ROOT/target/release"
-for req in thanksos-shell-bin thanksos-wm thanksos-sessiond thanksos-dm thanksos-helperd thanksos-snapshot thanksos-setup thanksos-bootctl thanksos-splash; do
+for req in thanksos-shell-bin thanksos-wm thanksos-sessiond thanksos-dm thanksos-helperd thanksos-setup thanksos-bootctl thanksos-splash; do
     if [[ ! -x "$BIN_DIR/$req" ]]; then
         echo "error: expected binary missing: $BIN_DIR/$req" >&2
         exit 1
@@ -103,7 +103,6 @@ install -m 0755 "$BIN_DIR/thanksos-wm" "$SHELL_STAGE/usr/bin/thanksos-wm"
 install -m 0755 "$BIN_DIR/thanksos-sessiond" "$SHELL_STAGE/usr/bin/thanksos-sessiond"
 install -m 0755 "$BIN_DIR/thanksos-dm" "$SHELL_STAGE/usr/libexec/thanksos/thanksos-dm"
 install -m 0755 "$BIN_DIR/thanksos-helperd" "$SHELL_STAGE/usr/libexec/thanksos/thanksos-helperd"
-install -m 0755 "$BIN_DIR/thanksos-snapshot" "$SHELL_STAGE/usr/libexec/thanksos/thanksos-snapshot"
 install -m 0755 "$BIN_DIR/thanksos-bootctl" "$SHELL_STAGE/usr/libexec/thanksos/thanksos-bootctl"
 install -m 0755 "$BIN_DIR/thanksos-splash" "$SHELL_STAGE/usr/libexec/thanksos/thanksos-splash"
 

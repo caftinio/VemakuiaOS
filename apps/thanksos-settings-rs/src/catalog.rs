@@ -1188,9 +1188,6 @@ pub fn build_page_items(page_id: &str, hw: &crate::sysdata::HardwareInfo) -> Vec
             .kw("accent colour color border outline active focused window highlight"),
             PageItem::base("vfx.switch_hdr", "Switching windows", ItemKind::Header { desc: "" }),
             PageItem::base("vfx.more_hdr", "More effects", ItemKind::Header { desc: "" }),
-            PageItem::base("vfx.background", "Live wallpapers & 3D Polyhedra", ItemKind::Link { action: ItemAction::OpenPage("background") })
-                .desc("Aurora Silk, Polyhedra, Midnight Rain and other live scenes; they pause on their own in games.")
-                .kw("live wallpaper 3d polyhedra aurora animated background"),
             PageItem::base("vfx.fonts", "Font smoothing", ItemKind::Link { action: ItemAction::OpenPage("fonts") })
                 .desc("Crisp hard pixels or smooth anti-aliased text.")
                 .kw("font smoothing antialias crisp text"),
