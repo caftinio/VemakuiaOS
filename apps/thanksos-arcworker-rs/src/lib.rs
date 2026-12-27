@@ -293,13 +293,5 @@ pub fn __thanksos_applet_main() -> ExitCode {
 }
 
 #[cfg(test)]
-mod tests {
-    use super::*;
-
-    #[test]
-    fn no_landlock_means_no_job() {
-        assert!(matches!(sandbox_verdict(Ok(sandbox::Status::Unavailable)), Err(Error::Refused(_))));
-        assert!(matches!(sandbox_verdict(Err(io::Error::other("x"))), Err(Error::Refused(_))));
-        assert_eq!(sandbox_verdict(Ok(sandbox::Status::Enforced(6))).unwrap()["landlock"], 6);
-    }
-}
+#[path = "../tests/unit/src/lib__tests.rs"]
+mod tests;

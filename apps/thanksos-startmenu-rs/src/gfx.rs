@@ -783,10 +783,6 @@ pub fn draw_classic_magnifier(
 #[derive(Debug, Clone, Copy)]
 pub enum ModernGlyph {
     Search,
-    Grid,
-    Pc,
-    Downloads,
-    Documents,
     Settings,
     Power,
 }
@@ -819,18 +815,6 @@ pub fn draw_modern_glyph(
     let tf = tiny_skia::Transform::identity();
 
     match kind {
-        ModernGlyph::Grid => {
-            // 2x2 sharp 90-degree squares for Full-grid toggle
-            let m = ((s * 0.18) as i32).max(2);
-            let g = ((s * 0.12) as i32).max(2);
-            let sq = ((phys - 2 * m - g) / 2).max(2);
-            for r in 0..2 {
-                for c in 0..2 {
-                    surface.fill_rect(x + m + c * (sq + g), y + m + r * (sq + g), sq, sq, ink);
-                }
-            }
-            return;
-        }
         ModernGlyph::Search => {
             let cx = s * 0.44;
             let cy = s * 0.44;
@@ -842,58 +826,6 @@ pub fn draw_modern_glyph(
             pb.move_to(cx + r * 0.72, cy + r * 0.72);
             pb.line_to(s * 0.84, s * 0.84);
             if let Some(p) = pb.finish() {
-                pm.stroke_path(&p, &paint, &stroke, tf, None);
-            }
-        }
-        ModernGlyph::Pc => {
-            let mut pb = tiny_skia::PathBuilder::new();
-            pb.move_to(s * 0.14, s * 0.18);
-            pb.line_to(s * 0.86, s * 0.18);
-            pb.line_to(s * 0.86, s * 0.66);
-            pb.line_to(s * 0.14, s * 0.66);
-            pb.close();
-            if let Some(p) = pb.finish() {
-                pm.stroke_path(&p, &paint, &stroke, tf, None);
-            }
-            let mut st = tiny_skia::PathBuilder::new();
-            st.move_to(s * 0.50, s * 0.66);
-            st.line_to(s * 0.50, s * 0.82);
-            st.move_to(s * 0.30, s * 0.82);
-            st.line_to(s * 0.70, s * 0.82);
-            if let Some(p) = st.finish() {
-                pm.stroke_path(&p, &paint, &stroke, tf, None);
-            }
-        }
-        ModernGlyph::Downloads => {
-            let mut pb = tiny_skia::PathBuilder::new();
-            pb.move_to(s * 0.50, s * 0.16);
-            pb.line_to(s * 0.50, s * 0.64);
-            pb.move_to(s * 0.30, s * 0.46);
-            pb.line_to(s * 0.50, s * 0.66);
-            pb.line_to(s * 0.70, s * 0.46);
-            pb.move_to(s * 0.20, s * 0.82);
-            pb.line_to(s * 0.80, s * 0.82);
-            if let Some(p) = pb.finish() {
-                pm.stroke_path(&p, &paint, &stroke, tf, None);
-            }
-        }
-        ModernGlyph::Documents => {
-            let mut pb = tiny_skia::PathBuilder::new();
-            pb.move_to(s * 0.24, s * 0.16);
-            pb.line_to(s * 0.58, s * 0.16);
-            pb.line_to(s * 0.76, s * 0.34);
-            pb.line_to(s * 0.76, s * 0.84);
-            pb.line_to(s * 0.24, s * 0.84);
-            pb.close();
-            if let Some(p) = pb.finish() {
-                pm.stroke_path(&p, &paint, &stroke, tf, None);
-            }
-            let mut ln = tiny_skia::PathBuilder::new();
-            ln.move_to(s * 0.36, s * 0.50);
-            ln.line_to(s * 0.64, s * 0.50);
-            ln.move_to(s * 0.36, s * 0.66);
-            ln.line_to(s * 0.64, s * 0.66);
-            if let Some(p) = ln.finish() {
                 pm.stroke_path(&p, &paint, &stroke, tf, None);
             }
         }

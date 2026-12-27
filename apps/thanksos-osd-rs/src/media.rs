@@ -332,15 +332,5 @@ pub fn art_path(url: &str) -> Option<PathBuf> {
 }
 
 #[cfg(test)]
-mod tests {
-    use super::*;
-
-    #[test]
-    fn test_percent_decode_and_fallback_name() {
-        assert_eq!(percent_decode("/tmp/my%20cover.png"), "/tmp/my cover.png");
-        assert_eq!(
-            fallback_player_name("org.mpris.MediaPlayer2.mpv.instance123"),
-            "Mpv"
-        );
-    }
-}
+#[path = "../tests/unit/src/media__tests.rs"]
+mod tests;

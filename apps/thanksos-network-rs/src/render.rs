@@ -9312,18 +9312,5 @@ pub(crate) fn details_column_widths(avail: i32, scale: f32) -> [i32; 5] {
 }
 
 #[cfg(test)]
-mod details_tests {
-    use super::*;
-
-    #[test]
-    fn device_name_column_fills_the_table() {
-        // 200% scale, the 1840 px wide window: the table is about 1740 px wide.
-        let cw = details_column_widths(1740, 2.0);
-        assert_eq!(cw.iter().sum::<i32>(), 1740);
-        assert!(cw[2] > sc(210.0, 2.0));
-        // Narrow table: Device name shrinks but keeps a usable minimum.
-        let narrow = details_column_widths(500, 1.0);
-        assert_eq!(narrow[2], 120);
-        assert_eq!(narrow[0], 200);
-    }
-}
+#[path = "../tests/unit/src/render__details_tests.rs"]
+mod details_tests;

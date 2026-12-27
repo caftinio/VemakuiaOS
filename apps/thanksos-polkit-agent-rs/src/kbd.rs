@@ -337,16 +337,5 @@ impl Drop for KbdWatcher {
 }
 
 #[cfg(test)]
-mod tests {
-    use super::*;
-
-    #[test]
-    fn test_short_labels() {
-        assert_eq!(short_label("us"), "EN");
-        assert_eq!(short_label("gb"), "EN");
-        assert_eq!(short_label("ua"), "UA");
-        assert_eq!(short_label("de"), "DE");
-        assert_eq!(short_label("cz"), "CZ");
-        assert_eq!(short_label(""), "EN");
-    }
-}
+#[path = "../tests/unit/src/kbd__tests.rs"]
+mod tests;

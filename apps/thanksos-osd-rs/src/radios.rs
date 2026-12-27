@@ -231,12 +231,5 @@ pub fn set_mode(on: bool) -> Option<bool> {
 }
 
 #[cfg(test)]
-mod tests {
-    use super::*;
-
-    #[test]
-    fn test_decide_modes() {
-        assert_eq!(decide("toggle"), "toggle");
-        assert_eq!(decide("show"), "show");
-    }
-}
+#[path = "../tests/unit/src/radios__tests.rs"]
+mod tests;
