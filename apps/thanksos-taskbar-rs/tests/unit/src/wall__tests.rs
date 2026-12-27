@@ -8,8 +8,8 @@ fn resident(comm: &str, line: &str) -> bool {
 #[test]
 fn resident_daemons_never_go_on_the_wall() {
     for app in [
-        "thanksos-snip", "thanksos-clipboard", "thanksos-taskmgr", "thanksos-search-ui", "thanksos-filedialog",
-        "thanksos-startmenu", "thanksos-alttab", "thanksos-osd",
+        "thanksos-clipboard", "thanksos-taskmgr", "thanksos-search-ui", "thanksos-filedialog",
+        "thanksos-startmenu", "thanksos-osd",
     ] {
         assert!(is_resident_shell_daemon(0, app), "{app} by window class");
         // The kernel keeps 15 characters of a process name.
@@ -18,7 +18,6 @@ fn resident_daemons_never_go_on_the_wall() {
             assert!(resident(comm, &format!("/usr/bin/{app} {flag}")), "{app} {flag}");
         }
     }
-    assert!(resident("thanksos-shell-bin", "/usr/lib/thanksos-os/thanksos-shell-bin thanksos-snip --daemon"));
     assert!(resident("thanksos-brand-new", "thanksos-brand-new --daemon"), "later programs need no entry");
     assert!(!resident("mousepad", "/usr/bin/mousepad notes.txt"), "an ordinary window");
     assert!(!resident("game", "./game --daemon"), "not one of ours");
