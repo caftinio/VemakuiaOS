@@ -34,16 +34,27 @@ su builder -c '
   export LANG=C.UTF-8
   cd /work
   mkdir -p test-out
-  rm -f test-out/summary.md test-out/annotation.json test-out/cargo-build.log test-out/cargo-test.log
+  rm -f test-out/summary.md test-out/annotation.json test-out/cargo-build.log test-out/cargo-testbuild.log test-out/cargo-test.log
 
-  # Build all crates and test binaries. Stop on the first build error.
+  # Build all normal binaries. Some tests call the built debug binary.
+  # Stop on the first build error.
   set +e
-  cargo test --locked --workspace --no-run > test-out/cargo-build.log 2>&1
+  cargo build --locked --workspace > test-out/cargo-build.log 2>&1
   bst=$?
   set -e
   if [ "$bst" -ne 0 ]; then
     python3 .github/ci/summarize.py test-out/cargo-build.log build
     exit "$bst"
+  fi
+
+  # Build all test binaries. Stop on the first build error.
+  set +e
+  cargo test --locked --workspace --no-run > test-out/cargo-testbuild.log 2>&1
+  tst=$?
+  set -e
+  if [ "$tst" -ne 0 ]; then
+    python3 .github/ci/summarize.py test-out/cargo-testbuild.log build
+    exit "$tst"
   fi
 
   # Run all tests. Cargo stops after the first failing test binary.

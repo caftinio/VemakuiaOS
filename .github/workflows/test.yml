@@ -45,19 +45,23 @@ jobs:
             cat test-out/summary.md >> "$GITHUB_STEP_SUMMARY"
           fi
           python3 - <<'PY'
-          import json, os, urllib.parse
+          import json, os
+          def esc(s):
+              return s.replace("%", "%25").replace("\r", "%0D").replace("\n", "%0A")
+          def esc_prop(s):
+              return esc(s).replace(":", "%3A").replace(",", "%2C")
           p = "test-out/annotation.json"
           if os.path.exists(p):
               a = json.load(open(p))
               parts = []
               if a.get("file"):
-                  parts.append("file=" + a["file"])
+                  parts.append("file=" + esc_prop(a["file"]))
                   if a.get("line"):
-                      parts.append("line=" + str(a["line"]))
+                      parts.append("line=" + esc_prop(str(a["line"])))
               if a.get("title"):
-                  parts.append("title=" + urllib.parse.quote(a["title"], safe=" "))
+                  parts.append("title=" + esc_prop(a["title"]))
               attrs = (",".join(parts) + "::") if parts else "::"
-              print("::error " + attrs + urllib.parse.quote(a.get("message", ""), safe=" "))
+              print("::error " + attrs + esc(a.get("message", "")))
           PY
 
       - name: Upload full test log
@@ -67,5 +71,6 @@ jobs:
           name: cargo-test-log
           path: |
             test-out/cargo-build.log
+            test-out/cargo-testbuild.log
             test-out/cargo-test.log
           if-no-files-found: ignore
