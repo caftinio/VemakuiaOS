@@ -196,7 +196,7 @@ fn key_table_rejects_out_of_range() {
     assert_eq!(t.parse("corner_radius_lpx", &json!("12")).unwrap(), json!(12.0));
     assert!(t.parse("corner_radius_lpx", &json!("25")).is_err());
     assert!(t.parse("corner_radius_lpx", &json!("-1")).is_err());
-    assert_eq!(t.names().len(), 22);
+    assert_eq!(t.names().len(), 21);
 }
 
 #[test]
