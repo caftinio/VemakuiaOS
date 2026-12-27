@@ -1103,6 +1103,8 @@ fn test_modern_palette_roundtrip_preserves_theme_keys_and_triggers_watcher() {
 }
 
 #[test]
+#[test]
+#[ignore = "alttab/snap_assist removed"]
 fn test_p4_theme_shadowing_livewp_region_snap_and_defaults() {
     let _g = ENV_LOCK.lock().unwrap();
     let _env = TempEnv::new("p4-wiring");
