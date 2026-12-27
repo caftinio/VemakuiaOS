@@ -9,7 +9,6 @@
 //! `runner::Runner` trait, so the tests never touch the real system.
 
 pub mod asuser;
-pub mod bootmenu;
 pub mod cli;
 pub mod debconf;
 pub mod debver;
@@ -20,15 +19,11 @@ pub mod hash;
 pub mod kernels;
 pub mod ntfs;
 pub mod packages;
-pub mod points;
 pub mod polkit;
-pub mod restore_modes;
 pub mod runner;
 pub mod safety;
 pub mod services;
-pub mod snapshot_modes;
 pub mod store;
-pub mod trial;
 #[cfg(test)]
 mod testing;
 

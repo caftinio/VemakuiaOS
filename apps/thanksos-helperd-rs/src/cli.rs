@@ -13,14 +13,6 @@ thanksos-helperd: root helper of the ThanksOS system tools (started by the syste
   --list-services    the services in this binary
   --version          the version
 
-  restore point jobs (root only; started by systemd units and the package manager):
-  --restore-boot       carry out a scheduled restore (thanksos-restore-boot.service); nothing pending = exit 0
-  --restore-scheduled  a Scheduled restore point (thanksos-restore-scheduled.timer), when a schedule is chosen
-  --restore-apt-hook   a restore point before package changes (older hook files; thanksos-snapshot apt-plan does
-                       the same through /etc/apt/apt.conf.d/80-thanksos-btrfs-snapshot; list on stdin);
-                       always exits 0 so package changes are never stopped
-  --root DIR           with a restore job: a test system tree instead of / (never / itself)
-
   graphics card job (root only; started by thanksos-gpu-clocks.service):
   --gpu-boot-apply     set the kept clock policy again (/etc/thanksos/gpu-clocks.json, else the snappy
                        memory floor); on battery power or without an NVIDIA card nothing is done, exit 0
@@ -70,8 +62,7 @@ pub fn run(args: Vec<String>) -> i32 {
                 Some(d) => root = Some(d),
                 None => return usage("--root needs a full path"),
             },
-            "--status" | "--list-services" | "--version" | "--restore-boot" | "--restore-scheduled"
-            | "--restore-apt-hook" | "--gpu-boot-apply" | "--cpu-boot-apply" | "--chargelimit-boot"
+            "--status" | "--list-services" | "--version" | "--gpu-boot-apply" | "--cpu-boot-apply" | "--chargelimit-boot"
             | "--firewall-apply" | "--kernel-boot-ok" => {
                 if mode.is_some() {
                     return usage("only one of the modes at a time");
@@ -97,11 +88,7 @@ pub fn run(args: Vec<String>) -> i32 {
             _ => return usage(&format!("unknown option {a}")),
         }
     }
-    let job = mode.as_deref().is_some_and(|m| m.starts_with("--restore-"));
     if let Some(r) = root {
-        if !job {
-            return usage("--root only goes with a restore job");
-        }
         if std::fs::canonicalize(&r).map(|p| p == std::path::Path::new("/")).unwrap_or(true) {
             return usage("--root must be an existing test folder, never /");
         }
@@ -111,7 +98,6 @@ pub fn run(args: Vec<String>) -> i32 {
         cfg.state_base = d.into();
     }
     match (mode.as_deref(), service) {
-        (Some(m), None) if job => return restore_job(m, cfg),
         (Some("--gpu-boot-apply"), None) => return gpu_boot(cfg),
         (Some("--cpu-boot-apply"), None) => return cpu_boot(cfg),
         (Some("--chargelimit-boot"), None) => return chargelimit_boot(cfg),
@@ -128,57 +114,6 @@ pub fn run(args: Vec<String>) -> i32 {
         _ => return usage("--service cannot be combined with that option"),
     }
     0
-}
-
-/// The restore point jobs, with the real programs.
-fn restore_job(mode: &str, cfg: Config) -> i32 {
-    use crate::restore_modes::{Job, HOOK_INPUT_MAX};
-    use std::sync::Arc;
-    // Files and folders these jobs make are readable by the restore window.
-    // SAFETY: `umask` only sets this process's file mode mask.
-    unsafe { libc::umask(0o022) };
-    let apt = mode == "--restore-apt-hook";
-    let say: crate::restore_modes::Log = if apt {
-        Arc::new(|t: &str| eprintln!("{t}"))
-    } else {
-        Arc::new(|t: &str| println!("{t}"))
-    };
-    let job = Job {
-        disk: crate::points::real_disk(&cfg),
-        cfg,
-        runner: Arc::new(crate::runner::SystemRunner),
-        env: std::env::vars().collect(),
-        // SAFETY: `geteuid` has no preconditions.
-        euid: unsafe { libc::geteuid() },
-        log: say,
-    };
-    match mode {
-        "--restore-boot" => job.boot(),
-        "--restore-scheduled" => match job.scheduled() {
-            Ok(m) => {
-                println!("scheduled restore point {}", m["id"].as_str().unwrap_or(""));
-                0
-            }
-            Err(why) => {
-                println!("no scheduled point: {why}");
-                // Only a refused job is an error; "nothing to do" is not.
-                if why.starts_with("refused") { 3 } else { 0 }
-            }
-        },
-        _ => {
-            // The package manager must never fail because of a restore point.
-            let run = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
-                use std::io::Read;
-                let mut buf = Vec::new();
-                let _ = std::io::stdin().lock().take(HOOK_INPUT_MAX as u64).read_to_end(&mut buf);
-                let _ = job.apt_hook(&String::from_utf8_lossy(&buf));
-            }));
-            if run.is_err() {
-                eprintln!("ThanksOS: no restore point made (internal error)");
-            }
-            0
-        }
-    }
 }
 
 /// The boot-time clock policy, with the real card tool. Never fails the start of the computer: only a
@@ -226,16 +161,6 @@ fn kernel_boot_ok(cfg: &Config) -> i32 {
     if unsafe { libc::geteuid() } != 0 {
         eprintln!("thanksos-helperd: --kernel-boot-ok runs as root, started by thanksos-kernel-ok.service");
         return 3;
-    }
-    // The same check that blesses a start for the boot menu: a desktop (or login screen) that is
-    // really up, not just a reached target while the display server crash-loops.
-    let snap = crate::snapshot_modes::Snap::system(cfg);
-    match snap.health() {
-        crate::snapshot_modes::Health::Good => {}
-        crate::snapshot_modes::Health::NotYet(why) | crate::snapshot_modes::Health::Unknown(why) => {
-            eprintln!("thanksos-helperd: the kernel is not recorded as good (yet): {why}");
-            return 1;
-        }
     }
     kernel_boot_record(cfg)
 }

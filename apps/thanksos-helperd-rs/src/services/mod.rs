@@ -11,7 +11,6 @@ pub mod install;
 pub mod locale;
 pub mod memory;
 pub mod registry;
-pub mod restore;
 pub mod sysprop;
 
 use crate::error::{HelperError, Kind, Result};

@@ -15,10 +15,6 @@ path = "src/lib.rs"
 name = "thanksos-helperd"
 path = "src/main.rs"
 
-[[bin]]
-name = "thanksos-snapshot"
-path = "src/bin/thanksos-snapshot.rs"
-
 [dependencies]
 libc.workspace = true
 thanksos-btrfs-rs = { path = "../../crates/thanksos-btrfs-rs" }

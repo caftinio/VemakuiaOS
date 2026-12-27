@@ -379,9 +379,6 @@ impl Install {
         if let Some(p) = &socket {
             env.extend([("DEBIAN_FRONTEND", "passthrough"), ("DEBCONF_PIPE", p.as_str())]);
         }
-        if let Some(k) = &s.kernel_override {
-            env.push((crate::snapshot_modes::KERNEL_OVERRIDE_ENV, k.as_str()));
-        }
         let (mut tail, mut said) = (Vec::new(), Vec::new());
         let (done, last) = (AtomicBool::new(false), Mutex::new(Instant::now()));
         let began = Instant::now();
@@ -668,8 +665,7 @@ impl Install {
         // Parallel download of the packages (verified against the signed index) before the real run.
         let mut prefetched = None;
         if crate::fetch::OPS.contains(&change.op.as_str()) && !s.cancelled() {
-            let game = crate::restore_modes::gamemode_on(&self.cfg);
-            if let Some(fs) = crate::fetch::Settings::from(&self.auto_settings(), r.download.as_ref(), game) {
+            if let Some(fs) = crate::fetch::Settings::from(&self.auto_settings(), r.download.as_ref(), false) {
                 match self.prefetch(&s, &change, &plan, &fs) {
                     Ok(Some(rep)) if rep.cancelled => {
                         set.as_ref().and_then(|v| v["id"].as_str()).map(|id| self.apt.delete_set(id));
