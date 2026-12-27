@@ -262,7 +262,7 @@ fn test_window_scale_live_switch_preserves_filter_and_recomputes_layout() {
         assert_eq!(lay.cards.len(), 1);
     }
     let src = include_str!(concat!(env!("CARGO_MANIFEST_DIR"), "/src/lib.rs"));
-    let code = src.split("\n#[cfg(test)]").next().unwrap();
+    let code = src.split("\n#[cfg(test)]\n#[path = ").next().unwrap();
     assert!(code.contains("WindowScale::attach(&conn, root, pop_win, scale_cell.get())"));
     assert!(code.contains("win_scale.on_event(&conn, &ev)"));
     let _ = fs::remove_dir_all(&dir);

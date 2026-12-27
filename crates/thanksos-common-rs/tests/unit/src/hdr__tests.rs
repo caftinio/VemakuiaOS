@@ -115,7 +115,7 @@ fn capability_lines_are_honest() {
 #[test]
 fn nothing_here_runs_or_opens_devices() {
     let src = include_str!(concat!(env!("CARGO_MANIFEST_DIR"), "/src/hdr.rs"));
-    let code = src.split("#[cfg(test)]").next().unwrap();
+    let code = src.split("#[cfg(test)]\n#[path = ").next().unwrap();
     for banned in ["Command::new", "std::process", "/dev/", "x11rb", "OpenOptions", "libc::"] {
         assert!(!code.contains(banned), "{banned}");
     }

@@ -95,7 +95,7 @@ fn primary_monitor_period_accepts_any_sane_rate() {
     assert_eq!(sane_monitor_period(display_hz::mode_period_ns(&mode(25_175_000, 800, 525, ds))), Some(33_366_435));
     assert_eq!(sane_monitor_period(display_hz::mode_period_ns(&mode(74_250_000, 2200, 1125, il))), Some(16_666_667));
     let src = include_str!(concat!(env!("CARGO_MANIFEST_DIR"), "/src/lib.rs"));
-    let body = src.split("#[cfg(test)]").next().unwrap();
+    let body = src.split("#[cfg(test)]\n#[path = ").next().unwrap();
     assert!(!body.contains("(24..=MAX_LIVE_FPS).contains(&hz)"), "no product ceiling on detection");
 }
 
@@ -262,7 +262,7 @@ fn phase_clock_does_not_drift_at_4000_hz() {
     assert_eq!(PhaseClock::default().get(), 0.0);
     // Every animation path advances the shared f64 clock.
     let src = include_str!(concat!(env!("CARGO_MANIFEST_DIR"), "/src/lib.rs"));
-    let body = src.split("#[cfg(test)]").next().unwrap();
+    let body = src.split("#[cfg(test)]\n#[path = ").next().unwrap();
     assert!(!body.contains("% 1000.0"), "no f32 phase accumulation left");
     assert!(body.contains("phase: &'a mut PhaseClock"));
 }
@@ -270,7 +270,7 @@ fn phase_clock_does_not_drift_at_4000_hz() {
 #[test]
 fn refresh_rate_is_reread_on_every_randr_change() {
     let src = include_str!(concat!(env!("CARGO_MANIFEST_DIR"), "/src/lib.rs"));
-    let body = src.split("#[cfg(test)]").next().unwrap();
+    let body = src.split("#[cfg(test)]\n#[path = ").next().unwrap();
     let block = &body[body.find("        if need_screen_resize {").expect("resize block")..];
     let refresh = block.find("vblank.refresh_hz()").expect("refresh_hz in the resize block");
     let size = block.find("new_w != scr_w").expect("size check");
@@ -302,7 +302,7 @@ fn open_context_menu_ticks_live_wallpaper_at_its_frame_rate() {
 
     // Both desktop menus (right click and the Menu key) go through the ticking popup.
     let src = include_str!(concat!(env!("CARGO_MANIFEST_DIR"), "/src/lib.rs"));
-    let body = src.split("#[cfg(test)]").next().unwrap();
+    let body = src.split("#[cfg(test)]\n#[path = ").next().unwrap();
     assert_eq!(body.matches("show_desktop_menu!(").count(), 2);
     assert!(!body.contains("context_menu::show_context_menu_with_expose("));
     assert!(body.contains("context_menu::show_popup_with_tick_interval("));

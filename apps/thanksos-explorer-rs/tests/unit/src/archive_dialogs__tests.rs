@@ -205,7 +205,7 @@ fn archive_dialogs_labels_fit_in_en_and_uk() {
 #[test]
 fn archive_dialogs_text_is_ukrainian() {
     let src = include_str!(concat!(env!("CARGO_MANIFEST_DIR"), "/src/archive_dialogs.rs"));
-    let code = src.split("#[cfg(test)]").next().unwrap();
+    let code = src.split("#[cfg(test)]\n#[path = ").next().unwrap();
     let mut pairs = 0;
     for chunk in code.split("tl_in(loc, \"").skip(1) {
         let mut it = chunk.splitn(3, "\", \"");

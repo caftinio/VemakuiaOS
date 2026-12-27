@@ -152,7 +152,7 @@ fn normalize_live_dirty_forces_full_when_non_incremental_and_clamps_bounds() {
 #[test]
 fn shm_sync_invariants_cover_every_present_and_write_path_in_lib() {
     let src = include_str!(concat!(env!("CARGO_MANIFEST_DIR"), "/src/lib.rs"));
-    let body = src.split("#[cfg(test)]").next().unwrap();
+    let body = src.split("#[cfg(test)]\n#[path = ").next().unwrap();
 
     // Only `ShmSurface::present_rect` callers allowed in `body` are `present_dirty`,
     // `present_rect_tracked`, and `present_band_synced` (which immediately calls `conn.sync()`).

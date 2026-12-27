@@ -1201,7 +1201,7 @@
             assert_eq!(ui.top_view, PaneView::Volumes);
         }
         let src = include_str!(concat!(env!("CARGO_MANIFEST_DIR"), "/src/lib.rs"));
-        let code = src.split("#[cfg(test)]").next().unwrap();
+        let code = src.split("#[cfg(test)]\n#[path = ").next().unwrap();
         assert!(code.contains("WindowScale::attach(&conn, zwin.root, zwin.window, scale)"));
         assert!(code.contains("win_scale.on_event(&conn, &ev)"));
         let wsrc = include_str!(concat!(env!("CARGO_MANIFEST_DIR"), "/src/usbwriter.rs"));

@@ -545,7 +545,7 @@ fn test_scale_change_rerenders_cleanly_and_preserves_directory_state() {
         assert_eq!(st.name_input.text, "alpha.txt");
     }
     let src = include_str!(concat!(env!("CARGO_MANIFEST_DIR"), "/src/ui.rs"));
-    let code = src.split("\n#[cfg(test)]").next().unwrap();
+    let code = src.split("\n#[cfg(test)]\n#[path = ").next().unwrap();
     assert!(code.contains("WindowScale::attach(&conn, root, win, scale)"));
     assert!(code.contains("win_scale.on_event(&conn, &ev)"));
     let _ = fs::remove_dir_all(&dir);

@@ -139,7 +139,7 @@ fn scale_change_renders_crisp_across_scales_and_preserves_tab_state() {
         assert_eq!(ui.search_text, "thanksos");
     }
     let src = include_str!(concat!(env!("CARGO_MANIFEST_DIR"), "/src/lib.rs"));
-    let code = src.split("\n#[cfg(test)]").next().unwrap();
+    let code = src.split("\n#[cfg(test)]\n#[path = ").next().unwrap();
     assert!(code.contains("WindowScale::attach(&conn, root, win, scale)"));
     assert!(code.contains("x.win_scale.on_event(&x.conn, &ev)"));
 }

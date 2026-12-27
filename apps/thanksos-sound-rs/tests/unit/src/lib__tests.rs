@@ -505,7 +505,7 @@ fn test_every_ui_literal_has_ukrainian() {
     let mut checked = 0;
     for (file, src) in SOURCES {
         // Only the program's own text, not the tests.
-        let src = src.split("\n#[cfg(test)]").next().unwrap_or(src);
+        let src = src.split("\n#[cfg(test)]\n#[path = ").next().unwrap_or(src);
         for (en, _) in literal_args(src, "tr_sound(", false) {
             checked += 1;
             if !same.contains(&en.as_str()) {
@@ -708,7 +708,7 @@ fn scale_change_renders_crisp_and_preserves_tab_state() {
     }
     state.tab = MainTab::Playback;
     let src = include_str!(concat!(env!("CARGO_MANIFEST_DIR"), "/src/lib.rs"));
-    let code = src.split("#[cfg(test)]").next().unwrap();
+    let code = src.split("#[cfg(test)]\n#[path = ").next().unwrap();
     assert!(code.contains("WindowScale::attach(&conn, root, main_win, scale)"));
     assert!(code.contains("self.main_win_scale.on_event(&self.conn, &ev)"));
 }

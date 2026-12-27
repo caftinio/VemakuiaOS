@@ -231,7 +231,7 @@ fn scale_change_renders_crisp_and_preserves_mode() {
         assert_eq!(app.mode, ViewMode::Cpl);
     }
     let src = include_str!(concat!(env!("CARGO_MANIFEST_DIR"), "/src/ui.rs"));
-    let code = src.split("#[cfg(test)]").next().unwrap();
+    let code = src.split("#[cfg(test)]\n#[path = ").next().unwrap();
     assert!(code.contains("WindowScale::attach(&conn, win.root, win.window, scale)"));
     assert!(code.contains("win_scale.on_event(&conn, &ev)"));
 }

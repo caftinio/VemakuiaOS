@@ -5668,7 +5668,7 @@
             assert_eq!(tabs[0].loc, Location::Dir(dir.clone()));
         }
         let src = include_str!(concat!(env!("CARGO_MANIFEST_DIR"), "/src/lib.rs"));
-        let code = src.split("\n#[cfg(test)]").next().unwrap();
+        let code = src.split("\n#[cfg(test)]\n#[path = ").next().unwrap();
         assert!(code.contains("WindowScale::attach(&conn, root, win, scale)"));
         assert!(code.contains("win_scale.on_event(&conn, &ev)"));
     }

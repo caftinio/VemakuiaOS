@@ -110,7 +110,7 @@ fn the_wm_never_writes_randr() {
         "randr_create_mode",
     ];
     for src in sources {
-        let code = src.split("#[cfg(test)]").next().unwrap();
+        let code = src.split("#[cfg(test)]\n#[path = ").next().unwrap();
         for b in banned {
             assert!(!code.contains(b), "{b} in WM code");
         }

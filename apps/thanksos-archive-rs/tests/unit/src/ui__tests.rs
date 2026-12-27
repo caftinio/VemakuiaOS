@@ -53,7 +53,7 @@ fn viewer_text_is_ukrainian() {
     let mut pairs = 0;
     for src in [include_str!(concat!(env!("CARGO_MANIFEST_DIR"), "/src/ui.rs")), include_str!(concat!(env!("CARGO_MANIFEST_DIR"), "/src/model.rs")), include_str!(concat!(env!("CARGO_MANIFEST_DIR"), "/src/lib.rs")), include_str!(concat!(env!("CARGO_MANIFEST_DIR"), "/src/layout.rs"))] {
         assert!(!russian(src));
-        let code = src.split("#[cfg(test)]").next().unwrap();
+        let code = src.split("#[cfg(test)]\n#[path = ").next().unwrap();
         for chunk in code.split("tl(\"").skip(1).chain(code.split("tl_in(loc, \"").skip(1)) {
             let mut it = chunk.splitn(3, "\", \"");
             let (Some(_), Some(rest)) = (it.next(), it.next()) else { continue };

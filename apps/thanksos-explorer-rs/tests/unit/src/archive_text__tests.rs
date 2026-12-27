@@ -114,7 +114,7 @@ fn archive_text_covers_every_worker_and_core_error() {
     let mut seen = 0;
     let mut missing = Vec::new();
     for src in sources {
-        let src = src.split("#[cfg(test)]").next().unwrap_or(src);
+        let src = src.split("#[cfg(test)]\n#[path = ").next().unwrap_or(src);
         for marker in ["Error::Refused(", "Error::Damaged(", "Error::Unsupported(", "return Err(\"", "refuse(\""] {
             for (at, _) in src.match_indices(marker) {
                 let after = &src[at + marker.len()..];

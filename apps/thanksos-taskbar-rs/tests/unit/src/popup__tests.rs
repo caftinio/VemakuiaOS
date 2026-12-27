@@ -1779,7 +1779,7 @@ fn test_every_ui_literal_has_ukrainian_and_no_russian() {
     let mut checked = 0;
     for (file, src) in TASKBAR_SOURCES {
         // The program's own text only, not its tests.
-        let code = src.split("\n#[cfg(test)]").next().unwrap_or(src);
+        let code = src.split("\n#[cfg(test)]\n#[path = ").next().unwrap_or(src);
         for (en, _) in literal_args(code, "i18n::tr(", false) {
             checked += 1;
             assert_ne!(i18n::tr_dyn_locale("uk", &en), en.as_str(), "{file}: tr({en:?}) has no Ukrainian");

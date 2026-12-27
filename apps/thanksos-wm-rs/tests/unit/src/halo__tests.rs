@@ -180,9 +180,9 @@ fn z_order_multi_window_strip_clipping_and_coord_translation_are_exact() {
 
 #[test]
 fn zero_get_image_root_and_fullscreen_epoch_teardown_contract() {
-    let halo_src = include_str!(concat!(env!("CARGO_MANIFEST_DIR"), "/src/halo.rs")).split("#[cfg(test)]").next().unwrap();
-    let wm_src = include_str!(concat!(env!("CARGO_MANIFEST_DIR"), "/src/wm.rs")).split("#[cfg(test)]").next().unwrap();
-    let frame_src = include_str!(concat!(env!("CARGO_MANIFEST_DIR"), "/src/frame.rs")).split("#[cfg(test)]").next().unwrap();
+    let halo_src = include_str!(concat!(env!("CARGO_MANIFEST_DIR"), "/src/halo.rs")).split("#[cfg(test)]\n#[path = ").next().unwrap();
+    let wm_src = include_str!(concat!(env!("CARGO_MANIFEST_DIR"), "/src/wm.rs")).split("#[cfg(test)]\n#[path = ").next().unwrap();
+    let frame_src = include_str!(concat!(env!("CARGO_MANIFEST_DIR"), "/src/frame.rs")).split("#[cfg(test)]\n#[path = ").next().unwrap();
     // Only capture_corner_backdrops in halo.rs calls get_image, strictly on private dst_pm.
     assert_eq!(halo_src.matches("get_image(").count(), 1);
     assert!(halo_src.contains("dst_pm,\n                0,"));
