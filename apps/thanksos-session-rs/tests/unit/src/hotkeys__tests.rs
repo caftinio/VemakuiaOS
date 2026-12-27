@@ -53,7 +53,6 @@
             "thanksos-lockscreen --quit",
             "thanksos-cad --show",
             "thanksos-cad --quit",
-            "thanksos-terminal",
             "sh -c thanksos-cad",
             "env A=b thanksos-cad --show",
         ] {
@@ -192,7 +191,6 @@
         for (accel, command) in [
             ("<Super>period", "thanksos-clipboard --emoji"),
             ("<Super>semicolon", "thanksos-clipboard --emoji"),
-            ("<Primary><Alt>t", "thanksos-terminal"),
             ("<Super>i", "thanksos-settings"),
         ] {
             assert!(list.iter().any(|h| h.accel == accel && h.command == command), "{accel} -> {command}");
@@ -202,7 +200,7 @@
     #[test]
     fn defaults_never_include_retired_overlay_or_capture() {
         let list = default_hotkeys();
-        assert_eq!(list.len(), 29, "the list a new account gets");
+        assert_eq!(list.len(), 28, "the list a new account gets");
         assert!(list.iter().all(|h| !h.command.contains("thanksos-overlay") && !h.command.contains("thanksos-capture-ctl")));
         let combos: Vec<Accel> = list.iter().map(|h| Accel::parse(&h.accel).unwrap()).collect();
         for (i, a) in combos.iter().enumerate() {
