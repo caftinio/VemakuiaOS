@@ -3589,9 +3589,7 @@ pub fn loc_units(s: String) -> String {
 }
 
 /// Legacy helper kept for source compatibility; returns the input unchanged.
-pub fn units_uk(s: &str) -> String {
-    s.to_string()
-}
+
 
 pub fn fmt_bytes(b: f64, decimals: usize) -> String {
     const KB: f64 = 1024.0;

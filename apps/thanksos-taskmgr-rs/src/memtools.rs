@@ -174,42 +174,8 @@ const STRINGS: &[(Str, &str)] = &[
     (Str::ServiceHost, "Service Host: {name}"),
 ];
 
-/// `(English, Ukrainian)` templates of the "Analyze wait chain" texts the telemetry builds in
-/// English (`{x}` / `{y}` = kernel names, fds, paths that stay as they are). First match wins,
-/// so a longer fixed text comes before a template that would also match it.
-const WAIT_CHAIN: &[&str] = &[];
-
-/// The parts of `s` that fill the `{x}` / `{y}` holes of `tpl`, if `s` has its shape.
-fn match_template<'a>(tpl: &str, s: &'a str) -> Option<Vec<&'a str>> {
-    let mut lits: Vec<&str> = Vec::new();
-    let mut rest = tpl;
-    while let Some(i) = rest.find('{') {
-        let j = rest[i..].find('}')? + i;
-        lits.push(&rest[..i]);
-        rest = &rest[j + 1..];
-    }
-    lits.push(rest);
-    let (first, last) = (lits[0], lits[lits.len() - 1]);
-    if lits.len() == 1 {
-        return (s == tpl).then(Vec::new);
-    }
-    let mut body = s.strip_prefix(first)?.strip_suffix(last)?;
-    let mut holes = Vec::new();
-    for lit in &lits[1..lits.len() - 1] {
-        let at = body.find(lit)?;
-        holes.push(&body[..at]);
-        body = &body[at + lit.len()..];
-    }
-    holes.push(body);
-    holes.iter().all(|h| !h.is_empty()).then_some(holes)
-}
-
 /// A wait chain text (row or summary) in the active language.
 pub fn wait_chain_text(s: &str) -> String {
-    s.to_string()
-}
-
-pub fn wait_chain_text_in(s: &str, _uk: bool) -> String {
     s.to_string()
 }
 
@@ -374,7 +340,7 @@ impl FreeRamState {
         true
     }
 
-    pub fn finish(&mut self, result: Result<Reclaimed, ReclaimError>, uk: bool) {
+    pub fn finish(&mut self, result: Result<Reclaimed, ReclaimError>) {
         *self = match result {
             Ok(r) => FreeRamState::Done(r),
             // Closing the prompt is an answer, not an error: back to how it was.

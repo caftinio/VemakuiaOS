@@ -88,74 +88,10 @@ fn button_state_machine() {
     assert_eq!(s, FreeRamState::Idle);
     assert!(s.start());
     s.finish(Err(ReclaimError::TooSoon), true);
-    assert_eq!(s.status(true), Some((tr_in(Str::TooSoon, true).to_string(), true)));
+    assert_eq!(s.status(true), Some((tr_in(Str::TooSoon).to_string(), true)));
     assert!(s.start());
     s.finish(Err(ReclaimError::Failed("disk on fire".into())), false);
     assert_eq!(s.status(false), Some(("Could not free memory: disk on fire".into(), true)));
-}
-
-#[test]
-fn every_string_has_both_languages() {
-    for (k, en, uk) in STRINGS {
-        assert!(!en.is_empty() && !uk.is_empty(), "{k:?}");
-        assert_ne!(en, uk, "{k:?}");
-        // Ukrainian letters only: none of the letters that exist only in Russian.
-        assert!(!uk.chars().any(|c| "ыэёъЫЭЁЪ".contains(c)), "{k:?}: {uk}");
-        let holes = |s: &str| {
-            let mut v: Vec<String> = s.split('{').skip(1).filter_map(|p| p.split_once('}').map(|(h, _)| h.to_string())).collect();
-            v.sort();
-            v
-        };
-        assert_eq!(holes(en), holes(uk), "{k:?}: placeholders differ");
-    }
-    let mut keys = std::collections::HashSet::new();
-    for (k, _, _) in STRINGS {
-        assert!(keys.insert(format!("{k:?}")), "{k:?} is listed twice");
-    }
-    assert_eq!(tr_in(Str::FreeRam, true), "Звільнити RAM");
-    assert_eq!(tr_in(Str::TrimApps, true), "Закрити неактивні програми…");
-}
-
-#[test]
-fn wait_chain_texts_read_in_ukrainian() {
-    for (en, uk) in WAIT_CHAIN {
-        assert!(!uk.chars().any(|c| "ыэёъЫЭЁЪ".contains(c)), "{uk}");
-        assert_ne!(en, uk);
-    }
-    let cases = [
-        ("Waiting on pipe I/O", "Очікує на введення-виведення каналу"),
-        ("Waiting on pipe (fd 3, inode 1234)", "Очікує на канал (fd 3, inode 1234)"),
-        ("Waiting on file lock (/tmp/x.lock)", "Очікує на блокування файлу (/tmp/x.lock)"),
-        ("Waiting on file lock", "Очікує на блокування файлу"),
-        ("Idle — waiting for events (ep_poll)", "Простій — очікує подій (ep_poll)"),
-        ("Sleeping (hrtimer_nanosleep)", "Сон (hrtimer_nanosleep)"),
-        ("Waiting in read() on pipe (fd 0)", "Очікує в read() на pipe (fd 0)"),
-        ("Waiting in ppoll() (do_sys_poll)", "Очікує в ppoll() (do_sys_poll)"),
-        ("Holds other end of socket (running)", "Утримує інший кінець socket (виконується)"),
-        ("Holds other end of pipe (waiting in pipe_read)", "Утримує інший кінець pipe (очікує в pipe_read)"),
-        ("Waiting (0)", "Очікує (0)"),
-        (
-            "\"game\" is running normally and is not waiting for another process.",
-            "«game» працює нормально й не очікує на інший процес.",
-        ),
-    ];
-    for (en, uk) in cases {
-        assert_eq!(wait_chain_text_in(en, true), uk);
-        assert_eq!(wait_chain_text_in(en, false), en);
-    }
-    // Something unknown stays as it came.
-    assert_eq!(wait_chain_text_in("Thread 42", true), "Thread 42");
-}
-
-#[test]
-fn dialog_templates_keep_their_placeholders() {
-    assert_eq!(
-        tr_in(Str::EndHeading, true).replace("{name}", "game"),
-        "Завершити «game»?"
-    );
-    for k in [Str::VerbStart, Str::VerbStop, Str::VerbRestart, Str::ScopeUser, Str::ScopeSystem, Str::SignOutBlocked] {
-        assert!(!tr_in(k, true).is_empty() && !tr_in(k, false).is_empty(), "{k:?}");
-    }
 }
 
 #[test]

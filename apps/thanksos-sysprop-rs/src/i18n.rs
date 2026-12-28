@@ -52,21 +52,7 @@ pub fn tr_dyn<'a>(s: &'a str) -> Cow<'a, str> {
     Cow::Borrowed(s)
 }
 
-fn tr_if_known_key(s: &str) -> &str {
-    match s {
-        "Installing..." => tr("Installing..."),
-        "Port 22/tcp: Allowed (firewall on)" => tr("Port 22/tcp: Allowed (firewall on)"),
-        "Port 22/tcp: Blocked (firewall on)" => tr("Port 22/tcp: Blocked (firewall on)"),
-        "Port 22/tcp: Not filtered (firewall off)" => tr("Port 22/tcp: Not filtered (firewall off)"),
-        "Port 22/tcp: Firewall status unknown" => tr("Port 22/tcp: Firewall status unknown"),
-        "Unknown" => tr("Unknown"),
-        "Running" => tr("Running"),
-        "On" => tr("On"),
-        "Off" => tr("Off"),
-        "Local" => tr("Local"),
-        _ => s,
-    }
-}
+
 
 /// The detail lines under an SSH access error: the steps it could not undo or had already done
 /// read in the user's language; tool output (apt, systemd) stays as it came.

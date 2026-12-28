@@ -5,7 +5,6 @@ use crate::actions;
 use crate::consts as K;
 use crate::diagnose;
 use crate::draw::{self, sc, Rect};
-use crate::gate;
 use crate::icons::{self, NetIconCache};
 use crate::ipconf;
 use crate::linkinfo;

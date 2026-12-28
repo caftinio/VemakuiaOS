@@ -3939,7 +3939,6 @@ fn draw_memory_actions(
 ) -> (Option<(i32, i32)>, i32) {
     let s = |v: i32| ((v as f32) * scale).round() as i32;
     let px = scale * PT_TO_PX;
-    let uk = false;
     let (fa, _, flh) = text.line_metrics(9.0, px, FontRole::UiRegular);
     let bh = s(24);
     // Wide enough for both labels, so the button never changes size while it runs.

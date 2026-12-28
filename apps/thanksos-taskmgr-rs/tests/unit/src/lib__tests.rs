@@ -2150,29 +2150,6 @@ Memory Device
         let _ = fs::remove_dir_all(&dir);
     }
 
-#[ignore = "locale pack cut"]
-    #[test]
-    fn units_and_span_read_in_ukrainian() {
-        use crate::telemetry::{fmt_bytes, fmt_net_col, fmt_rate_bytes, units_uk};
-        assert_eq!(units_uk("190.7 MB/s"), "190,7 МБ/с");
-        assert_eq!(units_uk("19.0/62.7 GB (30%)"), "19,0/62,7 ГБ (30%)");
-        assert_eq!(units_uk("27% 3.91 GHz (76 °C)"), "27% 3,91 ГГц (76 °C)");
-        assert_eq!(units_uk("1.0 Mbps"), "1,0 Мбіт/с");
-        assert_eq!(units_uk("0 B"), "0 Б");
-        assert_eq!(units_uk("NVMe SSD"), "NVMe SSD", "only whole unit words");
-        assert_eq!(crate::render::span_pill_label(60, true), "Проміжок: 60 с");
-        assert_eq!(crate::render::span_pill_label(300, true), "Проміжок: 5 хв");
-        assert_eq!(crate::render::span_pill_label(60, false), "Span: 60s");
-        {
-            let _lg = LocaleTestGuard::set("uk");
-            assert_eq!(fmt_bytes(1_610_612_736.0, 1), "1,5 ГБ");
-            assert_eq!(fmt_rate_bytes(190.7 * 1024.0 * 1024.0), "190,7 МБ/с");
-            assert_eq!(fmt_net_col(1024.0 * 1024.0, 5), "1,00 МБ/с");
-        }
-        let _lg = LocaleTestGuard::set("en");
-        assert_eq!(fmt_bytes(1_610_612_736.0, 1), "1.5 GB");
-    }
-
     #[test]
     fn test_proc_net_col_dash_when_zero_and_respects_unit_when_active() {
         let _lg = LocaleTestGuard::set("en");

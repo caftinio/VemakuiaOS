@@ -3925,7 +3925,7 @@ fn run_daemon(opts: LaunchOpts) -> i32 {
         }
         if let Some(result) = free_ram_job.as_ref().and_then(|j| j.take()) {
             free_ram_job = None;
-            ui.free_ram.finish(result, false);
+            ui.free_ram.finish(result);
             dirty = true;
         }
 
@@ -4697,7 +4697,6 @@ fn run_daemon(opts: LaunchOpts) -> i32 {
                                                         Ok(job) => free_ram_job = Some(job),
                                                         Err(e) => ui.free_ram.finish(
                                                             Err(memtools::ReclaimError::Failed(e.to_string())),
-                                                            false,
                                                         ),
                                                     }
                                                 }
