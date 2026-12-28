@@ -73,9 +73,9 @@ fn action_label(a: Action) -> &'static str {
 fn action_label_in(a: Action, loc: &str) -> &'static str {
     match a {
         Action::ExtractAll => i18n::tr_locale(loc, "Extract All"),
-        Action::ExtractTo => tl_in(loc, "Extract to…", "Видобути до…"),
-        Action::Test => tl_in(loc, "Test", "Перевірити"),
-        Action::Info => tl_in(loc, "Info", "Відомості"),
+        Action::ExtractTo => tl_in(loc, "Extract to…"),
+        Action::Test => tl_in(loc, "Test"),
+        Action::Info => tl_in(loc, "Info"),
     }
 }
 
@@ -86,7 +86,7 @@ fn button_widths(text: &mut TextEngine, scale: f32, loc: &str) -> [f32; 4] {
 
 /// List headers: Name, Size, Packed, Modified (the lock column has none).
 fn list_heads_in(loc: &str) -> [&'static str; 4] {
-    [i18n::tr_locale(loc, "Name"), i18n::tr_locale(loc, "Size"), tl_in(loc, "Packed", "Стиснуто"), i18n::tr_locale(loc, "Modified")]
+    [i18n::tr_locale(loc, "Name"), i18n::tr_locale(loc, "Size"), tl_in(loc, "Packed"), i18n::tr_locale(loc, "Modified")]
 }
 
 pub struct Viewer {
@@ -202,7 +202,7 @@ impl Viewer {
             archive_name,
             password: None,
             declared: Declared::default(),
-            notice: Some(tl("Reading the archive…", "Читання архіву…").to_string()),
+            notice: Some(tl("Reading the archive…").to_string()),
             cwd: ROOT,
             rows: Vec::new(),
             sel: None,
@@ -219,7 +219,7 @@ impl Viewer {
             running: true,
         };
         // The breadcrumb replaces this once the archive is read.
-        window_geom::set_window_title(&v.conn, v.win, tl("Archive", "Архів"));
+        window_geom::set_window_title(&v.conn, v.win, tl("Archive"));
         Ok(v)
     }
 
@@ -236,7 +236,7 @@ impl Viewer {
             let size = std::fs::metadata(&archive).map(|m| m.len()).unwrap_or(l.declared.packed);
             Ok((Tree::build(&l, &name, size), l.declared))
         }));
-        self.notice = Some(tl("Reading the archive…", "Читання архіву…").to_string());
+        self.notice = Some(tl("Reading the archive…").to_string());
         self.dirty = true;
     }
 
@@ -250,7 +250,7 @@ impl Viewer {
                 self.navigate(ROOT);
             }
             Err(ListError::WrongPassword) => {
-                self.notice = Some(tl("This archive is protected with a password.", "Цей архів захищено паролем.").to_string());
+                self.notice = Some(tl("This archive is protected with a password.").to_string());
                 self.paint(text);
                 self.present();
                 let wrong = self.password.is_some();
@@ -305,7 +305,7 @@ impl Viewer {
     }
 
     fn update_title(&self) {
-        let t = format!("{} \u{2014} {}", self.tree.breadcrumb(self.cwd), tl("Archive", "Архів"));
+        let t = format!("{} \u{2014} {}", self.tree.breadcrumb(self.cwd), tl("Archive"));
         window_geom::set_window_title(&self.conn, self.win, &t);
         let _ = self.conn.flush();
     }
@@ -495,9 +495,9 @@ impl Viewer {
         }
         if self.rows.is_empty() {
             let msg = if self.search.is_empty() {
-                tl("This folder is empty.", "Ця тека порожня.")
+                tl("This folder is empty.")
             } else {
-                tl("No items match your search.", "Нічого не знайдено.")
+                tl("No items match your search.")
             };
             let r = lay.list_row(0);
             let tw = text.measure_width(msg, 12.0, s, FontRole::UiRegular);
@@ -594,8 +594,8 @@ impl Viewer {
                     text,
                     &self.pal,
                     self.scale,
-                    tl("Extract to", "Видобути до"),
-                    tl("Extract the files to this folder:", "Видобути файли до цієї теки:"),
+                    tl("Extract to"),
+                    tl("Extract the files to this folder:"),
                     &initial.display().to_string(),
                     i18n::tr("Extract"),
                     &mut repaint,
@@ -613,25 +613,25 @@ impl Viewer {
                 }
                 let (path, pw) = (self.archive.clone(), self.password.clone());
                 self.busy = Busy::Testing(Background::start(move |ctl| archive_job::test(&path, pw.as_deref().map(Vec::as_slice), ctl)));
-                self.notice = Some(tl("Testing the archive…", "Перевірка архіву…").to_string());
+                self.notice = Some(tl("Testing the archive…").to_string());
                 self.dirty = true;
             }
             Action::Info => {
                 let t = &self.tree;
-                let yes_no = |b: bool| if b { tl("yes", "так") } else { tl("no", "ні") };
+                let yes_no = |b: bool| if b { tl("yes") } else { tl("no") };
                 let ratio = model::savings_text(t.total, t.archive_size).map(|r| format!(" ({r})")).unwrap_or_default();
                 let mut lines = vec![
                     format!("{}: {}", i18n::tr("Format"), t.format.extension()),
-                    format!("{}: {}", tl("Unpacked size", "Розмір без стиснення"), model::format_size(t.total)),
-                    format!("{}: {}{ratio}", tl("Archive size", "Розмір архіву"), model::format_size(t.archive_size)),
-                    format!("{}: {} / {}", tl("Files / folders", "Файли / теки"), t.files, t.folders),
-                    format!("{}: {}", tl("Encrypted", "Зашифровано"), yes_no(t.encrypted)),
+                    format!("{}: {}", tl("Unpacked size"), model::format_size(t.total)),
+                    format!("{}: {}{ratio}", tl("Archive size"), model::format_size(t.archive_size)),
+                    format!("{}: {} / {}", tl("Files / folders"), t.files, t.folders),
+                    format!("{}: {}", tl("Encrypted"), yes_no(t.encrypted)),
                 ];
                 if t.rejected > 0 {
                     lines.push(model::rejected_line(t.rejected));
                 }
                 let name = self.archive_name.clone();
-                self.show_message(text, tl("Info", "Відомості"), &name, &lines);
+                self.show_message(text, tl("Info"), &name, &lines);
             }
         }
     }
@@ -682,17 +682,17 @@ impl Viewer {
                 None => {}
                 Some(Finished::Loaded(r)) => self.loaded(r, text),
                 Some(Finished::Tested(r)) => {
-                    let title = tl("Test", "Перевірка");
+                    let title = tl("Test");
                     match r {
                         Ok(_) => {
-                            let line = format!("{}: {}", tl("Files checked", "Перевірено файлів"), self.tree.files);
-                            self.show_message(text, title, tl("No errors found.", "Помилок не знайдено."), &[line]);
+                            let line = format!("{}: {}", tl("Files checked"), self.tree.files);
+                            self.show_message(text, title, tl("No errors found."), &[line]);
                         }
                         Err(ListError::WrongPassword) => {
                             self.password = None;
-                            self.show_message(text, title, tl("The password is wrong.", "Пароль неправильний."), &[]);
+                            self.show_message(text, title, tl("The password is wrong."), &[]);
                         }
-                        Err(ListError::Other(e)) => self.show_message(text, title, tl("The archive has errors.", "Архів містить помилки."), &[model::localize_error(&e)]),
+                        Err(ListError::Other(e)) => self.show_message(text, title, tl("The archive has errors."), &[model::localize_error(&e)]),
                     }
                 }
             }
@@ -712,7 +712,7 @@ impl Viewer {
             }
             let errs: Vec<String> = j.errors.lock().map(|e| e.iter().map(|m| model::localize_error(m)).collect()).unwrap_or_default();
             if !errs.is_empty() {
-                self.show_message(text, tl("Extract", "Видобути"), tl("Some files were not extracted.", "Деякі файли не видобуто."), &errs);
+                self.show_message(text, tl("Extract"), tl("Some files were not extracted."), &errs);
             } else if j.done_files.load(Ordering::Relaxed) > 0 {
                 self.extracted(&j.dest, text);
             }
@@ -723,10 +723,10 @@ impl Viewer {
     fn extracted(&mut self, dest: &Path, text: &mut TextEngine) {
         let body = model::extracted_line(self.tree.files, &dest.display().to_string());
         let opts = ConfirmOpts {
-            title: tl("Extract", "Видобути"),
-            heading: tl("Extraction complete", "Видобування завершено"),
+            title: tl("Extract"),
+            heading: tl("Extraction complete"),
             body: &body,
-            confirm_label: tl("Open folder", "Відкрити теку"),
+            confirm_label: tl("Open folder"),
             cancel_label: i18n::tr("Close"),
             danger: false,
         };

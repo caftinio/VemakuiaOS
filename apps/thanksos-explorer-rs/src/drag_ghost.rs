@@ -66,13 +66,12 @@ pub enum DragActionHint {
 
 impl DragActionHint {
     fn label(self) -> Option<&'static str> {
-        let is_en = thanksos_common_rs::i18n::active_locale() == "en";
         match self {
             Self::None => None,
-            Self::Copy => Some(if is_en { "+ Copy" } else { "+ Копіювати" }),
-            Self::Move => Some(if is_en { "\u{2192} Move" } else { "\u{2192} Перемістити" }),
-            Self::Pin => Some(if is_en { "+ Pin" } else { "+ Закріпити" }),
-            Self::Trash => Some(if is_en { "Recycle Bin" } else { "Кошик" }),
+            Self::Copy => Some("+ Copy"),
+            Self::Move => Some("\u{2192} Move"),
+            Self::Pin => Some("+ Pin"),
+            Self::Trash => Some("Recycle Bin"),
         }
     }
 }

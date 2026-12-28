@@ -1712,7 +1712,6 @@ fn run_runtime(
         if !item.pinned {
             return store.delete_index(item_idx);
         }
-        let is_uk = i18n::active_locale() == "uk";
         let confirmed = if let Some(eng) = text_engine.as_mut() {
             theme_cache.refresh();
             let light = theme_cache.snapshot().apps_mode == ThemeMode::Light;
@@ -1723,16 +1722,8 @@ fn run_runtime(
             };
             let opts = dialogs::ConfirmOpts {
                 title: i18n::tr("Clipboard"),
-                heading: if is_uk {
-                    "Видалити закріплений елемент?"
-                } else {
-                    "Delete pinned item?"
-                },
-                body: if is_uk {
-                    "Цей елемент закріплено в історії буфера обміну. Видалити його назавжди?"
-                } else {
-                    "This item is pinned to keep it in your clipboard history. Delete it permanently?"
-                },
+                heading: "Delete pinned item?",
+                body: "This item is pinned to keep it in your clipboard history. Delete it permanently?",
                 confirm_label: i18n::tr("Delete"),
                 cancel_label: i18n::tr("Cancel"),
                 danger: true,

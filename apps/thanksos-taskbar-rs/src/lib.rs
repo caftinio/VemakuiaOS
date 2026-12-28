@@ -1184,12 +1184,8 @@ pub(crate) fn read_remote_active_viewer(path: &Path) -> Option<String> {
 
 /// Format Start button tooltip when an authenticated remote session is active (EN/UK,
 /// without touching `phrases.rs`).
-pub(crate) fn format_remote_active_tooltip(viewer: &str, locale: &str) -> String {
-    if locale.starts_with("uk") {
-        format!("Віддалений доступ: {viewer}")
-    } else {
-        format!("Remote active: {viewer}")
-    }
+pub(crate) fn format_remote_active_tooltip(viewer: &str, _locale: &str) -> String {
+    format!("Remote active: {viewer}")
 }
 
 #[derive(Debug, Clone)]

@@ -2735,12 +2735,12 @@ pub fn result_message(kind: &str, raw: &str) -> String {
         "Dismissed" => "The permission prompt was closed: nothing was changed.".into(),
         "AutomationSession" => "Changes are refused in a window started from an automation session.".into(),
         "NotInstalled" => "The firewall service is not installed: re-run the ThanksOS system setup.".into(),
-        "Refused" => crate::tr_tpl("Changes are refused here (test harness).", "Тут зміни заборонено (тестове середовище).").into(),
+        "Refused" => crate::tr_tpl("Changes are refused here (test harness).").into(),
         // The reason itself comes from the service as it is: only the sentence before it is ours.
-        "Invalid" => crate::tr_tpl("The firewall refused the request:\n\n{0}", "Брандмауер відхилив запит:\n\n{0}").replace("{0}", raw),
-        "Failed" => crate::tr_tpl("ufw could not make the change:\n\n{0}", "ufw не зміг застосувати зміну:\n\n{0}").replace("{0}", raw),
-        "NoReply" => crate::tr_tpl("The firewall service did not answer:\n\n{0}", "Служба брандмауера не відповіла:\n\n{0}").replace("{0}", raw),
-        "Bus" => crate::tr_tpl("The system bus refused the call:\n\n{0}", "Системна шина відхилила виклик:\n\n{0}").replace("{0}", raw),
+        "Invalid" => crate::tr_tpl("The firewall refused the request:\n\n{0}").replace("{0}", raw),
+        "Failed" => crate::tr_tpl("ufw could not make the change:\n\n{0}").replace("{0}", raw),
+        "NoReply" => crate::tr_tpl("The firewall service did not answer:\n\n{0}").replace("{0}", raw),
+        "Bus" => crate::tr_tpl("The system bus refused the call:\n\n{0}").replace("{0}", raw),
         _ => raw.to_string(),
     }
 }

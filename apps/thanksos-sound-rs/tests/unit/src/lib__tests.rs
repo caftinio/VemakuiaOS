@@ -713,4 +713,4 @@ fn scale_change_renders_crisp_and_preserves_tab_state() {
     let code = src.split("#[cfg(test)]\n#[path = ").next().unwrap();
     assert!(code.contains("WindowScale::attach(&conn, root, main_win, scale)"));
     assert!(code.contains("self.main_win_scale.on_event(&self.conn, &ev)"));
-}
+})

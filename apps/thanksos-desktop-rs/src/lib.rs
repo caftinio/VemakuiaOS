@@ -4715,14 +4715,10 @@ fn extract_desktop_target_preview(path: &Path) -> (bool, String) {
     }
 }
 
-fn format_untrusted_desktop_body(target: &str, is_link: bool, locale: &str) -> String {
+fn format_untrusted_desktop_body(target: &str, is_link: bool, _locale: &str) -> String {
     let clean_target = sanitize_desktop_preview_text(target.trim(), 160);
     let label = if is_link { "URL" } else { "Exec" };
-    let base = match locale {
-        "en" => "This .desktop launcher is outside trusted application folders and not marked executable. Only run launchers from sources you trust.",
-        "uk" => "Цей ярлик .desktop знаходиться поза довіреними папками програм і не позначений як виконуваний. Запускайте ярлики лише з надійних джерел.",
-        _ => i18n::tr("This .desktop launcher is outside trusted application folders and not marked executable. Only run launchers from sources you trust."),
-    };
+    let base = i18n::tr("This .desktop launcher is outside trusted application folders and not marked executable. Only run launchers from sources you trust.");
     if clean_target.is_empty() {
         base.to_string()
     } else {

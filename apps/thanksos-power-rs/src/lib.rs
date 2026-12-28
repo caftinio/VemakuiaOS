@@ -426,32 +426,9 @@ pub fn __thanksos_applet_main() -> std::process::ExitCode {
     std::process::Termination::report(())
 }
 
-pub(crate) fn is_uk() -> bool {
-    thanksos_common_rs::i18n::current_locale() == "uk"
-}
-
 #[inline]
-pub(crate) fn tr_tpl(en: &'static str, uk_fallback: &'static str) -> &'static str {
-    let translated = thanksos_common_rs::i18n::tr(en);
-    if translated == en && is_uk() {
-        uk_fallback
-    } else {
-        translated
-    }
-}
-
-pub(crate) fn uk_plural(n: i64, one: &'static str, few: &'static str, many: &'static str) -> &'static str {
-    let abs = n.abs() % 100;
-    let ones = abs % 10;
-    if (11..=19).contains(&abs) {
-        many
-    } else if ones == 1 {
-        one
-    } else if (2..=4).contains(&ones) {
-        few
-    } else {
-        many
-    }
+pub(crate) fn tr_tpl(en: &'static str) -> &'static str {
+    thanksos_common_rs::i18n::tr(en)
 }
 
 fn __thanksos_orig_main() {

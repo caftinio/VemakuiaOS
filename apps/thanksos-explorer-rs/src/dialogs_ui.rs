@@ -764,7 +764,6 @@ fn confirm_cancel_active_transfer(
     if !was_paused {
         job.set_paused(true);
     }
-    let is_en = i18n::current_locale() == "en";
     let dlg_win = dlg.win;
     let mut repaint_both = || {
         repaint_parent();
@@ -778,19 +777,11 @@ fn confirm_cancel_active_transfer(
         scale,
         pal.light,
         &ConfirmOpts {
-            title: if is_en { "Cancel operation" } else { "Скасувати операцію" },
-            heading: if is_en {
-                "Cancel this file operation?"
-            } else {
-                "Скасувати операцію з файлами?"
-            },
-            body: if is_en {
-                "The transfer is still in progress. Stop it now?"
-            } else {
-                "Передачу ще не завершено. Зупинити її зараз?"
-            },
-            confirm_label: if is_en { "Cancel transfer" } else { "Скасувати" },
-            cancel_label: if is_en { "Continue" } else { "Продовжити" },
+            title: "Cancel operation",
+            heading: "Cancel this file operation?",
+            body: "The transfer is still in progress. Stop it now?",
+            confirm_label: "Cancel transfer",
+            cancel_label: "Continue",
             danger: true,
         },
         &mut repaint_both,
@@ -1023,22 +1014,15 @@ fn run_copy_progress_dialog(
             let pct = (frac * 100.0).round() as u32;
             let paused = job.paused.load(Ordering::Relaxed);
             let cancelling = job.cancelled.load(Ordering::Relaxed);
-            let is_en = i18n::current_locale() == "en";
             let verb = i18n::tr(job.kind.verb());
             let next_title = if cancelling {
-                if is_en { "Cancelling...".to_string() } else { "Скасування...".to_string() }
+                "Cancelling...".to_string()
             } else if paused {
-                if is_en {
-                    format!("{pct}% complete (Paused)")
-                } else {
-                    format!("{verb} — {pct}% ({})", i18n::tr("Paused"))
-                }
+                format!("{pct}% complete (Paused)")
             } else if scanning && tb == 0 && db == 0 {
                 format!("{verb}...")
-            } else if is_en {
-                format!("{pct}% complete")
             } else {
-                format!("{verb} — {pct}%")
+                format!("{pct}% complete")
             };
             if next_title != last_title {
                 window_geom::set_window_title(conn, dlg.win, &next_title);
@@ -1057,19 +1041,13 @@ fn run_copy_progress_dialog(
 
             // Bold percentage headline + sleek vector Pause/Play & Cancel buttons
             let pct_txt = if cancelling {
-                if is_en { "Cancelling...".to_string() } else { "Скасування...".to_string() }
+                "Cancelling...".to_string()
             } else if paused {
-                if is_en {
-                    format!("{pct}% complete (Paused)")
-                } else {
-                    format!("{pct}% ({})", i18n::tr("Paused"))
-                }
+                format!("{pct}% complete (Paused)")
             } else if scanning && tb == 0 && db == 0 {
                 i18n::tr("Calculating...").to_string()
-            } else if is_en {
-                format!("{pct}% complete")
             } else {
-                format!("{pct}%")
+                format!("{pct}% complete")
             };
             draw_text_top(
                 &mut dlg.surf,
@@ -1243,34 +1221,19 @@ fn run_copy_progress_dialog(
             };
 
             if more_details {
-                let eta_line = if is_en {
-                    format!("Time remaining: {eta_str}")
-                } else {
-                    format!("{}: {eta_str}", i18n::tr("Time"))
-                };
+                let eta_line = format!("Time remaining: {eta_str}");
                 draw_text_top(&mut dlg.surf, text, &eta_line, pad, detail_y, w - pad, 11.0, scale, FontRole::UiRegular, pal.dim);
                 detail_y += sp(20, scale);
-                let items_line = if is_en {
-                    if tb > 0 {
-                        let rem_b = tb.saturating_sub(db);
-                        format!(
-                            "Items remaining: {rem_f} ({} left, {} / {})",
-                            fs_ops::fmt_size(rem_b),
-                            fs_ops::fmt_size(db),
-                            fs_ops::fmt_size(tb)
-                        )
-                    } else {
-                        format!("Items remaining: {rem_f} ({done_f}/{tot_f})")
-                    }
-                } else if tb > 0 {
+                let items_line = if tb > 0 {
+                    let rem_b = tb.saturating_sub(db);
                     format!(
-                        "{} {rem_f} ({} / {})",
-                        i18n::tr("Items:"),
+                        "Items remaining: {rem_f} ({} left, {} / {})",
+                        fs_ops::fmt_size(rem_b),
                         fs_ops::fmt_size(db),
                         fs_ops::fmt_size(tb)
                     )
                 } else {
-                    format!("{} {rem_f} ({done_f}/{tot_f})", i18n::tr("Items:"))
+                    format!("Items remaining: {rem_f} ({done_f}/{tot_f})")
                 };
                 let items_elided = text.elide_right(&items_line, w - pad * 2, 11.0, scale, FontRole::UiRegular);
                 draw_text_top(&mut dlg.surf, text, &items_elided, pad, detail_y, w - pad, 11.0, scale, FontRole::UiRegular, pal.dim);
@@ -1681,11 +1644,7 @@ fn paint_drive_properties(
                     } else {
                         format!("{}%", pct_val.round() as u32)
                     };
-                    let sub_lbl = if i18n::current_locale() == "uk" {
-                        "зайнято"
-                    } else {
-                        "used"
-                    };
+                    let sub_lbl = "used";
                     let pct_pt = 17.0_f32;
                     let sub_pt = 10.5_f32;
                     let pct_w = text.measure_width(&pct_str, pct_pt, scale, FontRole::UiBold);
@@ -2090,7 +2049,6 @@ pub fn show_change_drive_letter_dialog(
             );
 
             // Live helper note
-            let is_en = i18n::current_locale() == "en";
             let note = match selected.as_deref() {
                 None => i18n::tr("Removing the letter hides this drive from My PC without deleting data.").to_string(),
                 Some(lt) => {
@@ -2098,21 +2056,13 @@ pub fn show_change_drive_letter_dialog(
                         .iter()
                         .find(|d| d.key != drive.key && d.letter.as_deref() == Some(lt))
                     {
-                        if !is_en {
-                            if let Some(ref cur) = drive.letter {
-                                format!("{lt}: ⇄ {cur}: ({})", other.display_name())
-                            } else {
-                                format!("{lt}: ← {}", other.display_name())
-                            }
-                        } else if let Some(ref cur) = drive.letter {
+                        if let Some(ref cur) = drive.letter {
                             format!("Clicking OK swaps letters: this drive gets {lt}:, and {} gets {cur}:.", other.label)
                         } else {
                             format!("Clicking OK moves {lt}: here and unassigns {}.", other.label)
                         }
-                    } else if is_en {
-                        format!("Clicking OK assigns {lt}: to {}.", drive.label)
                     } else {
-                        format!("{lt}: → {}", drive.display_name())
+                        format!("Clicking OK assigns {lt}: to {}.", drive.label)
                     }
                 }
             };
@@ -7541,7 +7491,7 @@ pub fn show_conflict_dialog_ext(
                 let lbl = if i18n::current_locale() == "en" {
                     format!("Do this for all remaining conflicts ({remaining_conflicts})")
                 } else {
-                    format!("Застосувати до всіх конфліктів ({remaining_conflicts})")
+                    format!("Apply to all conflicts ({remaining_conflicts})")
                 };
                 draw_text_top(
                     &mut dlg.surf,

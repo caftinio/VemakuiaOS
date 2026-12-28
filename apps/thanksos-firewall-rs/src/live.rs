@@ -889,9 +889,8 @@ pub fn parse_rules(text: &str) -> Vec<AppRuleRow> {
 }
 
 /// `IdentifyProgram` warnings for the confirmation text.
-pub fn identify_warnings(v: &Value, uk: bool) -> (Option<String>, Option<String>) {
-    let lang = if uk { "uk" } else { "en" };
-    let s = |k: &str| v[k][lang].as_str().map(str::to_string);
+pub fn identify_warnings(v: &Value) -> (Option<String>, Option<String>) {
+    let s = |k: &str| v[k]["en"].as_str().map(str::to_string);
     (s("critical"), s("interpreter"))
 }
 

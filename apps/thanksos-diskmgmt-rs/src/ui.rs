@@ -1279,11 +1279,7 @@ fn build_toolbar_specs(lay: &Layout, selected: Option<&str>, compact: bool) -> V
         ToolbarSpec {
             id: ToolId::Resize,
             glyph: ToolGlyph::Resize,
-            label: if compact && i18n::current_locale() == "uk" {
-                "Розмір".into()
-            } else {
-                i18n::tr("Resize").into()
-            },
+            label: i18n::tr("Resize").into(),
             enabled: resize_en,
             locked: resize_locked,
             primary: false,
@@ -1314,11 +1310,7 @@ fn build_toolbar_specs(lay: &Layout, selected: Option<&str>, compact: bool) -> V
             id: ToolId::AutoMount,
             glyph: ToolGlyph::Mount,
             label: if compact {
-                if i18n::current_locale() == "uk" {
-                    "Автомонт.".into()
-                } else {
-                    i18n::tr("Auto-Mount").into()
-                }
+                i18n::tr("Auto-Mount").into()
             } else {
                 i18n::tr("Auto-Mount at Boot").into()
             },

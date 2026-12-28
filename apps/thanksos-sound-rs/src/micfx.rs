@@ -68,13 +68,9 @@ impl Mode {
         }
     }
 
-    /// [`Self::device_description`] in `locale` (Ukrainian or English).
-    pub fn device_label(self, locale: &str) -> &'static str {
-        match (self, locale == "uk") {
-            (Self::Gate, true) => "Мікрофон (поріг шуму)",
-            (Self::Suppression, true) => "Мікрофон (придушення шуму)",
-            (m, false) => m.device_description(),
-        }
+    /// Name of the filter's capture device.
+    pub fn device_label(self, _locale: &str) -> &'static str {
+        self.device_description()
     }
 
     /// Transient user unit the filter runs in.

@@ -95,41 +95,17 @@ fn cd_step(focus: &mut FocusBtn, failed: bool, input: CdInput) -> CdAction {
 const FAIL_TEXT: &str = "The system did not switch off. Choose Close to keep working.";
 
 fn tr_cd_text<'a>(s: &'a str) -> Cow<'a, str> {
-    let cat = i18n::tr_dyn(s);
-    if cat.as_ref() != s {
-        return cat;
-    }
-    if !crate::is_uk() {
-        return Cow::Borrowed(s);
-    }
-    match s {
-        "Shut down" => Cow::Borrowed("Вимкнення"),
-        "Could not shut down" => Cow::Borrowed("Не вдалося вимкнути"),
-        FAIL_TEXT => {
-            Cow::Borrowed("Систему не вдалося вимкнути. Натисніть «Закрити», щоб продовжити роботу.")
-        }
-        "Save your work. Choose Cancel to keep working." => {
-            Cow::Borrowed("Збережіть свою роботу. Натисніть «Скасувати», щоб продовжити роботу.")
-        }
-        "Close" => Cow::Borrowed("Закрити"),
-        "Cancel" => Cow::Borrowed("Скасувати"),
-        "Shut down now" => Cow::Borrowed("Вимкнути зараз"),
-        _ => Cow::Borrowed(s),
-    }
+    i18n::tr_dyn(s)
 }
 
 fn tr_countdown_heading(failed: bool, left: u32) -> String {
     if failed {
         return tr_cd_text("Could not shut down").into_owned();
     }
-    if crate::is_uk() {
-        let unit = crate::uk_plural(left as i64, "секунду", "секунди", "секунд");
-        return format!("Вимкнення через {left} {unit}");
-    }
     if left == 1 {
-        crate::tr_tpl("Shutting down in 1 second", "Вимкнення через 1 секунду").to_string()
+        crate::tr_tpl("Shutting down in 1 second").to_string()
     } else {
-        crate::tr_tpl("Shutting down in {0} seconds", "Вимкнення через {0} секунд")
+        crate::tr_tpl("Shutting down in {0} seconds")
             .replace("{0}", &left.to_string())
     }
 }

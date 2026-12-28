@@ -2474,22 +2474,15 @@ fn search_catalog_in_filtered(
         let p_tr = crate::l10n::tr_for(locale, p.title);
         let title_norm = norm_phrase(p.title);
         let title_tr_norm = norm_phrase(p_tr);
-        let uk_syn = if crate::l10n::is_uk(locale) {
-            crate::l10n::uk_page_search_synonyms(p.id)
-        } else {
-            &[]
-        };
-        let syn_joined = uk_syn.join(" ");
         let hay = format!(
-            "{} {} {} {} {} {} {} {}",
+            "{} {} {} {} {} {} {}",
             p.title,
             p_tr,
             cat_title,
             cat_tr,
             p.id,
             p.aliases.join(" "),
-            p.keywords,
-            syn_joined
+            p.keywords
         );
         let hay_words = haystack_words(&hay);
         if words_match_prefix(&words, &hay_words) {
@@ -2522,15 +2515,9 @@ fn search_catalog_in_filtered(
                 })
                 .max()
                 .unwrap_or(0);
-            let syn_score = uk_syn
-                .iter()
-                .map(|s| rank(&norm_phrase(s)))
-                .max()
-                .unwrap_or(0);
             let score = rank(&title_norm)
                 .max(rank(&title_tr_norm))
-                .max(alias_score)
-                .max(syn_score);
+                .max(alias_score);
             raw_hits.push((
                 SearchHit {
                     page_id: p.id,

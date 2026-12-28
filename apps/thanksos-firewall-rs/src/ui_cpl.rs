@@ -2165,7 +2165,7 @@ impl CplView {
         y += rh + px(4, scale);
 
         // Outgoing access per app lives in the Advanced window (App Guard).
-        let ag_txt = crate::tr_tpl("Control app internet access\u{2026}", "Керувати доступом програм до інтернету\u{2026}");
+        let ag_txt = crate::tr_tpl("Control app internet access\u{2026}");
         let aw = text.measure_width(ag_txt, 11.5, scale, FontRole::UiRegular);
         let ah = measure_wrapped_height(text, ag_txt, w, 11.5, scale, FontRole::UiRegular);
         let ar = UiRect::new(x, y, aw.min(w), ah);
@@ -2740,9 +2740,7 @@ impl CplView {
         let dim_h = draw_wrapped_clipped(
             surf, text, x, y, w, clip,
             crate::tr_tpl(
-                "THANKSOS Firewall has one switch for both network profiles: turning it on or off here applies to both. Notification preferences are saved locally.",
-                "Брандмауер THANKSOS має один перемикач для обох мережевих профілів: увімкнення або вимкнення тут діє на обидва. Параметри сповіщень зберігаються локально.",
-            ),
+                "THANKSOS Firewall has one switch for both network profiles: turning it on or off here applies to both. Notification preferences are saved locally."),
             11.5, scale, FontRole::UiRegular, pal.cp_dim, false,
         );
         y += dim_h + px(16, scale);
@@ -2813,7 +2811,7 @@ impl CplView {
         } else {
             format!(
                 "{} {STATE_DIR}/backups · {}, {} · {}",
-                crate::tr_tpl("Rules are exported first to", "Спершу правила буде експортовано до"),
+                crate::tr_tpl("Rules are exported first to"),
                 i18n::tr("Block inbound"),
                 i18n::tr("Allow outbound"),
                 i18n::tr("Firewall Off")

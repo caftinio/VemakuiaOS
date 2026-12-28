@@ -71,25 +71,25 @@ impl Default for GuardView {
 }
 
 /// A column: key, English and Ukrainian header, logical width, right-aligned numbers.
-pub type Col = (&'static str, &'static str, &'static str, i32, bool);
+pub type Col = (&'static str, &'static str, i32, bool);
 
 pub const LIVE_COLUMNS: &[Col] = &[
-    ("process", "Process", "Процес", 200, false),
+    ("process", "Process", 200, false),
     // Second, so the one-click switch of an app row is on screen without scrolling.
-    ("verdict", "Verdict", "Рішення", 190, false),
-    ("pid", "PID", "PID", 64, true),
-    ("user", "User", "Користувач", 90, false),
-    ("proto", "Protocol", "Протокол", 88, false),
-    ("local", "Local address", "Локальна адреса", 150, false),
-    ("remote", "Remote address", "Віддалена адреса", 180, false),
-    ("host", "Remote host", "Віддалений вузол", 220, false),
-    ("port", "Port", "Порт", 64, true),
-    ("state", "State", "Стан", 96, false),
-    ("sent", "Sent", "Надіслано", 84, true),
-    ("recv", "Received", "Отримано", 84, true),
-    ("up", "\u{2191}/s", "\u{2191}/с", 76, true),
-    ("down", "\u{2193}/s", "\u{2193}/с", 76, true),
-    ("path", "Path", "Шлях", 280, false),
+    ("verdict", "Verdict", 190, false),
+    ("pid", "PID", 64, true),
+    ("user", "User", 90, false),
+    ("proto", "Protocol", 88, false),
+    ("local", "Local address", 150, false),
+    ("remote", "Remote address", 180, false),
+    ("host", "Remote host", 220, false),
+    ("port", "Port", 64, true),
+    ("state", "State", 96, false),
+    ("sent", "Sent", 84, true),
+    ("recv", "Received", 84, true),
+    ("up", "\u{2191}/s", 76, true),
+    ("down", "\u{2193}/s", 76, true),
+    ("path", "Path", 280, false),
 ];
 
 /// One cell.
@@ -129,7 +129,7 @@ pub fn col_title(c: &Col) -> &'static str {
 
 /// Header text in `lang`.
 pub fn col_title_in(lang: &str, c: &Col) -> &'static str {
-    tr_tpl_in(lang, c.1, c.2)
+    tr_tpl_in(lang, c.1)
 }
 
 /// Green allow, red block, grey default, amber blocked by nftables.
@@ -152,31 +152,31 @@ pub const VERDICTS: [&str; 5] = ["allow", "block", "rules", "nft", "default"];
 
 pub fn verdict_text_in(lang: &str, v: &str) -> &'static str {
     match v {
-        "allow" => tr_tpl_in(lang, "Allowed", "Дозволено"),
-        "block" => tr_tpl_in(lang, "Blocked", "Заблоковано"),
-        "rules" => tr_tpl_in(lang, "Host rules", "Правила вузлів"),
-        "nft" => tr_tpl_in(lang, "Blocked by firewall", "Заблоковано брандмауером"),
-        _ => tr_tpl_in(lang, "Default", "Типово"),
+        "allow" => tr_tpl_in(lang, "Allowed"),
+        "block" => tr_tpl_in(lang, "Blocked"),
+        "rules" => tr_tpl_in(lang, "Host rules"),
+        "nft" => tr_tpl_in(lang, "Blocked by firewall"),
+        _ => tr_tpl_in(lang, "Default"),
     }
 }
 
 /// Socket states the helper reports (TCP states, and Connected / Unconnected for UDP).
-pub const STATE_NAMES: &[(&str, &str)] = &[
-    ("Established", "Установлено"),
-    ("Syn sent", "Надіслано SYN"),
-    ("Syn received", "Отримано SYN"),
-    ("Fin wait 1", "Очікування Fin 1"),
-    ("Fin wait 2", "Очікування Fin 2"),
-    ("Time wait", "Час очікування"),
-    ("Closed", "Закрито"),
-    ("Close wait", "Очікування закриття"),
-    ("Last ack", "Останній ack"),
-    ("Listening", "Прослуховування"),
-    ("Closing", "Закриття"),
-    ("New syn received", "Отримано новий SYN"),
-    ("Unknown", "Невідомо"),
-    ("Connected", "Підключено"),
-    ("Unconnected", "Не підключено"),
+pub const STATE_NAMES: &[&str] = &[
+    "Established",
+    "Syn sent",
+    "Syn received",
+    "Fin wait 1",
+    "Fin wait 2",
+    "Time wait",
+    "Closed",
+    "Close wait",
+    "Last ack",
+    "Listening",
+    "Closing",
+    "New syn received",
+    "Unknown",
+    "Connected",
+    "Unconnected",
 ];
 
 /// A socket state in the current language; a state this list does not know stays as it came.
@@ -187,13 +187,13 @@ pub fn state_text(state: &str) -> String {
 pub fn state_text_in(lang: &str, state: &str) -> String {
     STATE_NAMES
         .iter()
-        .find(|(en, _)| *en == state)
-        .map_or_else(|| state.to_string(), |(en, uk)| tr_tpl_in(lang, en, uk).to_string())
+        .find(|en| **en == state)
+        .map_or_else(|| state.to_string(), |en| tr_tpl_in(lang, en).to_string())
 }
 
 /// Labels of the Allow | Block switch.
 pub fn switch_labels_in(lang: &str) -> [(&'static str, &'static str); 2] {
-    [("allow", tr_tpl_in(lang, "Allow", "Дозволити")), ("block", tr_tpl_in(lang, "Block", "Блокувати"))]
+    [("allow", tr_tpl_in(lang, "Allow")), ("block", tr_tpl_in(lang, "Block"))]
 }
 
 /// Measures text in physical px: `(text, logical pt, role)`.
@@ -224,7 +224,7 @@ pub fn live_cell_needs(lang: &str, scale: f32, m: &mut Measure<'_>) -> Vec<i32> 
     let mut out = vec![0; LIVE_COLUMNS.len()];
     let verdicts: Vec<&str> = VERDICTS.iter().map(|v| verdict_text_in(lang, v)).collect();
     out[VERDICT_COL] = words_need(&verdicts, true, scale, m).max(switch_need(lang, scale, m));
-    let states: Vec<String> = STATE_NAMES.iter().map(|(en, _)| state_text_in(lang, en)).collect();
+    let states: Vec<String> = STATE_NAMES.iter().map(|en| state_text_in(lang, en)).collect();
     let states: Vec<&str> = states.iter().map(String::as_str).collect();
     out[STATE_COL] = words_need(&states, false, scale, m);
     out
@@ -245,7 +245,7 @@ pub fn fit_edges(
     mut measure: impl FnMut(&str) -> i32,
     cell_needs: &[i32],
 ) -> Vec<i32> {
-    let widths: Vec<i32> = cols.iter().map(|c| c.3).collect();
+    let widths: Vec<i32> = cols.iter().map(|c| c.2).collect();
     let snapped = snapped_edges(&widths, scale);
     let mut out = Vec::with_capacity(cols.len() + 1);
     let mut acc = 0;
@@ -286,30 +286,30 @@ impl AdvView {
         let st = &live.status;
         let line_t = px(1, scale).max(1);
         let (bg, fg, msg) = if let Some(e) = &live.error {
-            (mix_rgb(pal.tok.card, pal.tok.danger, 0.18), pal.tok.danger, format!("{} \u{2014} {e}", tr_tpl("App rules not enforced", "Правила програм не діють")))
+            (mix_rgb(pal.tok.card, pal.tok.danger, 0.18), pal.tok.danger, format!("{} \u{2014} {e}", tr_tpl("App rules not enforced")))
         } else if st.not_enforced() {
             (
                 mix_rgb(pal.tok.card, pal.tok.danger, 0.18),
                 pal.tok.danger,
-                format!("{} \u{2014} {}", tr_tpl("App rules not enforced", "Правила програм не діють"), st.error),
+                format!("{} \u{2014} {}", tr_tpl("App rules not enforced"), st.error),
             )
         } else if !st.enabled || !st.firewall_enabled {
-            (pal.tok.card2, pal.tok.muted, tr_tpl("App rules: Off", "Правила програм: вимкнено").to_string())
+            (pal.tok.card2, pal.tok.muted, tr_tpl("App rules: Off").to_string())
         } else {
             let mode = if st.mode == "deny" {
-                tr_tpl("deny by default", "типово заборонено")
+                tr_tpl("deny by default")
             } else {
-                tr_tpl("allow by default", "типово дозволено")
+                tr_tpl("allow by default")
             };
             (
                 mix_rgb(pal.tok.card, pal.tok.success, 0.12),
                 pal.tok.text,
                 format!(
                     "{} \u{00b7} {} {} \u{00b7} {} {} \u{00b7} {mode}",
-                    tr_tpl("App rules: On", "Правила програм: увімкнено"),
+                    tr_tpl("App rules: On"),
                     st.hooks.len(),
-                    tr_tpl("hooks", "точок"),
-                    tr_tpl("generation", "покоління"),
+                    tr_tpl("hooks"),
+                    tr_tpl("generation"),
                     st.generation
                 ),
             )
@@ -343,9 +343,9 @@ impl AdvView {
             let r = UiRect::new(x, cy, w, bh);
             fill_rect_clipped(surf, r, r, mix_rgb(pal.tok.card, pal.tok.warning, 0.30));
             let left = p.deadline.saturating_sub(now_unix());
-            let msg = format!("{} {left} s", tr_tpl("Keep these changes?", "Зберегти ці зміни?"));
+            let msg = format!("{} {left} s", tr_tpl("Keep these changes?"));
             draw_text_elided_cy_clipped(surf, text, x + px(12, scale), cy, bh, w / 2, r, &msg, 11.5, scale, FontRole::UiBold, pal.tok.text);
-            let lbl = tr_tpl("Keep", "Зберегти");
+            let lbl = tr_tpl("Keep");
             let bw = text.measure_width(lbl, 11.5, scale, FontRole::UiBold) + px(24, scale);
             let br = UiRect::new(x + w - bw - px(10, scale), cy + px(4, scale), bw, bh - px(8, scale));
             fill_rect_clipped(surf, br, r, pal.tok.accent);
@@ -358,7 +358,7 @@ impl AdvView {
                 let r = UiRect::new(x, cy, w, bh);
                 fill_rect_clipped(surf, r, r, pal.tok.card2);
                 draw_text_elided_cy_clipped(surf, text, x + px(12, scale), cy, bh, w * 2 / 3, r, what, 11.5, scale, FontRole::UiRegular, pal.tok.text);
-                let lbl = tr_tpl("Undo", "Скасувати");
+                let lbl = tr_tpl("Undo");
                 let bw = text.measure_width(lbl, 11.5, scale, FontRole::UiBold) + px(24, scale);
                 let br = UiRect::new(x + w - bw - px(10, scale), cy + px(4, scale), bw, bh - px(8, scale));
                 fill_rect_clipped(surf, br, r, pal.tok.card);
@@ -479,7 +479,7 @@ impl AdvView {
             let pad = px(8, scale);
             let tw = (edges[i + 1] - edges[i] - pad * 2 - px(10, scale)).max(0);
             let title = col_title(c);
-            if c.4 {
+            if c.3 {
                 let mw = text.measure_width(title, 11.0, scale, FontRole::UiBold).min(tw);
                 draw_text_elided_cy_clipped(surf, text, ox + edges[i + 1] - pad - mw, rect.y, hdr_h, tw, cell, title, 11.0, scale, FontRole::UiBold, pal.tok.text);
             } else {
@@ -487,7 +487,7 @@ impl AdvView {
             }
             if sort.0 == i {
                 let ts = px(7, scale).max(5);
-                let tx = if c.4 {
+                let tx = if c.3 {
                     ox + edges[i] + pad + ts / 2
                 } else {
                     ox + edges[i + 1] - pad - ts / 2
@@ -542,7 +542,7 @@ impl AdvView {
                 let fg = cell.color.unwrap_or(pal.tok.text);
                 let role = if cell.bold { FontRole::UiBold } else { FontRole::UiRegular };
                 let max_w = (cx0 + cw - px(8, scale) - tx).max(0);
-                if cols[i].4 {
+                if cols[i].3 {
                     let mw = text.measure_width(&cell.text, 11.5, scale, role).min(max_w);
                     draw_text_elided_cy_clipped(surf, text, cx0 + cw - px(8, scale) - mw, y, row_h, max_w, clip, &cell.text, 11.5, scale, role, fg);
                 } else {
@@ -558,7 +558,7 @@ impl AdvView {
             y += row_h;
         }
         if rows.is_empty() {
-            let msg = tr_tpl("Nothing to show", "Немає чого показати");
+            let msg = tr_tpl("Nothing to show");
             draw_text_elided_cy_clipped(surf, text, body.x + px(14, scale), body.y, px(40, scale), body.w, body, msg, 11.5, scale, FontRole::UiRegular, pal.tok.muted);
         }
         let min_hit = (14.0 * scale).round() as i32;
@@ -668,7 +668,7 @@ impl AdvView {
             self.guard_pill(surf, text, r.x, r.y, r.h, tb, label, on, hit, scale, pal);
         }
         if let Some(sr) = lay.search {
-            draw_search_box_clipped(surf, text, icons, sr, tb, &live.search, tr_tpl("Search", "Пошук"), self.guard.search_focused, self.hover_x, self.hover_y, scale, pal);
+            draw_search_box_clipped(surf, text, icons, sr, tb, &live.search, tr_tpl("Search"), self.guard.search_focused, self.hover_x, self.hover_y, scale, pal);
             self.push_hit(sr, tb, AdvHit::Guard(GuardHit::Search), AdvCursor::Text);
         }
         cy += lay.h;
@@ -689,22 +689,22 @@ pub fn pill_width(label: &str, scale: f32, m: &mut Measure<'_>) -> i32 {
 /// The Live toolbar pills in `lang`: label, pressed, what a click does. After the second one
 /// (Group by app) the filters start, with a wider gap.
 pub fn live_pills_in(lang: &str, live: &LiveState) -> Vec<(&'static str, bool, GuardHit)> {
-    let pause = if live.paused { tr_tpl_in(lang, "Resume", "Продовжити") } else { tr_tpl_in(lang, "Pause", "Пауза") };
+    let pause = if live.paused { tr_tpl_in(lang, "Resume") } else { tr_tpl_in(lang, "Pause") };
     let mut out = vec![
         (pause, live.paused, GuardHit::Pause),
-        (tr_tpl_in(lang, "Group by app", "Групувати за програмою"), live.group_by_app, GuardHit::Group),
+        (tr_tpl_in(lang, "Group by app"), live.group_by_app, GuardHit::Group),
     ];
-    for (f, en, uk) in [
-        (LiveFilter::All, "All", "Усі"),
-        (LiveFilter::Allowed, "Allowed", "Дозволені"),
-        (LiveFilter::Blocked, "Blocked", "Заблоковані"),
-        (LiveFilter::Tcp, "TCP", "TCP"),
-        (LiveFilter::Udp, "UDP", "UDP"),
-        (LiveFilter::Mine, "This user", "Цей користувач"),
+    for (f, en) in [
+        (LiveFilter::All, "All"),
+        (LiveFilter::Allowed, "Allowed"),
+        (LiveFilter::Blocked, "Blocked"),
+        (LiveFilter::Tcp, "TCP"),
+        (LiveFilter::Udp, "UDP"),
+        (LiveFilter::Mine, "This user"),
     ] {
-        out.push((tr_tpl_in(lang, en, uk), live.filter == f, GuardHit::Filter(f)));
+        out.push((tr_tpl_in(lang, en), live.filter == f, GuardHit::Filter(f)));
     }
-    out.push((tr_tpl_in(lang, "Hide loopback", "Сховати loopback"), live.hide_loopback, GuardHit::HideLoopback));
+    out.push((tr_tpl_in(lang, "Hide loopback"), live.hide_loopback, GuardHit::HideLoopback));
     out
 }
 
@@ -828,9 +828,9 @@ fn bracket(a: &str) -> String {
 /// A path; red "(deleted)" or amber "(changed on disk)".
 pub fn path_cell(path: &str, deleted: bool, replaced: bool, pal: &Palette) -> Cell {
     if deleted {
-        Cell::c(format!("{path} {}", tr_tpl("(deleted)", "(видалено)")), pal.tok.danger)
+        Cell::c(format!("{path} {}", tr_tpl("(deleted)")), pal.tok.danger)
     } else if replaced {
-        Cell::c(format!("{path} {}", tr_tpl("(changed on disk)", "(змінено на диску)")), pal.tok.warning)
+        Cell::c(format!("{path} {}", tr_tpl("(changed on disk)")), pal.tok.warning)
     } else {
         Cell::c(path.to_string(), pal.tok.muted)
     }
@@ -853,58 +853,58 @@ impl AdvView {
     /// [`Self::guard_action_sections`] in `lang`.
     pub(crate) fn guard_action_sections_in(&self, lang: &str, live: &LiveState, can_edit: bool) -> Vec<GuardSection> {
         use crate::ui_adv::AdvNode;
-        let tr_tpl = |en: &'static str, uk: &'static str| tr_tpl_in(lang, en, uk);
+        let tr_tpl = |en: &'static str| tr_tpl_in(lang, en);
         let mut out: Vec<GuardSection> = Vec::new();
         match self.node {
             AdvNode::Live => {
-                let pause = if live.paused { tr_tpl("Resume", "Продовжити") } else { tr_tpl("Pause", "Пауза") };
+                let pause = if live.paused { tr_tpl("Resume") } else { tr_tpl("Pause") };
                 out.push((
                     "ag_live",
-                    tr_tpl("Live Connections", "Активні з'єднання").to_string(),
+                    tr_tpl("Live Connections").to_string(),
                     vec![
                         ("ag_pause", pause, "refresh", true),
-                        ("ag_options", tr_tpl("App Guard options\u{2026}", "Параметри App Guard\u{2026}"), "properties", true),
+                        ("ag_options", tr_tpl("App Guard options\u{2026}"), "properties", true),
                         ("help", thanksos_common_rs::i18n::tr_locale(lang, "Help"), "help", true),
                     ],
                 ));
                 if let Some(sel) = &self.guard.selected_live {
                     let is_app = sel.starts_with("app:");
                     let mut items: Vec<GuardAction> = vec![
-                        ("ag_block", tr_tpl("Block app", "Заблокувати програму"), "delete", can_edit),
-                        ("ag_allow", tr_tpl("Allow app", "Дозволити програму"), "inbound", can_edit),
+                        ("ag_block", tr_tpl("Block app"), "delete", can_edit),
+                        ("ag_allow", tr_tpl("Allow app"), "inbound", can_edit),
                     ];
                     if !is_app {
-                        items.push(("ag_block_host", tr_tpl("Block app \u{2192} this host", "Заблокувати програмі \u{2192} цей вузол"), "host", can_edit));
-                        items.push(("ag_block_port", tr_tpl("Block app \u{2192} this port", "Заблокувати програмі \u{2192} цей порт"), "filter", can_edit));
+                        items.push(("ag_block_host", tr_tpl("Block app \u{2192} this host"), "host", can_edit));
+                        items.push(("ag_block_port", tr_tpl("Block app \u{2192} this port"), "filter", can_edit));
                     }
-                    items.push(("ag_close", tr_tpl("Close connection", "Розірвати з'єднання"), "close_conn", can_edit));
-                    items.push(("ag_open_location", tr_tpl("Open file location", "Відкрити розташування файлу"), "export", true));
-                    items.push(("ag_props", tr_tpl("Properties", "Властивості"), "properties", true));
-                    out.push(("ag_sel", tr_tpl("Selected", "Вибране").to_string(), items));
+                    items.push(("ag_close", tr_tpl("Close connection"), "close_conn", can_edit));
+                    items.push(("ag_open_location", tr_tpl("Open file location"), "export", true));
+                    items.push(("ag_props", tr_tpl("Properties"), "properties", true));
+                    out.push(("ag_sel", tr_tpl("Selected").to_string(), items));
                 }
             }
             AdvNode::AppAccess => {
                 out.push((
                     "ag_apps",
-                    tr_tpl("App Network Access", "Доступ програм до мережі").to_string(),
+                    tr_tpl("App Network Access").to_string(),
                     vec![
-                        ("ag_add", tr_tpl("Add app\u{2026}", "Додати програму\u{2026}"), "new", can_edit),
-                        ("ag_options", tr_tpl("App Guard options\u{2026}", "Параметри App Guard\u{2026}"), "properties", true),
-                        ("ag_undo", tr_tpl("Undo last change", "Скасувати останню зміну"), "undo", can_edit),
-                        ("ag_refresh", tr_tpl("Refresh", "Оновити"), "refresh", true),
+                        ("ag_add", tr_tpl("Add app\u{2026}"), "new", can_edit),
+                        ("ag_options", tr_tpl("App Guard options\u{2026}"), "properties", true),
+                        ("ag_undo", tr_tpl("Undo last change"), "undo", can_edit),
+                        ("ag_refresh", tr_tpl("Refresh"), "refresh", true),
                     ],
                 ));
                 if self.guard.selected_rule.is_some() {
                     out.push((
                         "ag_sel",
-                        tr_tpl("Selected", "Вибране").to_string(),
+                        tr_tpl("Selected").to_string(),
                         vec![
-                            ("ag_allow", tr_tpl("Allow app", "Дозволити програму"), "inbound", can_edit),
-                            ("ag_block", tr_tpl("Block app", "Заблокувати програму"), "delete", can_edit),
-                            ("ag_host_rule", tr_tpl("Add host or port rule\u{2026}", "Додати правило вузла або порту\u{2026}"), "host", can_edit),
-                            ("ag_remove", tr_tpl("Remove", "Видалити"), "delete", can_edit),
-                            ("ag_open_location", tr_tpl("Open file location", "Відкрити розташування файлу"), "export", true),
-                            ("ag_props", tr_tpl("Properties", "Властивості"), "properties", true),
+                            ("ag_allow", tr_tpl("Allow app"), "inbound", can_edit),
+                            ("ag_block", tr_tpl("Block app"), "delete", can_edit),
+                            ("ag_host_rule", tr_tpl("Add host or port rule\u{2026}"), "host", can_edit),
+                            ("ag_remove", tr_tpl("Remove"), "delete", can_edit),
+                            ("ag_open_location", tr_tpl("Open file location"), "export", true),
+                            ("ag_props", tr_tpl("Properties"), "properties", true),
                         ],
                     ));
                 }
@@ -912,20 +912,20 @@ impl AdvView {
             _ => {
                 out.push((
                     "ag_blocked",
-                    tr_tpl("Blocked Activity", "Заблокована активність").to_string(),
+                    tr_tpl("Blocked Activity").to_string(),
                     vec![
-                        ("ag_clear", tr_tpl("Clear list", "Очистити список"), "delete", true),
-                        ("ag_pause", if live.paused { tr_tpl("Resume", "Продовжити") } else { tr_tpl("Pause", "Пауза") }, "refresh", true),
-                        ("ag_options", tr_tpl("App Guard options\u{2026}", "Параметри App Guard\u{2026}"), "properties", true),
+                        ("ag_clear", tr_tpl("Clear list"), "delete", true),
+                        ("ag_pause", if live.paused { tr_tpl("Resume") } else { tr_tpl("Pause") }, "refresh", true),
+                        ("ag_options", tr_tpl("App Guard options\u{2026}"), "properties", true),
                     ],
                 ));
                 if self.guard.selected_event.is_some() {
                     out.push((
                         "ag_sel",
-                        tr_tpl("Selected", "Вибране").to_string(),
+                        tr_tpl("Selected").to_string(),
                         vec![
-                            ("ag_allow", tr_tpl("Allow app", "Дозволити програму"), "inbound", can_edit),
-                            ("ag_open_location", tr_tpl("Open file location", "Відкрити розташування файлу"), "export", true),
+                            ("ag_allow", tr_tpl("Allow app"), "inbound", can_edit),
+                            ("ag_open_location", tr_tpl("Open file location"), "export", true),
                         ],
                     ));
                 }

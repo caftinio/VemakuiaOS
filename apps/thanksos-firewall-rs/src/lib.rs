@@ -206,31 +206,24 @@ THANKSOS Firewall (firewall.cpl and wf.msc) for this desktop.
     thanksos-firewall --standalone        run an independent window without single-instance handover
     thanksos-firewall --theme MODE        follow | dark | light (window override)";
 
-/// Translate an English static template across all 13+ ThanksOS locales via
-/// `thanksos_common_rs::i18n::tr`, falling back to `uk_fallback` for Ukrainian until
-/// the template is merged into the shared catalog.
+/// Translate an English static template across all ThanksOS locales.
 #[inline]
-fn tr_tpl(en: &'static str, uk_fallback: &'static str) -> &'static str {
-    tr_tpl_in(i18n::current_locale(), en, uk_fallback)
+fn tr_tpl(en: &'static str) -> &'static str {
+    tr_tpl_in(i18n::current_locale(), en)
 }
 
-/// [`tr_tpl`] for an explicit language, so layout tests can measure English and Ukrainian
-/// without switching the process-wide locale.
-fn tr_tpl_in(lang: &str, en: &'static str, uk_fallback: &'static str) -> &'static str {
+/// [`tr_tpl`] for an explicit language.
+fn tr_tpl_in(lang: &str, en: &'static str) -> &'static str {
     let cat = i18n::tr_locale(lang, en);
     if cat != en {
         return cat;
     }
-    if i18n::resolve_locale(lang).code == "uk" {
-        uk_fallback
-    } else {
-        en
-    }
+    en
 }
 
 /// Group of the built-in rules (loopback, DHCP, mDNS…) the firewall always carries.
 pub(crate) fn core_networking_label() -> &'static str {
-    tr_tpl("Core Networking (built-in rules)", "Базова мережа (вбудовані правила)")
+    tr_tpl("Core Networking (built-in rules)")
 }
 
 /// A rule group as the tables show it.
@@ -265,7 +258,7 @@ pub(crate) fn status_badge_in(lang: &str, s: LiveStatus) -> &'static str {
     match s {
         LiveStatus::Active => i18n::tr_locale(lang, "ACTIVE"),
         LiveStatus::Off => i18n::tr_locale(lang, "OFF"),
-        LiveStatus::Unknown => tr_tpl_in(lang, "UNKNOWN", "НЕВІДОМО"),
+        LiveStatus::Unknown => tr_tpl_in(lang, "UNKNOWN"),
     }
 }
 
@@ -273,15 +266,11 @@ pub(crate) fn status_badge_in(lang: &str, s: LiveStatus) -> &'static str {
 pub(crate) fn unknown_detail_in(lang: &str, st: &FirewallState) -> String {
     let base = tr_tpl_in(
         lang,
-        "The firewall state could not be read, so it is not known whether incoming connections are filtered.",
-        "Не вдалося прочитати стан брандмауера, тож невідомо, чи фільтруються вхідні підключення.",
-    );
+        "The firewall state could not be read, so it is not known whether incoming connections are filtered.");
     if st.read_denied() {
         let why = tr_tpl_in(
             lang,
-            "Reading it was not permitted: open THANKSOS Firewall from your own desktop session.",
-            "Читати його не дозволено: відкрийте Брандмауер THANKSOS зі свого сеансу робочого стола.",
-        );
+            "Reading it was not permitted: open THANKSOS Firewall from your own desktop session.");
         format!("{base} {why}")
     } else {
         base.to_string()
@@ -1108,9 +1097,7 @@ impl FirewallApp {
         }
         if let Some(ref cur) = self.busy_title {
             let msg = tr_tpl(
-                "Another change is still waiting: {0}",
-                "Інша зміна ще виконується: {0}",
-            )
+                "Another change is still waiting: {0}")
             .replace("{0}", cur);
             self.show_alert(i18n::tr("THANKSOS Firewall"), &msg, "warning");
             return false;
@@ -1231,9 +1218,7 @@ impl FirewallApp {
                 app_name: i18n::tr("THANKSOS Firewall"),
                 version: "1.0.0",
                 summary: tr_tpl(
-                    "Manage THANKSOS Firewall rules, profiles, and policies for this desktop.",
-                    "Керуйте правилами, профілями та політиками Брандмауера THANKSOS для цієї системи.",
-                ),
+                    "Manage THANKSOS Firewall rules, profiles, and policies for this desktop."),
                 bullets: &[
                     &about_bullet_0,
                     i18n::tr("Root D-Bus service io.github.thanksos.Firewall1 with polkit authentication."),
@@ -1265,7 +1250,7 @@ impl FirewallApp {
                 let _ = aw.surf.present(conn, aw.win.window, aw.win.gc, aw.win.depth);
             }
         };
-        let close_dlg_desc = tr_tpl("Close active dialog", "Закрити активне діалогове вікно");
+        let close_dlg_desc = tr_tpl("Close active dialog");
         let adv_sec_hdr = ui_draw::strip_legacy_applet_tags(i18n::tr("Advanced Security (wf.msc)"));
         dialogs::show_shortcuts_dialog(
             &self.conn,
@@ -1305,17 +1290,13 @@ impl FirewallApp {
             (
                 i18n::tr("VPN Kill Switch"),
                 tr_tpl(
-                    "Turning off THANKSOS Firewall will also turn off the VPN Kill Switch, allowing direct outbound traffic.",
-                    "Вимкнення Брандмауера THANKSOS також вимкне блокування без VPN (Kill Switch), дозволивши прямий вихідний трафік.",
-                ),
+                    "Turning off THANKSOS Firewall will also turn off the VPN Kill Switch, allowing direct outbound traffic."),
             )
         } else {
             (
-                tr_tpl("Turn off THANKSOS Firewall?", "Вимкнути Брандмауер THANKSOS?"),
+                tr_tpl("Turn off THANKSOS Firewall?"),
                 tr_tpl(
-                    "Turning off the firewall leaves incoming connections unfiltered on all network profiles.",
-                    "Вимкнення брандмауера залишить вхідні з'єднання без фільтрації для всіх мережевих профілів.",
-                ),
+                    "Turning off the firewall leaves incoming connections unfiltered on all network profiles."),
             )
         };
         if !self.confirm(
@@ -1386,7 +1367,7 @@ fn pick_policy_file(save: bool, title: &str, default_name: &str, fallback: PathB
     let mode = if save { "--save" } else { "--open" };
     let json_filter = format!(
         "{} (*.json)|*.json",
-        tr_tpl("Firewall policy", "Політика брандмауера")
+        tr_tpl("Firewall policy")
     );
     let all_filter = format!("{}|*", i18n::tr("All files"));
     let mut cmd = Command::new("thanksos-filedialog");
@@ -1686,9 +1667,7 @@ fn pick_policy_file(save: bool, title: &str, default_name: &str, fallback: PathB
                     return;
                 }
                 let msg = tr_tpl(
-                    "Turning off the VPN Kill Switch allows direct outbound traffic whenever the VPN disconnects.",
-                    "Вимкнення блокування без VPN (Kill Switch) дозволить прямий вихідний трафік у разі розриву VPN-з'єднання.",
-                );
+                    "Turning off the VPN Kill Switch allows direct outbound traffic whenever the VPN disconnects.");
                 if !self.confirm(
                     i18n::tr("Turn off Kill Switch"),
                     i18n::tr("VPN Kill Switch"),
@@ -1740,9 +1719,7 @@ fn pick_policy_file(save: bool, title: &str, default_name: &str, fallback: PathB
                     if cat != cur_cat {
                         let ifc = iface.clone();
                         let chg_title = tr_tpl(
-                            "Network profile of {0}",
-                            "Профіль мережі {0}",
-                        )
+                            "Network profile of {0}")
                         .replace("{0}", &iface);
                         self.dispatch_change(
                             chg_title,
@@ -1776,9 +1753,7 @@ fn pick_policy_file(save: bool, title: &str, default_name: &str, fallback: PathB
             }
             CplHit::RisksLink => {
                 let body = tr_tpl(
-                    "An allowed app's ports accept connections from other computers. Allow only apps you know, and on Private networks only when you can. The firewall allows ports, not programs: any program that listens on an allowed port is reachable.",
-                    "Порти дозволеної програми приймають підключення з інших комп’ютерів. Дозволяйте лише відомі вам програми й у приватних мережах, коли це можливо. Брандмауер відкриває порти, а не окремі програми: будь-яка програма, що слухає дозволений порт, буде доступною.",
-                );
+                    "An allowed app's ports accept connections from other computers. Allow only apps you know, and on Private networks only when you can. The firewall allows ports, not programs: any program that listens on an allowed port is reachable.");
                 self.show_alert(i18n::tr("Allowing apps"), body, "info");
             }
             CplHit::AppRow(key) => {
@@ -1837,9 +1812,7 @@ fn pick_policy_file(save: bool, title: &str, default_name: &str, fallback: PathB
                         }
                         let app_disp = i18n::tr_dyn(&a.name);
                         let msg = tr_tpl(
-                            "Are you sure you want to remove the rules for \u{201c}{0}\u{201d}?",
-                            "Ви справді хочете вилучити правила для «{0}»?",
-                        )
+                            "Are you sure you want to remove the rules for \u{201c}{0}\u{201d}?")
                         .replace("{0}", &app_disp);
                         if self.confirm(
                             i18n::tr("Remove an app"),
@@ -1964,9 +1937,7 @@ fn pick_policy_file(save: bool, title: &str, default_name: &str, fallback: PathB
                     i18n::tr("Restore Defaults Confirmation"),
                     i18n::tr("Restore default settings?"),
                     tr_tpl(
-                        "Are you sure you want to restore your THANKSOS Firewall default settings? Every rule will be removed and the firewall will be turned off.",
-                        "Справді відновити типові параметри Брандмауера THANKSOS? Усі правила буде видалено, а брандмауер — вимкнено.",
-                    ),
+                        "Are you sure you want to restore your THANKSOS Firewall default settings? Every rule will be removed and the firewall will be turned off."),
                     i18n::tr("Restore defaults"),
                     true,
                 ) {
@@ -2085,7 +2056,7 @@ fn pick_policy_file(save: bool, title: &str, default_name: &str, fallback: PathB
                 let title = if sel.len() == 1 {
                     format!("{verb} {}", sel[0].1)
                 } else {
-                    tr_tpl("{0} {1} rules", "{0} ({1})")
+                    tr_tpl("{0} {1} rules")
                         .replace("{0}", verb)
                         .replace("{1}", &sel.len().to_string())
                 };
@@ -2108,16 +2079,12 @@ fn pick_policy_file(save: bool, title: &str, default_name: &str, fallback: PathB
                 }
                 let (head, desc) = if sel.len() == 1 {
                     let d = tr_tpl(
-                        "Are you sure you want to delete the rule \u{201c}{0}\u{201d}?",
-                        "Ви справді хочете видалити правило «{0}»?",
-                    )
+                        "Are you sure you want to delete the rule \u{201c}{0}\u{201d}?")
                     .replace("{0}", &sel[0].1);
                     (i18n::tr("Delete selected rule?"), d)
                 } else {
                     let d = tr_tpl(
-                        "Are you sure you want to delete these {0} rules?",
-                        "Ви справді хочете видалити вибрані правила ({0})?",
-                    )
+                        "Are you sure you want to delete these {0} rules?")
                     .replace("{0}", &sel.len().to_string());
                     (i18n::tr("Delete selected rule(s)?"), d)
                 };
@@ -2126,7 +2093,7 @@ fn pick_policy_file(save: bool, title: &str, default_name: &str, fallback: PathB
                     let title = if sel.len() == 1 {
                         format!("{del_lbl} {}", sel[0].1)
                     } else {
-                        tr_tpl("{0} {1} rules", "{0} ({1})")
+                        tr_tpl("{0} {1} rules")
                             .replace("{0}", del_lbl)
                             .replace("{1}", &sel.len().to_string())
                     };
@@ -2158,9 +2125,7 @@ fn pick_policy_file(save: bool, title: &str, default_name: &str, fallback: PathB
                             name: b.name.clone(),
                             group: core_networking_label().into(),
                             description: tr_tpl(
-                                "Always allowed by {0}:\n{1}",
-                                "Завжди дозволено в {0}:\n{1}",
-                            )
+                                "Always allowed by {0}:\n{1}")
                             .replace("{0}", &b.file)
                             .replace("{1}", &b.raw),
                             direction: "in".into(),
@@ -2212,7 +2177,7 @@ fn pick_policy_file(save: bool, title: &str, default_name: &str, fallback: PathB
                     if self.adv_win.is_some() {
                         if let Some(fields) = edited {
                             let name = fields["name"].as_str().unwrap_or(&r.name).to_string();
-                            let chg = tr_tpl("Change \u{201c}{0}\u{201d}", "Змінити «{0}»")
+                            let chg = tr_tpl("Change \u{201c}{0}\u{201d}")
                                 .replace("{0}", &name);
                             self.dispatch_change(chg, None, None, move |c| {
                                 c.update_rule(&rid, &fields)?;
@@ -2221,7 +2186,7 @@ fn pick_policy_file(save: bool, title: &str, default_name: &str, fallback: PathB
                         }
                     } else if let Some(fields) = edited {
                         let name = fields["name"].as_str().unwrap_or(&r.name).to_string();
-                        let chg = tr_tpl("Change \u{201c}{0}\u{201d}", "Змінити «{0}»")
+                        let chg = tr_tpl("Change \u{201c}{0}\u{201d}")
                             .replace("{0}", &name);
                         self.dispatch_change(chg, None, None, move |c| {
                             c.update_rule(&rid, &fields)?;
@@ -2301,9 +2266,7 @@ fn pick_policy_file(save: bool, title: &str, default_name: &str, fallback: PathB
                 let content = match self.client.get_ruleset() {
                     Ok(txt) => txt,
                     Err(e) => tr_tpl(
-                        "Could not read the ruleset: {0}",
-                        "Не вдалося прочитати набір правил: {0}",
-                    )
+                        "Could not read the ruleset: {0}")
                     .replace("{0}", &e.message),
                 };
                 let parent = self.active_parent_window();
@@ -2367,18 +2330,14 @@ fn pick_policy_file(save: bool, title: &str, default_name: &str, fallback: PathB
                 match fs::write(&out_path, txt) {
                     Ok(()) => {
                         let msg = tr_tpl(
-                            "Exported {0} rules to {1}.",
-                            "Експортовано {0} правил до {1}.",
-                        )
+                            "Exported {0} rules to {1}.")
                         .replace("{0}", &rows.len().to_string())
                         .replace("{1}", &out_path.display().to_string());
                         self.show_alert(i18n::tr("Export List"), &msg, "info");
                     }
                     Err(e) => {
                         let msg = tr_tpl(
-                            "Could not write file: {0}",
-                            "Не вдалося записати файл: {0}",
-                        )
+                            "Could not write file: {0}")
                         .replace("{0}", &e.to_string());
                         self.show_alert(i18n::tr("Export List"), &msg, "error");
                     }
@@ -2398,14 +2357,12 @@ fn pick_policy_file(save: bool, title: &str, default_name: &str, fallback: PathB
                     match fs::write(&out_path, txt) {
                         Ok(()) => {
                             let msg = tr_tpl(
-                                "Policy successfully exported to {0}.",
-                                "Політику успішно експортовано до {0}.",
-                            )
+                                "Policy successfully exported to {0}.")
                             .replace("{0}", &out_path.display().to_string());
                             self.show_alert(i18n::tr("Export Policy"), &msg, "info");
                         }
                         Err(e) => {
-                            let msg = tr_tpl("Write failed: {0}", "Помилка запису: {0}")
+                            let msg = tr_tpl("Write failed: {0}")
                                 .replace("{0}", &e.to_string());
                             self.show_alert(i18n::tr("Export Policy"), &msg, "error");
                         }
@@ -2413,9 +2370,7 @@ fn pick_policy_file(save: bool, title: &str, default_name: &str, fallback: PathB
                 }
                 Err(e) => {
                     let msg = tr_tpl(
-                        "Could not export: {0}",
-                        "Не вдалося експортувати: {0}",
-                    )
+                        "Could not export: {0}")
                     .replace("{0}", &e.message);
                     self.show_alert(i18n::tr("Export Policy"), &msg, "error");
                 }
@@ -2435,9 +2390,7 @@ fn pick_policy_file(save: bool, title: &str, default_name: &str, fallback: PathB
                         Ok(pol) => {
                             let n = pol["rules"].as_array().map(|a| a.len()).unwrap_or(0);
                             let msg = tr_tpl(
-                                "Importing {0} will overwrite all current firewall rules ({1} rules; current rules are exported first). Continue?",
-                                "Імпорт {0} перезапише всі поточні правила брандмауера ({1} правил; поточні правила спочатку експортуються). Продовжити?",
-                            )
+                                "Importing {0} will overwrite all current firewall rules ({1} rules; current rules are exported first). Continue?")
                             .replace("{0}", &path.display().to_string())
                             .replace("{1}", &n.to_string());
                             if self.confirm_disable_with_kill_switch().is_none() {
@@ -2457,18 +2410,14 @@ fn pick_policy_file(save: bool, title: &str, default_name: &str, fallback: PathB
                         }
                         Err(e) => {
                             let msg = tr_tpl(
-                                "Not a valid policy file: {0}",
-                                "Некоректний файл політики: {0}",
-                            )
+                                "Not a valid policy file: {0}")
                             .replace("{0}", &e.to_string());
                             self.show_alert(i18n::tr("Import Policy"), &msg, "error");
                         }
                     },
                     Err(e) => {
                         let msg = tr_tpl(
-                            "Could not read {0}: {1}",
-                            "Не вдалося прочитати {0}: {1}",
-                        )
+                            "Could not read {0}: {1}")
                         .replace("{0}", &path.display().to_string())
                         .replace("{1}", &e.to_string());
                         self.show_alert(i18n::tr("Import Policy"), &msg, "error");
@@ -2483,9 +2432,7 @@ fn pick_policy_file(save: bool, title: &str, default_name: &str, fallback: PathB
                     i18n::tr(ADV_TITLE),
                     i18n::tr("Restore Default Policy?"),
                     tr_tpl(
-                        "Restoring the default policy will remove every firewall rule and turn the firewall off. An export of the rules is saved first. Are you sure?",
-                        "Відновлення типової політики видалить усі правила брандмауера та вимкне його. Спершу буде збережено експорт правил. Продовжити?",
-                    ),
+                        "Restoring the default policy will remove every firewall rule and turn the firewall off. An export of the rules is saved first. Are you sure?"),
                     i18n::tr("Restore"),
                     true,
                 ) {
@@ -2515,7 +2462,7 @@ fn pick_policy_file(save: bool, title: &str, default_name: &str, fallback: PathB
                 } else {
                     i18n::tr("Filter by Private Profile").to_string()
                 };
-                let pub_base = tr_tpl("Filter by Public Profile", "Фільтр: публічний профіль");
+                let pub_base = tr_tpl("Filter by Public Profile");
                 let pub_lbl = if p == "public" {
                     format!("\u{2713} {pub_base}")
                 } else {
@@ -3207,9 +3154,7 @@ fn pick_policy_file(save: bool, title: &str, default_name: &str, fallback: PathB
                                     .map(|r| r.name.clone())
                                     .unwrap_or_else(|| id.clone());
                                 let desc = tr_tpl(
-                                    "Are you sure you want to delete the rule \u{201c}{0}\u{201d}?",
-                                    "Ви справді хочете видалити правило «{0}»?",
-                                )
+                                    "Are you sure you want to delete the rule \u{201c}{0}\u{201d}?")
                                 .replace("{0}", &name);
                                 if self.confirm(
                                     i18n::tr("Delete Rule"),
@@ -3459,9 +3404,7 @@ fn pick_policy_file(save: bool, title: &str, default_name: &str, fallback: PathB
                             if let Some(notice) = ok_notice {
                                 let msg = if let Some(path) = val {
                                     tr_tpl(
-                                        "{0} The old rules were saved in {1}.",
-                                        "{0} Попередні правила збережено в {1}.",
-                                    )
+                                        "{0} The old rules were saved in {1}.")
                                     .replace("{0}", &notice)
                                     .replace("{1}", &path)
                                 } else {

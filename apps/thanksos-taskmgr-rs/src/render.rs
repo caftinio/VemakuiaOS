@@ -3939,15 +3939,15 @@ fn draw_memory_actions(
 ) -> (Option<(i32, i32)>, i32) {
     let s = |v: i32| ((v as f32) * scale).round() as i32;
     let px = scale * PT_TO_PX;
-    let uk = memtools::is_uk();
+    let uk = false;
     let (fa, _, flh) = text.line_metrics(9.0, px, FontRole::UiRegular);
     let bh = s(24);
     // Wide enough for both labels, so the button never changes size while it runs.
     let label_w = text
-        .measure_width(memtools::tr_in(Str::FreeRam, uk), 9.0, px, FontRole::UiRegular)
-        .max(text.measure_width(memtools::tr_in(Str::Freeing, uk), 9.0, px, FontRole::UiRegular));
+        .measure_width(memtools::tr_in(Str::FreeRam), 9.0, px, FontRole::UiRegular)
+        .max(text.measure_width(memtools::tr_in(Str::Freeing), 9.0, px, FontRole::UiRegular));
     let bw = label_w.max(s(66)) + s(28);
-    let trim_label = memtools::tr_in(Str::TrimApps, uk);
+    let trim_label = memtools::tr_in(Str::TrimApps);
     let tw = text.measure_width(trim_label, 9.0, px, FontRole::UiRegular).max(s(66)) + s(28);
     let inline_x = head.title_right + s(14);
     let inline = inline_x + bw + s(8) + tw + s(12) <= head.total_x;
@@ -3958,7 +3958,7 @@ fn draw_memory_actions(
     };
     let enabled = !ui.free_ram.running();
     let hovered = pt_in(ui.hover_xy.0, ui.hover_xy.1, bx, by, bw, bh);
-    draw_push_button(surf, text, pal, bx, by, bw, bh, ui.free_ram.button_label(uk), enabled, enabled && hovered, scale);
+    draw_push_button(surf, text, pal, bx, by, bw, bh, ui.free_ram.button_label(), enabled, enabled && hovered, scale);
     if enabled {
         hits.push(HitRect { x: bx, y: by, w: bw, h: bh, target: HitTarget::MemFreeRam });
     }
@@ -3967,7 +3967,7 @@ fn draw_memory_actions(
     draw_push_button(surf, text, pal, tx, by, tw, bh, trim_label, true, trim_hovered, scale);
     hits.push(HitRect { x: tx, y: by, w: tw, h: bh, target: HitTarget::MemTrimApps });
     let lx = tx + tw + s(12);
-    if let Some((msg, is_err)) = ui.free_ram.status(uk) {
+    if let Some((msg, is_err)) = ui.free_ram.status() {
         let max_w = line_right - lx;
         if max_w > s(24) {
             let shown = ellipsize(text, &msg, max_w, 9.0, px, FontRole::UiRegular);

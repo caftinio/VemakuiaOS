@@ -11,13 +11,13 @@ use crate::ui_live::{path_cell, switch_need, words_need, Cell, Col, GuardHit, Gu
 use crate::{tr_tpl, tr_tpl_in};
 
 pub const APPS_COLUMNS: &[Col] = &[
-    ("app", "App", "Програма", 200, false),
-    ("path", "Path", "Шлях", 280, false),
-    ("rule", "Rule", "Правило", 190, false),
-    ("hosts", "Host/port rules", "Правила вузлів і портів", 170, false),
-    ("blocked", "Blocked attempts", "Заблоковані спроби", 130, true),
-    ("last", "Last seen", "Остання спроба", 110, false),
-    ("identity", "Identity", "Ідентичність", 130, false),
+    ("app", "App", 200, false),
+    ("path", "Path", 280, false),
+    ("rule", "Rule", 190, false),
+    ("hosts", "Host/port rules", 170, false),
+    ("blocked", "Blocked attempts", 130, true),
+    ("last", "Last seen", 110, false),
+    ("identity", "Identity", 130, false),
 ];
 
 /// Column of the Allow/Block switch.
@@ -31,16 +31,16 @@ pub fn health_text(h: &str) -> &'static str {
 
 pub fn health_text_in(lang: &str, h: &str) -> &'static str {
     match h {
-        "ok" => tr_tpl_in(lang, "OK", "Гаразд"),
-        "replaced" => tr_tpl_in(lang, "Changed on disk", "Змінено на диску"),
-        "missing" => tr_tpl_in(lang, "Missing", "Відсутня"),
-        "deleted" => tr_tpl_in(lang, "Deleted", "Видалено"),
+        "ok" => tr_tpl_in(lang, "OK"),
+        "replaced" => tr_tpl_in(lang, "Changed on disk"),
+        "missing" => tr_tpl_in(lang, "Missing"),
+        "deleted" => tr_tpl_in(lang, "Deleted"),
         _ => "",
     }
 }
 
 fn host_rule_label_in(lang: &str) -> &'static str {
-    tr_tpl_in(lang, "Host rule", "Правило вузла")
+    tr_tpl_in(lang, "Host rule")
 }
 
 /// How a rule recognises its program (`match` of the rule).
@@ -50,8 +50,8 @@ pub fn match_text(m: &str) -> &'static str {
 
 pub fn match_text_in(lang: &str, m: &str) -> &'static str {
     match m {
-        "exe+children" => tr_tpl_in(lang, "Program file and the programs it starts", "Файл програми та програми, які вона запускає"),
-        _ => tr_tpl_in(lang, "Program file", "Файл програми"),
+        "exe+children" => tr_tpl_in(lang, "Program file and the programs it starts"),
+        _ => tr_tpl_in(lang, "Program file"),
     }
 }
 
@@ -68,14 +68,14 @@ pub fn apps_cell_needs(lang: &str, scale: f32, m: &mut Measure<'_>) -> Vec<i32> 
 /// only Options.
 pub fn apps_toolbar_in(lang: &str, can_edit: bool) -> Vec<(&'static str, &'static str)> {
     [
-        ("ag_add", "Add app\u{2026}", "Додати програму\u{2026}"),
-        ("ag_remove", "Remove", "Видалити"),
-        ("ag_options", "Options\u{2026}", "Параметри\u{2026}"),
-        ("ag_undo", "Undo last change", "Скасувати останню зміну"),
+        ("ag_add", "Add app\u{2026}"),
+        ("ag_remove", "Remove"),
+        ("ag_options", "Options\u{2026}"),
+        ("ag_undo", "Undo last change"),
     ]
     .into_iter()
-    .filter(|(key, _, _)| can_edit || *key == "ag_options")
-    .map(|(key, en, uk)| (key, tr_tpl_in(lang, en, uk)))
+    .filter(|(key, _)| can_edit || *key == "ag_options")
+    .map(|(key, en)| (key, tr_tpl_in(lang, en)))
     .collect()
 }
 
@@ -94,14 +94,14 @@ pub fn apps_toolbar_need(lang: &str, can_edit: bool, scale: f32, m: &mut Measure
 }
 
 fn read_only_label_in(lang: &str) -> &'static str {
-    tr_tpl_in(lang, "Read-only session", "Сеанс лише для читання")
+    tr_tpl_in(lang, "Read-only session")
 }
 
 fn host_rule_text(r: &AppRuleRow) -> String {
     if !r.host_rules {
         return String::new();
     }
-    let action = if r.action == "allow" { tr_tpl("allow", "дозволити") } else { tr_tpl("block", "блокувати") };
+    let action = if r.action == "allow" { tr_tpl("allow") } else { tr_tpl("block") };
     let mut parts = vec![action.to_string()];
     if !r.protocol.is_empty() && r.protocol != "any" {
         parts.push(r.protocol.clone());
@@ -110,7 +110,7 @@ fn host_rule_text(r: &AppRuleRow) -> String {
         parts.push(r.remote_addresses.join(", "));
     }
     if !r.remote_ports.is_empty() {
-        parts.push(format!("{} {}", tr_tpl("port", "порт"), r.remote_ports));
+        parts.push(format!("{} {}", tr_tpl("port"), r.remote_ports));
     }
     parts.join(" ")
 }

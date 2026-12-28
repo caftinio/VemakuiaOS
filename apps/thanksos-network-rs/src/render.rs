@@ -29,43 +29,16 @@ pub(crate) fn is_en() -> bool {
 }
 
 #[inline]
-pub(crate) fn is_uk() -> bool {
-    i18n::current_locale() == "uk"
-}
-
-#[inline]
-fn tr_tpl(en: &'static str, uk_fallback: &'static str) -> &'static str {
-    let cat = i18n::tr(en);
-    if cat != en {
-        return cat;
-    }
-    if is_uk() {
-        uk_fallback
-    } else {
-        en
-    }
-}
-
-pub(crate) fn uk_plural(n: u32, one: &'static str, few: &'static str, many: &'static str) -> &'static str {
-    let m100 = n % 100;
-    let m10 = n % 10;
-    if (11..=14).contains(&m100) {
-        many
-    } else if m10 == 1 {
-        one
-    } else if (2..=4).contains(&m10) {
-        few
-    } else {
-        many
-    }
+fn tr_tpl(en: &'static str) -> &'static str {
+    i18n::tr(en)
 }
 
 pub(crate) fn tr_speed(s: &str) -> String {
     if is_en() || s.is_empty() {
         return s.to_string();
     }
-    let gbps = format!(" {}", tr_tpl("Gbps", "Гбіт/с"));
-    let mbps = format!(" {}", tr_tpl("Mbps", "Мбіт/с"));
+    let gbps = format!(" {}", tr_tpl("Gbps"));
+    let mbps = format!(" {}", tr_tpl("Mbps"));
     s.replace(" Gbps", &gbps).replace(" Mbps", &mbps)
 }
 
@@ -74,15 +47,15 @@ pub(crate) fn tr_bytes(s: &str) -> String {
         return s.to_string();
     }
     if let Some(n) = s.strip_suffix(" TB") {
-        format!("{n} {}", tr_tpl("TB", "ТБ"))
+        format!("{n} {}", tr_tpl("TB"))
     } else if let Some(n) = s.strip_suffix(" GB") {
-        format!("{n} {}", tr_tpl("GB", "ГБ"))
+        format!("{n} {}", tr_tpl("GB"))
     } else if let Some(n) = s.strip_suffix(" MB") {
-        format!("{n} {}", tr_tpl("MB", "МБ"))
+        format!("{n} {}", tr_tpl("MB"))
     } else if let Some(n) = s.strip_suffix(" KB") {
-        format!("{n} {}", tr_tpl("KB", "КБ"))
+        format!("{n} {}", tr_tpl("KB"))
     } else if let Some(n) = s.strip_suffix(" B") {
-        format!("{n} {}", tr_tpl("B", "Б"))
+        format!("{n} {}", tr_tpl("B"))
     } else {
         s.to_string()
     }
@@ -94,19 +67,13 @@ pub(crate) fn tr_duration(s: &str) -> String {
     }
     if let Some((d_str, rest)) = s.split_once(" days ") {
         if let Ok(d) = d_str.trim().parse::<u32>() {
-            if is_uk() {
-                return format!("{d} {} {rest}", uk_plural(d, "день", "дні", "днів"));
-            }
-            return tr_tpl("{0} days {1}", "{0} днів {1}")
+            return tr_tpl("{0} days {1}")
                 .replace("{0}", &d.to_string())
                 .replace("{1}", rest);
         }
     } else if let Some((d_str, rest)) = s.split_once(" day ") {
         if let Ok(d) = d_str.trim().parse::<u32>() {
-            if is_uk() {
-                return format!("{d} {} {rest}", uk_plural(d, "день", "дні", "днів"));
-            }
-            return tr_tpl("{0} day {1}", "{0} день {1}")
+            return tr_tpl("{0} day {1}")
                 .replace("{0}", &d.to_string())
                 .replace("{1}", rest);
         }
@@ -118,38 +85,6 @@ pub(crate) fn tr_country_name<'a>(code: &str, english_name: &'a str) -> Cow<'a, 
     let d = i18n::tr_dyn(english_name);
     if d.as_ref() != english_name {
         return d;
-    }
-    if is_uk() {
-        let uk = match code {
-            "00" => "Світ",
-            "US" => "Сполучені Штати",
-            "GB" => "Велика Британія",
-            "DE" => "Німеччина",
-            "FR" => "Франція",
-            "UA" => "Україна",
-            "PL" => "Польща",
-            "CA" => "Канада",
-            "JP" => "Японія",
-            "AU" => "Австралія",
-            "NL" => "Нідерланди",
-            "SE" => "Швеція",
-            "NO" => "Норвегія",
-            "FI" => "Фінляндія",
-            "ES" => "Іспанія",
-            "IT" => "Італія",
-            "CH" => "Швейцарія",
-            "AT" => "Австрія",
-            "CZ" => "Чехія",
-            "RO" => "Румунія",
-            "BR" => "Бразилія",
-            "KR" => "Південна Корея",
-            "TW" => "Тайвань",
-            "SG" => "Сінгапур",
-            _ => "",
-        };
-        if !uk.is_empty() {
-            return Cow::Borrowed(uk);
-        }
     }
     let _ = code;
     Cow::Owned(english_name.to_string())
@@ -165,7 +100,7 @@ pub(crate) fn tr_regdomain_summary(info: &regdomain::RegDomainInfo) -> String {
         } else {
             &info.error
         };
-        return tr_tpl("Unknown ({0})", "Невідомо ({0})").replace("{0}", why);
+        return tr_tpl("Unknown ({0})").replace("{0}", why);
     }
     let mut codes: Vec<&str> = info.phys.iter().filter_map(|p| p.country.as_deref()).collect();
     if codes.is_empty() {
@@ -189,10 +124,7 @@ pub(crate) fn tr_regdomain_summary(info: &regdomain::RegDomainInfo) -> String {
         .join(", ");
     if info.world {
         text.push_str(": ");
-        text.push_str(tr_tpl(
-            "the world rules limit channels and signal strength",
-            "глобальні правила обмежують канали та потужність сигналу",
-        ));
+        text.push_str(tr_tpl("the world rules limit channels and signal strength"));
     }
     text
 }
@@ -202,35 +134,29 @@ pub(crate) fn tr_powersave_item(val: u32, cur: u32, raw: &str) -> String {
         return raw.to_string();
     }
     let cur_sfx = if cur == wifi::PS_ENABLE {
-        tr_tpl("On", "Увімк.")
+        tr_tpl("On")
     } else if cur == wifi::PS_DISABLE {
-        tr_tpl("Off", "Вимк.")
+        tr_tpl("Off")
     } else {
-        tr_tpl("unchanged", "без змін")
+        tr_tpl("unchanged")
     };
     let base = match val {
         wifi::PS_DEFAULT => {
-            tr_tpl("Use the system default", "Використовувати типове значення системи").to_string()
+            tr_tpl("Use the system default").to_string()
         }
         wifi::PS_ENABLE => {
-            tr_tpl("Turn power saving on", "Увімкнути енергозбереження").to_string()
+            tr_tpl("Turn power saving on").to_string()
         }
         wifi::PS_DISABLE => {
-            tr_tpl("Turn power saving off", "Вимкнути енергозбереження").to_string()
+            tr_tpl("Turn power saving off").to_string()
         }
-        wifi::PS_IGNORE => tr_tpl(
-            "Don't change power saving (leave what the driver sets)",
-            "Не змінювати енергозбереження (залишити значення драйвера)",
-        )
+        wifi::PS_IGNORE => tr_tpl("Don't change power saving (leave what the driver sets)")
         .to_string(),
-        other => tr_tpl(
-            "Value {0} (set elsewhere)",
-            "Значення {0} (задано в іншому місці)",
-        )
+        other => tr_tpl("Value {0} (set elsewhere)")
         .replace("{0}", &other.to_string()),
     };
     if raw.contains(" (here: ") {
-        tr_tpl("{0} (here: {1})", "{0} (тут: {1})")
+        tr_tpl("{0} (here: {1})")
             .replace("{0}", &base)
             .replace("{1}", cur_sfx)
     } else {
@@ -263,21 +189,18 @@ pub(crate) fn tr_window_title(st: &UiState) -> String {
             }
         }
         ViewMode::AdvancedIpDialog { fam, .. } => {
-            tr_tpl(
-                "Advanced TCP/IPv{0} Settings",
-                "Додаткові параметри TCP/IPv{0}",
-            )
+            tr_tpl("Advanced TCP/IPv{0} Settings")
             .replace("{0}", &fam.to_string())
         }
         ViewMode::KnownNetworksDialog => i18n::tr("Manage known networks").to_string(),
         ViewMode::RegDomainDialog => {
-            tr_tpl("Wi-Fi country or region", "Країна або регіон Wi-Fi").to_string()
+            tr_tpl("Wi-Fi country or region").to_string()
         }
         ViewMode::ConfigureDialog { profile_path } => {
             let name = model::find_profile(&st.snap, profile_path)
                 .map(|p| p.id.clone())
                 .unwrap_or_else(|| i18n::tr("Adapter").to_string());
-            tr_tpl("{0} link settings", "{0} — параметри каналу").replace("{0}", &name)
+            tr_tpl("{0} link settings").replace("{0}", &name)
         }
         ViewMode::DiagnoseDialog { .. } => i18n::tr("Network troubleshooter").to_string(),
         ViewMode::ResetDialog => i18n::tr("Network reset").to_string(),
@@ -296,358 +219,10 @@ pub(crate) fn tr_text<'a>(s: &'a str) -> Cow<'a, str> {
     }
 
     // Exact UI strings & helper constants not yet present in shared catalog (UK fallback)
-    if is_uk() {
-        let exact: Option<&'static str> = match s {
-        "Half" => Some("Напівдуплекс"),
-        "half" => Some("напівдуплекс"),
-        "full" => Some("повний"),
-        "enabled" => Some("увімкнено"),
-        "disabled" => Some("вимкнено"),
-        "allowed" => Some("дозволено"),
-        "blocked" => Some("заблоковано"),
-        "the system default" => Some("типове значення системи"),
-        "VPN configurations" => Some("Конфігурації VPN"),
-        "Add a VPN connection" => Some("Додати VPN-підключення"),
-        "Show loopback and helper devices" => Some("Показувати петльові та службові пристрої"),
-        "Copy all" => Some("Копіювати все"),
-        "Network overview" => Some("Огляд мережі"),
-        "Open security (no password)" => Some("Відкрита мережа (без пароля)"),
-        "WEP" => Some("WEP"),
-        "Security key" => Some("Ключ безпеки"),
-        "No adapters match." => Some("Немає відповідних адаптерів."),
-        "No matching adapters" => Some("Немає відповідних адаптерів"),
-        "Connecting…" => Some("Підключення…"),
-        "Disconnecting…" => Some("Відключення…"),
-        "Identifying…" => Some("Ідентифікація…"),
-        "Wi-Fi is turned off" => Some("Wi-Fi вимкнено"),
-        "Driver firmware missing" => Some("Немає мікропрограми драйвера"),
-        "Not available" => Some("Недоступно"),
-        "Not managed" => Some("Не керується"),
-        "Connection failed" => Some("Помилка підключення"),
-        "Sign-in page (portal)" => Some("Сторінка входу (портал)"),
-        "Local network" => Some("Локальна мережа"),
-        "Secured" => Some("Захищено"),
-        "Secured (WEP, outdated)" => Some("Захищено (WEP, застарілий)"),
-        "Secured (WPA3)" => Some("Захищено (WPA3)"),
-        "Open (encrypted)" => Some("Відкрита (із шифруванням)"),
-        "Secured (enterprise)" => Some("Захищено (корпоративна)"),
-        "WEP (outdated)" => Some("WEP (застарілий)"),
-        "Turn power saving on" => Some("Увімкнути енергозбереження"),
-        "Turn power saving off" => Some("Вимкнути енергозбереження"),
-        "Don't change power saving (leave what the driver sets)" => Some("Не змінювати енергозбереження (залишити значення драйвера)"),
-        "‹ Back to Network Settings" => Some("‹ Назад до Параметрів мережі"),
-        "Hardware properties" => Some("Властивості обладнання"),
-        "Manage known networks" => Some("Керування відомими мережами"),
-        "Hidden network…" => Some("Прихована мережа…"),
-        "Country or region for Wi-Fi" => Some("Країна або регіон для Wi-Fi"),
-        "WireGuard" => Some("WireGuard"),
-        "OpenVPN" => Some("OpenVPN"),
-        "Show hidden adapters" => Some("Показувати приховані адаптери"),
-        "   Show hidden adapters" => Some("   Показувати приховані адаптери"),
-        "✓ Show hidden adapters" => Some("✓ Показувати приховані адаптери"),
-        "● Tiles" => Some("● Плитка"),
-        "   Tiles" => Some("   Плитка"),
-        "● Details" => Some("● Деталі"),
-        "   Details" => Some("   Деталі"),
-        "Keyboard Shortcuts" => Some("Сполучення клавіш"),
-        "Network Settings — Keyboard Shortcuts" => Some("Параметри мережі — Сполучення клавіш"),
-        "General" => Some("Загальні"),
-        "Refresh NetworkManager state" => Some("Оновити стан NetworkManager"),
-        "Rename selected connection" => Some("Перейменувати вибране підключення"),
-        "Close dialog / Cancel rename" => Some("Закрити вікно / Скасувати перейменування"),
-        "Paste into active field" => Some("Вставити в активне поле"),
-        "Refresh" => Some("Оновити"),
-        "Rename adapter" => Some("Перейменувати адаптер"),
-        "Back / Close" => Some("Назад / Закрити"),
-        "Native ThanksOS network manager for Ethernet, Wi-Fi, VPN, proxy, mobile hotspot, and diagnostics." => Some("Власний мережевий менеджер ThanksOS для Ethernet, Wi-Fi, VPN, проксі, мобільного хот-спота та діагностики."),
-        "Native zbus NetworkManager D-Bus client with checkpoint keep-or-revert" => Some("Нативний D-Bus-клієнт NetworkManager на zbus із точками відновлення (зберегти або повернути)"),
-        "Zero-flicker 200% HiDPI MIT-SHM rendering" => Some("Відтворення MIT-SHM без мерехтіння у 200% HiDPI"),
-        "Interface-bound read-only network troubleshooter" => Some("Засіб діагностики мережі лише для читання з прив'язкою до інтерфейсу"),
-        "Import VPN configuration" => Some("Імпортувати конфігурацію VPN"),
-        "No network connection is in use to check." => Some("Немає активного мережевого підключення для перевірки."),
-        "Properties copied to clipboard." => Some("Властивості скопійовано до буфера обміну."),
-        "Details copied." => Some("Відомості скопійовано."),
-        "Hardware properties copied." => Some("Властивості обладнання скопійовано."),
-        "Turn Wi-Fi off?" => Some("Вимкнути Wi-Fi?"),
-        "No Wi-Fi adapter found." => Some("Адаптер Wi-Fi не знайдено."),
-        "This deletes the saved Wi-Fi profile and its password from this computer." => Some("Це видалить збережений профіль Wi-Fi та його пароль із цього комп'ютера."),
-        "Turn on airplane mode?" => Some("Увімкнути режим «У літаку»?"),
-        "Turn off Wi-Fi?" => Some("Вимкнути Wi-Fi?"),
-        "Turn off mobile broadband?" => Some("Вимкнути мобільний широкосмуговий зв'язок?"),
-        "Turn on mobile hotspot?" => Some("Увімкнути мобільний хот-спот?"),
-        "Remove VPN connection?" => Some("Вилучити VPN-підключення?"),
-        "This deletes the saved VPN connection profile." => Some("Це видалить збережений профіль VPN-підключення."),
-        "Turn on VPN Kill Switch?" => Some("Увімкнути VPN Kill Switch?"),
-        "While the Kill Switch is active, all outgoing Internet traffic outside the VPN tunnel is blocked by THANKSOS Firewall." => Some("Поки Kill Switch активний, увесь вихідний інтернет-трафік поза тунелем VPN блокується брандмауером THANKSOS Firewall."),
-        "VPN Kill Switch enabled." => Some("VPN Kill Switch увімкнено."),
-        "VPN Kill Switch disabled." => Some("VPN Kill Switch вимкнено."),
-        "Use this proxy?" => Some("Використовувати цей проксі?"),
-        "A wrong proxy stops web pages and downloads from working until it is fixed here. The previous settings are saved and can be restored." => Some("Неправильний проксі заблокує вебсторінки та завантаження, доки ви не виправите це тут. Попередні параметри збережено та можна відновити."),
-        "Saved. Sign out and in again so every program uses it." => Some("Збережено. Вийдіть і знову ввійдіть у систему, щоб усі програми використовували нові параметри."),
-        "The previous proxy settings are back." => Some("Попередні параметри проксі відновлено."),
-        "The interface metric must be 0 to 4294967295 (or blank for automatic)." => Some("Метрика інтерфейсу має бути від 0 до 4294967295 (або порожньою для автовибору)."),
-        "The MTU is 68 to 65535 bytes (blank = automatic)." => Some("MTU має бути від 68 до 65535 байтів (порожньо = автоматично)."),
-        "This can cut the network connection" => Some("Це може розірвати мережеве підключення"),
-        "Change the connection in use?" => Some("Змінити активне підключення?"),
-        "Failed to read profile from NetworkManager." => Some("Не вдалося прочитати профіль із NetworkManager."),
-        // regdomain constants
-        regdomain::WORLD_WHY => Some("Правила Wi-Fi (дозволені канали та максимальна потужність сигналу) різняться залежно від країни. Доки країну не визначено, Linux застосовує глобальні правила «00»: лише те, що дозволено всюди, тому частина каналів недоступна, мережі 5 ГГц знаходяться повільніше, а сигнал слабший. Багато адаптерів отримують код країни від роутера після підключення."),
-        regdomain::CHANGE_NEEDS_HELPER => Some("Для зміни країни потрібен помічник налаштування обладнання (установник ThanksOS встановлює його на комп'ютери з Wi-Fi). ThanksOS задає країну за вашим регіоном і часовим поясом під час встановлення."),
-        regdomain::CHANGE_HOW => Some("Виберіть країну, правила Wi-Fi якої слід застосовувати. Потрібен пароль адміністратора."),
-        "Country code must be two uppercase ISO letters (e.g. US, DE, UA)." => Some("Код країни має складатися з двох великих літер ISO (наприклад, UA, US, DE)."),
-        // wifi.rs constants
-        wifi::POWERSAVE_WHY => Some("Енергозбереження дозволяє адаптеру Wi-Fi переходити в режим сну між пакетами, подовжуючи час роботи від батареї. Це може сповільнювати відгук (в іграх, дзвінках, віддаленому робочому столі), а на деяких адаптерах і роутерах — спричиняти обриви з'єднання. Вимкніть, якщо Wi-Fi підвисає або обривається; залиште ввімкненим для максимальної автономності."),
-        wifi::POWERSAVE_WHEN => Some("Набуде чинності під час наступного підключення цього комп'ютера до мережі."),
-        "Enter the network name (SSID)." => Some("Введіть ім'я мережі (SSID)."),
-        "A network name (SSID) is at most 32 bytes long." => Some("Ім'я мережі (SSID) не може перевищувати 32 байти."),
-        "The network security key is 8 to 63 characters long (or 64 hexadecimal digits)." => Some("Ключ безпеки мережі має містити від 8 до 63 символів (або 64 шістнадцяткові цифри)."),
-        "The network security key can only use plain letters, digits, spaces and punctuation." => Some("Ключ безпеки мережі може містити лише звичайні літери, цифри, пробіли та розділові знаки."),
-        "Enter the network security key." => Some("Введіть ключ безпеки мережі."),
-        "The network security key is too long." => Some("Ключ безпеки мережі занадто довгий."),
-        "A WEP key is 5 or 13 characters, or 10 or 26 hexadecimal digits." => Some("Ключ WEP має містити 5 або 13 символів чи 10 або 26 шістнадцяткових цифр."),
-        "Enterprise Wi-Fi (802.1X sign-in) is not supported here yet." => Some("Корпоративний Wi-Fi (вхід 802.1X) тут поки не підтримується."),
-        "Enter a 2.4 GHz or 5 GHz hotspot band." => Some("Виберіть діапазон хот-спота 2.4 ГГц або 5 ГГц."),
-        // gate.rs constants
-        gate::AUTOMATION_GATE => Some("Запущено з сеансу автоматизації: Параметри мережі працюють лише у режимі перегляду. Щоб внести зміни, відкрийте Параметри мережі з меню «Пуск», панелі завдань або вікна «Виконати»."),
-        gate::HARNESS_GATE => Some("у тестовому середовищі можна змінювати лише імітацію NetworkManager"),
-        gate::READONLY_GATE => Some("режим лише для читання ($THANKSOS_NETWORK_READONLY): зміни не вносяться"),
-        // hotspot_state why strings
-        "NetworkManager is not running." => Some("NetworkManager не запущено."),
-        "This computer has no Wi-Fi adapter." => Some("На цьому комп'ютері немає адаптера Wi-Fi."),
-        "This Wi-Fi adapter does not support access point (hotspot) mode." => Some("Цей адаптер Wi-Fi не підтримує режим точки доступу (хот-спота)."),
-        "The Wi-Fi radio is turned off by a switch or key." => Some("Радіомодуль Wi-Fi вимкнено апаратним перемикачем або клавішею."),
-        "Turn Wi-Fi on to use the mobile hotspot." => Some("Увімкніть Wi-Fi, щоб скористатися мобільним хот-спотом."),
-        // actions / rollback strings
-        "no permission for an automatic rollback (password not given)" => Some("немає дозволу на автоматичний відкат (пароль не введено)"),
-        "this NetworkManager has no rollback points" => Some("у цьому NetworkManager немає точок відновлення"),
-        "None of the deleted connections store a password or key." => Some("Жодне з видалених підключень не зберігає пароль або ключ."),
-        "Wi-Fi and mobile broadband are turned on (airplane mode off)" => Some("Wi-Fi та мобільний широкосмуговий зв'язок буде ввімкнено (режим «У літаку» вимкнено)"),
-        "every soft kernel radio block (rfkill) is cleared; the shell's airplane snapshot is dropped" => Some("усі програмні блокування радіомодулів ядра (rfkill) буде знято; збережений стан оболонки видалено"),
-        "every adapter connects automatically again (Disable is undone)" => Some("усі адаптери знову підключатимуться автоматично (вимкнення скасовано)"),
-        "the proxy is turned off" => Some("проксі буде вимкнено"),
-        // proxy errors
-        "Enter the proxy server's address." => Some("Введіть адресу проксі-сервера."),
-        "The port is a number from 1 to 65535." => Some("Порт має бути числом від 1 до 65535."),
-        "Enter the script address." => Some("Введіть адресу скрипта."),
-        // ipconf / adapter_properties / overview strings
-        "No network adapters." => Some("Немає мережевих адаптерів."),
-        "Another program or a configuration file controls it." => Some("Цим керує інша програма або файл конфігурації."),
-        "Turn Wi-Fi on (and airplane mode off)." => Some("Увімкніть Wi-Fi (і вимкніть режим «У літаку»)."),
-        "A switch or key on the computer turned the radio off." => Some("Апаратний перемикач або клавіша на комп'ютері вимкнули радіомодуль."),
-        "The network's address service (DHCP) did not answer: restart the router, or set a fixed address." => Some("Служба адрес мережі (DHCP) не відповідає: перезавантажте роутер або задайте фіксовану адресу."),
-        "Connect it from Network Connections." => Some("Підключіть його через «Мережеві підключення»."),
-        // reset dialog note & Advanced IP label
-        "The connection drops for a moment. Every connection is saved first, without its password. For 60 seconds you can keep the result or go back: then everything comes back as it was, passwords included (held in memory for that minute only, never written to disk). Later the saved copy can be restored from here, without passwords." => Some("З'єднання ненадовго перерветься. Усі підключення спершу зберігаються без паролів. Протягом 60 секунд ви можете залишити зміни або скасувати їх — тоді все повернеться, включно з паролями (вони зберігаються лише в пам'яті на цю хвилину й не записуються на диск). Згодом збережену копію можна відновити звідси без паролів."),
-        "DNS search domains & interface metric" => Some("Пошукові домени DNS та метрика інтерфейсу"),
-        "The interface route metric must be 0 to 4294967295 (or blank for automatic)." => Some("Метрика маршруту інтерфейсу має бути від 0 до 4294967295 (або порожньою для автовибору)."),
-        // USB Tethering (iPhone & Android)
-        "iPhone USB Tethering" => Some("iPhone USB-модем"),
-        "Android USB Tethering" => Some("Android USB-модем"),
-        "Cellular · Metered" => Some("Мобільна мережа · Лімітоване"),
-        "USB Tethering (iPhone & Android)" => Some("USB-модем (iPhone та Android)"),
-        "USB Tethering" => Some("USB-модем"),
-        "USB Detected" => Some("Виявлено USB"),
-        "iPhone USB Tethering — Connected" => Some("iPhone USB-модем — Підключено"),
-        "Android USB Tethering — Connected" => Some("Android USB-модем — Підключено"),
-        "iPhone USB Tethering — Disconnected" => Some("iPhone USB-модем — Відключено"),
-        "Android USB Tethering — Disconnected" => Some("Android USB-модем — Відключено"),
-        "iPhone USB Tethering — Connecting…" => Some("iPhone USB-модем — Підключення…"),
-        "Android USB Tethering — Connecting…" => Some("Android USB-модем — Підключення…"),
-        "Using phone cellular data (takes priority over Wi-Fi)" => Some("Використовується мобільний інтернет телефона (має пріоритет над Wi-Fi)"),
-        "Ready to share your phone's cellular connection over USB." => Some("Готово до використання мобільного інтернету телефона через USB."),
-        "Turn on Personal Hotspot on your iPhone to connect." => Some("Увімкніть «Власний хот-спот» на iPhone для підключення."),
-        "iPhone plugged in via USB — tap Trust on your iPhone and turn on Personal Hotspot." => Some("iPhone підключено через USB — натисніть «Довіряти» на iPhone та увімкніть «Власний хот-спот»."),
-        "Trust iPhone" => Some("Довіряти iPhone"),
-        "libimobiledevice-utils (idevicepair) is not installed. Install it to pair an iPhone over USB." => Some("Пакет libimobiledevice-utils (idevicepair) не встановлено. Встановіть його для сполучення з iPhone через USB."),
-        "iPhone paired. Turn on Personal Hotspot to connect." => Some("iPhone сполучено. Увімкніть «Власний хот-спот» для підключення."),
-        "iPhone pairing failed. Unlock your iPhone, tap Trust, and try again." => Some("Не вдалося сполучити iPhone. Розблокуйте iPhone, натисніть «Довіряти» та спробуйте ще раз."),
-            _ => None,
-        };
-        if let Some(t) = exact {
-            return Cow::Borrowed(t);
-        }
-    }
-
-    // Dynamic prefix/suffix template translations (work in ALL 13+ ThanksOS languages)
-    if let Some(rest) = s.strip_prefix("Problem found: ") {
-        return Cow::Owned(
-            tr_tpl("Problem found: {0}", "Виявлено проблему: {0}")
-                .replace("{0}", &tr_text(rest)),
-        );
-    }
-    if let Some(rest) = s.strip_prefix("Something to look at: ") {
-        return Cow::Owned(
-            tr_tpl("Something to look at: {0}", "Варто перевірити: {0}")
-                .replace("{0}", &tr_text(rest)),
-        );
-    }
-    if let Some(ip) = s.strip_prefix("Copied ") {
-        if let Some(name) = ip.strip_prefix("password for \"") {
-            let clean = name.strip_suffix("\".").unwrap_or(name);
-            return Cow::Owned(
-                tr_tpl("Copied password for \"{0}\".", "Скопійовано пароль для «{0}».")
-                    .replace("{0}", clean),
-            );
-        }
-        return Cow::Owned(tr_tpl("Copied {0}", "Скопійовано {0}").replace("{0}", ip));
-    }
-    if let Some(rest) = s.strip_prefix("Connecting to hidden network ") {
-        let name = rest.strip_suffix('…').unwrap_or(rest);
-        return Cow::Owned(
-            tr_tpl("Connecting to hidden network {0}…", "Підключення до прихованої мережі {0}…")
-                .replace("{0}", name),
-        );
-    }
-    if let Some(rest) = s.strip_prefix("Connecting to ") {
-        let name = rest.strip_suffix('…').unwrap_or(rest);
-        return Cow::Owned(
-            tr_tpl("Connecting to {0}…", "Підключення до {0}…").replace("{0}", name),
-        );
-    }
-    if let Some(rest) = s.strip_prefix("Disable ") {
-        let name = rest.strip_suffix('?').unwrap_or(rest);
-        return Cow::Owned(tr_tpl("Disable {0}?", "Вимкнути {0}?").replace("{0}", name));
-    }
-    if let Some(rest) = s.strip_prefix("Forget \"") {
-        let name = rest.strip_suffix("\"?").unwrap_or(rest);
-        return Cow::Owned(tr_tpl("Forget \"{0}\"?", "Забути «{0}»?").replace("{0}", name));
-    }
-    if let Some(rest) = s.strip_prefix("Hotspot \"") {
-        if let Some(name) = rest.strip_suffix("\" saved.") {
-            return Cow::Owned(
-                tr_tpl("Hotspot \"{0}\" saved.", "Хот-спот «{0}» збережено.")
-                    .replace("{0}", name),
-            );
-        }
-    }
-    if let Some(rest) = s.strip_prefix("DNS leak protection ") {
-        let st = rest.strip_suffix('.').unwrap_or(rest);
-        return Cow::Owned(
-            tr_tpl("DNS leak protection {0}.", "Захист від витоку DNS {0}.")
-                .replace("{0}", &tr_text(st)),
-        );
-    }
-    if let Some(rest) = s.strip_prefix("Local network access ") {
-        let st = rest.strip_suffix('.').unwrap_or(rest);
-        return Cow::Owned(
-            tr_tpl("Local network access {0}.", "Доступ до локальної мережі {0}.")
-                .replace("{0}", &tr_text(st)),
-        );
-    }
-    if let Some(rest) = s.strip_prefix("Imported VPN profile from ") {
-        let p = rest.strip_suffix('.').unwrap_or(rest);
-        return Cow::Owned(
-            tr_tpl("Imported VPN profile from {0}.", "Імпортовано VPN-профіль із {0}.")
-                .replace("{0}", p),
-        );
-    }
-    if let Some(rest) = s.strip_prefix("Wi-Fi country set to ") {
-        let inner = rest.strip_suffix('.').unwrap_or(rest);
-        return Cow::Owned(
-            tr_tpl("Wi-Fi country set to {0}.", "Країну Wi-Fi встановлено: {0}.")
-                .replace("{0}", inner),
-        );
-    }
-    if let Some(rest) = s.strip_prefix("The file ") {
-        if let Some(f) = rest.strip_suffix(" was not found.") {
-            return Cow::Owned(
-                tr_tpl("The file {0} was not found.", "Файл {0} не знайдено.").replace("{0}", f),
-            );
-        }
-    }
-    if let Some(rest) = s.strip_prefix("Could not run nmcli: ") {
-        return Cow::Owned(
-            tr_tpl("Could not run nmcli: {0}", "Не вдалося запустити nmcli: {0}")
-                .replace("{0}", rest),
-        );
-    }
-    if let Some(rest) = s.strip_prefix("Could not run idevicepair: ") {
-        return Cow::Owned(
-            tr_tpl(
-                "Could not run idevicepair: {0}",
-                "Не вдалося запустити idevicepair: {0}",
-            )
-            .replace("{0}", rest),
-        );
-    }
-    if let Some(rest) = s.strip_prefix("Disconnected ") {
-        if let Some(iface) = rest.strip_suffix('.') {
-            return Cow::Owned(
-                tr_tpl("Disconnected {0}.", "Відключено {0}.").replace("{0}", iface),
-            );
-        }
-    }
-    if let Some(rest) = s.strip_prefix("Failed to disconnect ") {
-        if let Some(iface) = rest.strip_suffix('.') {
-            return Cow::Owned(
-                tr_tpl("Failed to disconnect {0}.", "Не вдалося відключити {0}.")
-                    .replace("{0}", iface),
-            );
-        }
-    }
-    if let Some(rest) = s.strip_prefix("Failed to connect ") {
-        if let Some(iface) = rest.strip_suffix('.') {
-            return Cow::Owned(
-                tr_tpl("Failed to connect {0}.", "Не вдалося підключити {0}.")
-                    .replace("{0}", iface),
-            );
-        }
-    }
-    if let Some(rest) = s.strip_prefix("every saved connection is deleted (") {
-        if let Some(n) = rest.strip_suffix("), Wi-Fi keys included") {
-            return Cow::Owned(
-                tr_tpl(
-                    "every saved connection is deleted ({0}), Wi-Fi keys included",
-                    "усі збережені підключення ({0}) буде видалено разом із ключами Wi-Fi",
-                )
-                .replace("{0}", n),
-            );
-        }
-    }
-    if let Some(rest) = s.strip_prefix("each Ethernet adapter gets a fresh automatic (DHCP) connection (") {
-        if let Some(n) = rest.strip_suffix(')') {
-            return Cow::Owned(
-                tr_tpl(
-                    "each Ethernet adapter gets a fresh automatic (DHCP) connection ({0})",
-                    "кожен адаптер Ethernet отримає нове автоматичне підключення (DHCP) ({0})",
-                )
-                .replace("{0}", n),
-            );
-        }
-    }
-    if let Some(rest) = s.strip_prefix("Passwords will be asked again for: ") {
-        if let Some(shown) = rest.strip_suffix(". Passwords and keys are never kept in the saved copy, so a later restore brings these connections back without them as well.") {
-            return Cow::Owned(
-                tr_tpl(
-                    "Passwords will be asked again for: {0}. Passwords and keys are never kept in the saved copy, so a later restore brings these connections back without them as well.",
-                    "Паролі буде запитано повторно для: {0}. Паролі та ключі ніколи не зберігаються в резервній копії, тож після відновлення ці підключення також будуть без них.",
-                )
-                .replace("{0}", shown),
-            );
-        }
-    }
-    // actions::confirm_tier templates
-    if let Some(rest) = s.strip_prefix("Airplane mode turns off ") {
-        if let Some((kind, tail)) = rest.split_once(", which carries this computer's connection \"") {
-            if let Some(conn) = tail.strip_suffix("\": it goes offline until airplane mode is turned off.") {
-                return Cow::Owned(
-                    tr_tpl(
-                        "Airplane mode turns off {0}, which carries this computer's connection \"{1}\": it goes offline until airplane mode is turned off.",
-                        "Режим «У літаку» вимкне {0}, через який працює підключення «{1}»: комп'ютер буде поза мережею, доки режим «У літаку» увімкнено.",
-                    )
-                    .replace("{0}", &tr_text(kind))
-                    .replace("{1}", conn),
-                );
-            }
-        }
-    }
     if let Some((kind, tail)) = s.split_once(" carries this computer's connection \"") {
         if let Some(conn) = tail.strip_suffix("\": it goes offline until it is turned on again.") {
             return Cow::Owned(
-                tr_tpl(
-                    "{0} carries this computer's connection \"{1}\": it goes offline until it is turned on again.",
-                    "{0} забезпечує підключення «{1}»: зв'язок зникне, доки пристрій не ввімкнуть знову.",
-                )
+                tr_tpl("{0} carries this computer's connection \"{1}\": it goes offline until it is turned on again.")
                 .replace("{0}", &tr_text(kind))
                 .replace("{1}", conn),
             );
@@ -656,19 +231,13 @@ pub(crate) fn tr_text<'a>(s: &'a str) -> Cow<'a, str> {
     if let Some(rest) = s.strip_prefix('"') {
         if let Some(name) = rest.strip_suffix("\" carries this computer's network connection. Disabling it cuts this computer off the network until it is enabled again. You get 30 seconds to keep this change.") {
             return Cow::Owned(
-                tr_tpl(
-                    "\"{0}\" carries this computer's network connection. Disabling it cuts this computer off the network until it is enabled again. You get 30 seconds to keep this change.",
-                    "«{0}» забезпечує мережеве підключення цього комп'ютера. Вимкнення від'єднає комп'ютер від мережі, доки адаптер не ввімкнуть знову. У вас буде 30 секунд на підтвердження.",
-                )
+                tr_tpl("\"{0}\" carries this computer's network connection. Disabling it cuts this computer off the network until it is enabled again. You get 30 seconds to keep this change.")
                 .replace("{0}", name),
             );
         }
         if let Some(name) = rest.strip_suffix("\" is connected. Disabling it drops that connection.") {
             return Cow::Owned(
-                tr_tpl(
-                    "\"{0}\" is connected. Disabling it drops that connection.",
-                    "«{0}» зараз підключено. Вимкнення розірве це з'єднання.",
-                )
+                tr_tpl("\"{0}\" is connected. Disabling it drops that connection.")
                 .replace("{0}", name),
             );
         }
@@ -676,10 +245,7 @@ pub(crate) fn tr_text<'a>(s: &'a str) -> Cow<'a, str> {
     if let Some(rest) = s.strip_prefix("This Wi-Fi adapter carries the connection \"") {
         if let Some(name) = rest.strip_suffix("\". Starting a hotspot disconnects it. You get 30 seconds to keep the hotspot.") {
             return Cow::Owned(
-                tr_tpl(
-                    "This Wi-Fi adapter carries the connection \"{0}\". Starting a hotspot disconnects it. You get 30 seconds to keep the hotspot.",
-                    "Цей адаптер Wi-Fi забезпечує підключення «{0}». Запуск хот-спота розірве його. У вас буде 30 секунд на підтвердження.",
-                )
+                tr_tpl("This Wi-Fi adapter carries the connection \"{0}\". Starting a hotspot disconnects it. You get 30 seconds to keep the hotspot.")
                 .replace("{0}", name),
             );
         }
@@ -690,27 +256,18 @@ pub(crate) fn tr_text<'a>(s: &'a str) -> Cow<'a, str> {
             if tail.contains("Wrong settings cut this computer off") {
                 if tail.contains("Internet traffic") {
                     return Cow::Owned(
-                        tr_tpl(
-                            "The connection \"{0}\" is in use and carries this computer's Internet traffic. Wrong settings cut this computer off the network: other computers, shared folders, and the Internet stop answering until the settings come back. You get 30 seconds to keep the change; otherwise the previous settings come back.",
-                            "Підключення «{0}» зараз використовується і передає інтернет-трафік цього комп'ютера. Помилкові параметри відріжуть комп'ютер від мережі: інші комп'ютери, спільні папки та інтернет перестануть відповідати до повернення параметрів. У вас буде 30 секунд, щоб підтвердити зміни; інакше повернуться попередні.",
-                        )
+                        tr_tpl("The connection \"{0}\" is in use and carries this computer's Internet traffic. Wrong settings cut this computer off the network: other computers, shared folders, and the Internet stop answering until the settings come back. You get 30 seconds to keep the change; otherwise the previous settings come back.")
                         .replace("{0}", name),
                     );
                 }
                 return Cow::Owned(
-                    tr_tpl(
-                        "The connection \"{0}\" is in use. Wrong settings cut this computer off the network: other computers, shared folders, and the Internet stop answering until the settings come back. You get 30 seconds to keep the change; otherwise the previous settings come back.",
-                        "Підключення «{0}» зараз використовується. Помилкові параметри відріжуть комп'ютер від мережі: інші комп'ютери, спільні папки та інтернет перестануть відповідати до повернення параметрів. У вас буде 30 секунд, щоб підтвердити зміни; інакше повернуться попередні.",
-                    )
+                    tr_tpl("The connection \"{0}\" is in use. Wrong settings cut this computer off the network: other computers, shared folders, and the Internet stop answering until the settings come back. You get 30 seconds to keep the change; otherwise the previous settings come back.")
                     .replace("{0}", name),
                 );
             }
             if tail.contains("Wrong DNS servers stop names") {
                 return Cow::Owned(
-                    tr_tpl(
-                        "The connection \"{0}\" is in use. Wrong DNS servers stop names (web pages, devices by name) from resolving, though IP addresses still work. You get 30 seconds to keep the new settings.",
-                        "Підключення «{0}» зараз використовується. Помилкові DNS-сервери зупинять розв'язання імен (вебсторінки, пристрої за назвою), хоча IP-адреси працюватимуть. У вас буде 30 секунд на підтвердження нових параметрів.",
-                    )
+                    tr_tpl("The connection \"{0}\" is in use. Wrong DNS servers stop names (web pages, devices by name) from resolving, though IP addresses still work. You get 30 seconds to keep the new settings.")
                     .replace("{0}", name),
                 );
             }
@@ -720,68 +277,59 @@ pub(crate) fn tr_text<'a>(s: &'a str) -> Cow<'a, str> {
     if let Some(what) = s.strip_prefix("Enter the ") {
         let clean = what.strip_suffix('.').unwrap_or(what);
         return match clean {
-            "IP address" => Cow::Borrowed(tr_tpl("Enter the IP address.", "Введіть IP-адресу.")),
-            "IPv6 address" => Cow::Borrowed(tr_tpl("Enter the IPv6 address.", "Введіть IPv6-адресу.")),
-            "subnet mask" => Cow::Borrowed(tr_tpl("Enter the subnet mask.", "Введіть маску підмережі.")),
-            "prefix length" => Cow::Borrowed(tr_tpl("Enter the prefix length.", "Введіть довжину префікса.")),
-            "default gateway" => Cow::Borrowed(tr_tpl("Enter the default gateway.", "Введіть типовий шлюз.")),
-            "DNS server" => Cow::Borrowed(tr_tpl("Enter the DNS server.", "Введіть DNS-сервер.")),
-            _ => Cow::Owned(tr_tpl("Enter the {0}.", "Введіть {0}.").replace("{0}", &tr_text(clean))),
+            "IP address" => Cow::Borrowed(tr_tpl("Enter the IP address.")),
+            "IPv6 address" => Cow::Borrowed(tr_tpl("Enter the IPv6 address.")),
+            "subnet mask" => Cow::Borrowed(tr_tpl("Enter the subnet mask.")),
+            "prefix length" => Cow::Borrowed(tr_tpl("Enter the prefix length.")),
+            "default gateway" => Cow::Borrowed(tr_tpl("Enter the default gateway.")),
+            "DNS server" => Cow::Borrowed(tr_tpl("Enter the DNS server.")),
+            _ => Cow::Owned(tr_tpl("Enter the {0}.").replace("{0}", &tr_text(clean))),
         };
     }
     if let Some(addr) = s.strip_suffix(" is not a subnet mask.") {
         return Cow::Owned(
-            tr_tpl("{0} is not a subnet mask.", "{0} не є маскою підмережі.").replace("{0}", addr),
+            tr_tpl("{0} is not a subnet mask.").replace("{0}", addr),
         );
     }
     if let Some(addr) = s.strip_suffix(" is not a valid subnet mask: its ones must come first.") {
         return Cow::Owned(
-            tr_tpl(
-                "{0} is not a valid subnet mask: its ones must come first.",
-                "{0} не є коректною маскою підмережі: одиниці мають іти на початку.",
-            )
+            tr_tpl("{0} is not a valid subnet mask: its ones must come first.")
             .replace("{0}", addr),
         );
     }
     if let Some(addr) = s.strip_suffix(" is not a valid IPv4 address.") {
         return Cow::Owned(
-            tr_tpl("{0} is not a valid IPv4 address.", "{0} не є коректною IPv4-адресою.")
+            tr_tpl("{0} is not a valid IPv4 address.")
                 .replace("{0}", addr),
         );
     }
     if let Some(addr) = s.strip_suffix(" is not a valid IPv6 address.") {
         return Cow::Owned(
-            tr_tpl("{0} is not a valid IPv6 address.", "{0} не є коректною IPv6-адресою.")
+            tr_tpl("{0} is not a valid IPv6 address.")
                 .replace("{0}", addr),
         );
     }
     if let Some(addr) = s.strip_suffix(" is the computer's own loopback address.") {
         return Cow::Owned(
-            tr_tpl(
-                "{0} is the computer's own loopback address.",
-                "{0} — власна петльова адреса (loopback) цього комп'ютера.",
-            )
+            tr_tpl("{0} is the computer's own loopback address.")
             .replace("{0}", addr),
         );
     }
     if let Some(addr) = s.strip_suffix(" is a reserved address.") {
         return Cow::Owned(
-            tr_tpl("{0} is a reserved address.", "{0} є зарезервованою адресою.")
+            tr_tpl("{0} is a reserved address.")
                 .replace("{0}", addr),
         );
     }
     if let Some(addr) = s.strip_suffix(" is in the list twice.") {
         return Cow::Owned(
-            tr_tpl("{0} is in the list twice.", "{0} вказано у списку двічі.").replace("{0}", addr),
+            tr_tpl("{0} is in the list twice.").replace("{0}", addr),
         );
     }
     if let Some((addr, what)) = s.split_once(" cannot be used as an ") {
         let w = what.strip_suffix('.').unwrap_or(what);
         return Cow::Owned(
-            tr_tpl(
-                "{0} cannot be used as an {1}.",
-                "{0} не можна використовувати як {1}.",
-            )
+            tr_tpl("{0} cannot be used as an {1}.")
             .replace("{0}", addr)
             .replace("{1}", &tr_text(w)),
         );
@@ -789,20 +337,14 @@ pub(crate) fn tr_text<'a>(s: &'a str) -> Cow<'a, str> {
     if let Some((addr, what)) = s.split_once(" is a multicast address and cannot be used as an ") {
         let w = what.strip_suffix('.').unwrap_or(what);
         return Cow::Owned(
-            tr_tpl(
-                "{0} is a multicast address and cannot be used as an {1}.",
-                "{0} є адресою групової розсилки (multicast) і не може використовуватися як {1}.",
-            )
+            tr_tpl("{0} is a multicast address and cannot be used as an {1}.")
             .replace("{0}", addr)
             .replace("{1}", &tr_text(w)),
         );
     }
     if let Some(v4) = s.strip_suffix(" is an automatic private address (169.254.x.x); a fixed address should come from your network's range.") {
         return Cow::Owned(
-            tr_tpl(
-                "{0} is an automatic private address (169.254.x.x); a fixed address should come from your network's range.",
-                "{0} є автоматичною приватною адресою (169.254.x.x); фіксована адреса має бути з діапазону вашої мережі.",
-            )
+            tr_tpl("{0} is an automatic private address (169.254.x.x); a fixed address should come from your network's range.")
             .replace("{0}", v4),
         );
     }
@@ -811,24 +353,15 @@ pub(crate) fn tr_text<'a>(s: &'a str) -> Cow<'a, str> {
             let which = tail.strip_suffix(" for this subnet mask; choose another address.").unwrap_or(tail);
             return match which {
                 "the network address" => Cow::Owned(
-                    tr_tpl(
-                        "{0} is the network address for this subnet mask; choose another address.",
-                        "{0} є адресою мережі для цієї маски підмережі; виберіть іншу адресу.",
-                    )
+                    tr_tpl("{0} is the network address for this subnet mask; choose another address.")
                     .replace("{0}", v4),
                 ),
                 "the broadcast address" => Cow::Owned(
-                    tr_tpl(
-                        "{0} is the broadcast address for this subnet mask; choose another address.",
-                        "{0} є широкомовною адресою для цієї маски підмережі; виберіть іншу адресу.",
-                    )
+                    tr_tpl("{0} is the broadcast address for this subnet mask; choose another address.")
                     .replace("{0}", v4),
                 ),
                 _ => Cow::Owned(
-                    tr_tpl(
-                        "{0} is {1} for this subnet mask; choose another address.",
-                        "{0} є {1} для цієї маски підмережі; виберіть іншу адресу.",
-                    )
+                    tr_tpl("{0} is {1} for this subnet mask; choose another address.")
                     .replace("{0}", v4)
                     .replace("{1}", &tr_text(which)),
                 ),
@@ -838,138 +371,105 @@ pub(crate) fn tr_text<'a>(s: &'a str) -> Cow<'a, str> {
     if let Some(rest) = s.strip_prefix("The default gateway ") {
         if let Some(g) = rest.strip_suffix(" is not in the same network as the address. The connection may not reach other networks.") {
             return Cow::Owned(
-                tr_tpl(
-                    "The default gateway {0} is not in the same network as the address. The connection may not reach other networks.",
-                    "Типовий шлюз {0} не в тій самій мережі, що й адреса. Підключення може не мати доступу до інших мереж.",
-                )
+                tr_tpl("The default gateway {0} is not in the same network as the address. The connection may not reach other networks.")
                 .replace("{0}", g),
             );
         }
         if let Some(gw) = rest.strip_suffix(" answers.") {
             return Cow::Owned(
-                tr_tpl("The default gateway {0} answers.", "Типовий шлюз {0} відповідає.")
+                tr_tpl("The default gateway {0} answers.")
                     .replace("{0}", gw),
             );
         }
         if let Some(gw) = rest.strip_suffix(" does not answer.") {
             return Cow::Owned(
-                tr_tpl(
-                    "The default gateway {0} does not answer.",
-                    "Типовий шлюз {0} не відповідає.",
-                )
+                tr_tpl("The default gateway {0} does not answer.")
                 .replace("{0}", gw),
             );
         }
     }
     if let Some(d) = s.strip_suffix(" is not a valid DNS suffix (letters, digits, hyphens and dots).") {
         return Cow::Owned(
-            tr_tpl(
-                "{0} is not a valid DNS suffix (letters, digits, hyphens and dots).",
-                "{0} не є коректним DNS-суфіксом (дозволені літери, цифри, дефіси та крапки).",
-            )
+            tr_tpl("{0} is not a valid DNS suffix (letters, digits, hyphens and dots).")
             .replace("{0}", d),
         );
     }
     if let Some(d) = s.strip_suffix(" is not a valid IPv4 route destination.") {
         return Cow::Owned(
-            tr_tpl(
-                "{0} is not a valid IPv4 route destination.",
-                "{0} не є коректним IPv4-призначенням маршруту.",
-            )
+            tr_tpl("{0} is not a valid IPv4 route destination.")
             .replace("{0}", d),
         );
     }
     if let Some(d) = s.strip_suffix(" is not a valid IPv6 route destination.") {
         return Cow::Owned(
-            tr_tpl(
-                "{0} is not a valid IPv6 route destination.",
-                "{0} не є коректним IPv6-призначенням маршруту.",
-            )
+            tr_tpl("{0} is not a valid IPv6 route destination.")
             .replace("{0}", d),
         );
     }
     if let Some(max_p) = s.strip_prefix("Route prefix must be 0 to ") {
         return Cow::Owned(
-            tr_tpl(
-                "Route prefix must be 0 to {0}",
-                "Префікс маршруту має бути від 0 до {0}",
-            )
+            tr_tpl("Route prefix must be 0 to {0}")
             .replace("{0}", max_p),
         );
     }
     if let Some(tok) = s.strip_prefix("Unexpected route token ") {
         return Cow::Owned(
-            tr_tpl("Unexpected route token {0}", "Неочікуваний маркер маршруту {0}")
+            tr_tpl("Unexpected route token {0}")
                 .replace("{0}", tok),
         );
     }
     if let Some(h) = s.strip_suffix(" is not a valid server name or IP address (no http:// in front).") {
         return Cow::Owned(
-            tr_tpl(
-                "{0} is not a valid server name or IP address (no http:// in front).",
-                "{0} не є коректною назвою сервера або IP-адресою (без http:// спереду).",
-            )
+            tr_tpl("{0} is not a valid server name or IP address (no http:// in front).")
             .replace("{0}", h),
         );
     }
     if let Some(b) = s.strip_suffix(" is not an address, a name or a pattern like *.example.com.") {
         return Cow::Owned(
-            tr_tpl(
-                "{0} is not an address, a name or a pattern like *.example.com.",
-                "{0} не є адресою, ім'ям або шаблоном на кшталт *.example.com.",
-            )
+            tr_tpl("{0} is not an address, a name or a pattern like *.example.com.")
             .replace("{0}", b),
         );
     }
     // diagnose.rs dynamic messages
     if let Some(iface) = s.strip_suffix(" is not managed by NetworkManager.") {
         return Cow::Owned(
-            tr_tpl(
-                "{0} is not managed by NetworkManager.",
-                "{0} не керується NetworkManager.",
-            )
+            tr_tpl("{0} is not managed by NetworkManager.")
             .replace("{0}", iface),
         );
     }
     if let Some(iface) = s.strip_suffix(" is disabled.") {
         return Cow::Owned(
-            tr_tpl("{0} is disabled.", "{0} вимкнено.").replace("{0}", iface),
+            tr_tpl("{0} is disabled.").replace("{0}", iface),
         );
     }
     if let Some(rest) = s.strip_prefix("The driver's firmware for ") {
         if let Some(iface) = rest.strip_suffix(" is missing.") {
             return Cow::Owned(
-                tr_tpl(
-                    "The driver's firmware for {0} is missing.",
-                    "Мікропрограма драйвера для {0} відсутня.",
-                )
+                tr_tpl("The driver's firmware for {0} is missing.")
                 .replace("{0}", iface),
             );
         }
     }
     if let Some(desc) = s.strip_suffix(" is present and enabled.") {
         return Cow::Owned(
-            tr_tpl("{0} is present and enabled.", "{0} присутній та увімкнений.")
+            tr_tpl("{0} is present and enabled.")
                 .replace("{0}", desc),
         );
     }
     if let Some(iface) = s.strip_prefix("No network cable is connected to ") {
         let c = iface.strip_suffix('.').unwrap_or(iface);
         return Cow::Owned(
-            tr_tpl(
-                "No network cable is connected to {0}.",
-                "Мережевий кабель не підключено до {0}.",
-            )
+            tr_tpl("No network cable is connected to {0}.")
             .replace("{0}", c),
         );
     }
     if let Some(rest) = s.strip_prefix("The cable is connected") {
         let inner = rest.strip_suffix('.').unwrap_or(rest);
         if inner.is_empty() {
-            return Cow::Borrowed(tr_tpl("The cable is connected.", "Кабель підключено."));
+            return Cow::Borrowed(tr_tpl("The cable is connected."));
         }
         return Cow::Owned(
-            tr_tpl("The cable is connected{0}.", "Кабель підключено{0}.")
+            tr_tpl("The cable is connected{0}.")
                 .replace("{0}", &tr_speed(inner)),
         );
     }
@@ -977,55 +477,46 @@ pub(crate) fn tr_text<'a>(s: &'a str) -> Cow<'a, str> {
         let inner = rest.strip_suffix('.').unwrap_or(rest);
         if let Some(r) = inner.strip_prefix(": ") {
             return Cow::Owned(
-                tr_tpl(
-                    "Not connected to a Wi-Fi network: {0}.",
-                    "Не підключено до мережі Wi-Fi: {0}.",
-                )
+                tr_tpl("Not connected to a Wi-Fi network: {0}.")
                 .replace("{0}", &tr_reason(r)),
             );
         }
-        return Cow::Borrowed(tr_tpl(
-            "Not connected to a Wi-Fi network.",
-            "Не підключено до мережі Wi-Fi.",
-        ));
+        return Cow::Borrowed(tr_tpl("Not connected to a Wi-Fi network."));
     }
     if let Some(rest) = s.strip_prefix("Connected to \"") {
         if let Some(name) = rest.strip_suffix("\".") {
             return Cow::Owned(
-                tr_tpl("Connected to \"{0}\".", "Підключено до «{0}».").replace("{0}", name),
+                tr_tpl("Connected to \"{0}\".").replace("{0}", name),
             );
         }
     }
     if let Some(name) = s.strip_suffix(" is still connecting.") {
         return Cow::Owned(
-            tr_tpl("{0} is still connecting.", "{0} досі підключається.").replace("{0}", name),
+            tr_tpl("{0} is still connecting.").replace("{0}", name),
         );
     }
     if let Some((iface, tail)) = s.split_once(" is not connected") {
         let inner = tail.strip_suffix('.').unwrap_or(tail);
         if let Some(r) = inner.strip_prefix(": ") {
             return Cow::Owned(
-                tr_tpl("{0} is not connected: {1}.", "{0} не підключено: {1}.")
+                tr_tpl("{0} is not connected: {1}.")
                     .replace("{0}", iface)
                     .replace("{1}", &tr_reason(r)),
             );
         }
         return Cow::Owned(
-            tr_tpl("{0} is not connected.", "{0} не підключено.").replace("{0}", iface),
+            tr_tpl("{0} is not connected.").replace("{0}", iface),
         );
     }
     if let Some(iface) = s.strip_suffix(" has no IP address.") {
         return Cow::Owned(
-            tr_tpl("{0} has no IP address.", "{0} не має IP-адреси.").replace("{0}", iface),
+            tr_tpl("{0} has no IP address.").replace("{0}", iface),
         );
     }
     if let Some(rest) = s.strip_prefix("Only an automatic private address (") {
         if let Some(ip) = rest.strip_suffix("): no answer from the network's address service.") {
             return Cow::Owned(
-                tr_tpl(
-                    "Only an automatic private address ({0}): no answer from the network's address service.",
-                    "Лише автоматична приватна адреса ({0}): немає відповіді від служби адрес мережі.",
-                )
+                tr_tpl("Only an automatic private address ({0}): no answer from the network's address service.")
                 .replace("{0}", ip),
             );
         }
@@ -1033,24 +524,21 @@ pub(crate) fn tr_text<'a>(s: &'a str) -> Cow<'a, str> {
     if let Some(rest) = s.strip_prefix("IP address ") {
         if let Some(ips) = rest.strip_suffix('.') {
             return Cow::Owned(
-                tr_tpl("IP address {0}.", "IP-адреса: {0}.").replace("{0}", ips),
+                tr_tpl("IP address {0}.").replace("{0}", ips),
             );
         }
     }
     if let Some(rest) = s.strip_prefix("DNS server ") {
         if let Some(sv) = rest.strip_suffix(" answers.") {
             return Cow::Owned(
-                tr_tpl("DNS server {0} answers.", "DNS-сервер {0} відповідає.").replace("{0}", sv),
+                tr_tpl("DNS server {0} answers.").replace("{0}", sv),
             );
         }
     }
     if let Some(rest) = s.strip_prefix("No DNS server answers (") {
         if let Some(sv) = rest.strip_suffix(").") {
             return Cow::Owned(
-                tr_tpl(
-                    "No DNS server answers ({0}).",
-                    "Жоден DNS-сервер не відповідає ({0}).",
-                )
+                tr_tpl("No DNS server answers ({0}).")
                 .replace("{0}", sv),
             );
         }
@@ -1058,10 +546,7 @@ pub(crate) fn tr_text<'a>(s: &'a str) -> Cow<'a, str> {
     if let Some(rest) = s.strip_prefix("Data too long for QR code (") {
         if let Some(n) = rest.strip_suffix(" bytes)") {
             return Cow::Owned(
-                tr_tpl(
-                    "Data too long for QR code ({0} bytes)",
-                    "Дані занадто великі для QR-коду ({0} Б)",
-                )
+                tr_tpl("Data too long for QR code ({0} bytes)")
                 .replace("{0}", n),
             );
         }
@@ -1074,30 +559,6 @@ fn tr_reason(r: &str) -> Cow<'_, str> {
     let cat = i18n::tr_dyn(r);
     if cat.as_ref() != r {
         return cat;
-    }
-    if is_uk() {
-        let exact = match r {
-            "the settings could not be applied" => "не вдалося застосувати параметри",
-            "no IP address was offered" => "IP-адресу не надано",
-            "the IP address expired" => "термін дії IP-адреси минув",
-            "the network asked for a key that was not given or not accepted" => "мережа запитала ключ, який не вказано або не прийнято",
-            "the Wi-Fi network ended the connection" => "мережа Wi-Fi завершила підключення",
-            "the Wi-Fi settings were not accepted" => "параметри Wi-Fi не прийнято",
-            "the Wi-Fi connection failed" => "не вдалося підключитися до Wi-Fi",
-            "the Wi-Fi network did not answer in time" => "мережа Wi-Fi не відповіла вчасно",
-            "the address service could not start" => "не вдалося запустити службу адрес",
-            "the address service failed" => "збій служби адрес",
-            "the adapter's firmware is missing" => "відсутня мікропрограма адаптера",
-            "the adapter was removed" => "адаптер вилучено",
-            "the connection profile was removed" => "профіль підключення видалено",
-            "you disconnected it" => "ви відключили його",
-            "the cable was unplugged" => "кабель від'єднано",
-            "the network was not found" => "мережу не знайдено",
-            _ => "",
-        };
-        if !exact.is_empty() {
-            return Cow::Borrowed(exact);
-        }
     }
     tr_text(r)
 }
@@ -1146,7 +607,7 @@ fn tr_overview_text(raw: &str) -> String {
                 "Name" => Cow::Borrowed(i18n::tr("Name")),
                 "Kind" => Cow::Borrowed(i18n::tr("Kind")),
                 "State" => Cow::Borrowed(i18n::tr("Status")),
-                "Duration" => Cow::Borrowed(tr_tpl("Duration", "Тривалість")),
+                "Duration" => Cow::Borrowed(tr_tpl("Duration")),
                 _ => tr_text(k),
             };
             let tv = match k {
@@ -1358,10 +819,7 @@ fn draw_banner(
 fn banner_message(st: &UiState) -> String {
     if !st.snap.running {
         let err = st.snap.error.as_deref().unwrap_or("");
-        tr_tpl(
-            "NetworkManager is not running: nothing can be shown or changed. ({0})",
-            "NetworkManager не запущено: неможливо показати або змінити параметри. ({0})",
-        )
+        tr_tpl("NetworkManager is not running: nothing can be shown or changed. ({0})")
         .replace("{0}", err)
     } else if let Some(ref g) = st.gate {
         tr_text(g).into_owned()
@@ -2897,7 +2355,7 @@ fn render_page_status(
         }
         let used = d.stats.rx_bytes.unwrap_or(0) + d.stats.tx_bytes.unwrap_or(0);
         let used_fmt = tr_bytes(&model::format_bytes(used));
-        meta.push(tr_tpl("{0} used", "використано {0}").replace("{0}", &used_fmt));
+        meta.push(tr_tpl("{0} used").replace("{0}", &used_fmt));
         let meta_txt = meta.join("  ·  ");
         let meta_elided = text.elide_right(
             &meta_txt,
@@ -3307,10 +2765,7 @@ fn render_page_ethernet(
             let a4_t = tr_text(&a4);
             let d4_t = tr_text(&d4);
             let a6_t = tr_text(&a6);
-            tr_tpl(
-                "IPv4 assignment: {0}\nIPv4 DNS server assignment: {1}\nIPv6 assignment: {2}",
-                "Призначення IPv4: {0}\nПризначення DNS-сервера IPv4: {1}\nПризначення IPv6: {2}",
-            )
+            tr_tpl("IPv4 assignment: {0}\nIPv4 DNS server assignment: {1}\nIPv6 assignment: {2}")
             .replace("{0}", &a4_t)
             .replace("{1}", &d4_t)
             .replace("{2}", &a6_t)
@@ -4588,10 +4043,7 @@ fn render_page_wifi(
     );
     py += sc(8.0, scale);
     if let Some(p) = ps_prof {
-        let for_net = tr_tpl(
-            "For the network in use, \"{0}\":",
-            "Для активної мережі «{0}»:",
-        )
+        let for_net = tr_tpl("For the network in use, \"{0}\":")
         .replace("{0}", &p.id);
         py = draw::draw_wrapped_text(
             surf,
@@ -4681,9 +4133,9 @@ fn render_page_wifi(
         .as_ref()
         .map(tr_regdomain_summary)
         .unwrap_or_else(|| i18n::tr("Unknown").to_string());
-    let cur_str = tr_tpl("Current: {0}", "Поточна: {0}").replace("{0}", &reg_sum);
+    let cur_str = tr_tpl("Current: {0}").replace("{0}", &reg_sum);
     let why_reg = tr_text(regdomain::WORLD_WHY);
-    let why_str = tr_tpl("Why it matters: {0}", "Чому це важливо: {0}").replace("{0}", &why_reg);
+    let why_str = tr_tpl("Why it matters: {0}").replace("{0}", &why_reg);
     let note = if !st.wifi_reg_helper {
         tr_text(regdomain::CHANGE_NEEDS_HELPER).into_owned()
     } else if let Some(ref g) = st.gate {
@@ -5227,10 +4679,7 @@ fn render_page_hotspot(
             "••••••••••••"
         };
         let ssid_val = prof.ssid.as_deref().unwrap_or(K::HOTSPOT_NAME);
-        tr_tpl(
-            "Network name: {0}\nNetwork password: {1}\nNetwork band: {2}",
-            "Назва мережі: {0}\nПароль мережі: {1}\nДіапазон мережі: {2}",
-        )
+        tr_tpl("Network name: {0}\nNetwork password: {1}\nNetwork band: {2}")
         .replace("{0}", ssid_val)
         .replace("{1}", pw)
         .replace("{2}", &band_lbl)
@@ -5444,10 +4893,7 @@ fn render_page_hotspot(
     y += c2_h + sc(14.0, scale);
 
     if hs.on {
-        let head = tr_tpl(
-            "Devices connected: {0} of {1}",
-            "Підключені пристрої: {0} із {1}",
-        )
+        let head = tr_tpl("Devices connected: {0} of {1}")
         .replace("{0}", &hs.clients.len().to_string())
         .replace("{1}", &K::HOTSPOT_MAX.to_string());
         let rows_h = (hs.clients.len().max(1) as i32) * sc(22.0, scale);
@@ -5841,10 +5287,7 @@ fn render_page_vpn(
             let tr = if sel.active_state == Some(K::AC_ACTIVATED) {
                 let rx_s = tr_bytes(&model::format_bytes(rx));
                 let tx_s = tr_bytes(&model::format_bytes(tx));
-                tr_tpl(
-                    "Live traffic: Received {0} · Sent {1}",
-                    "Трафік наживо: отримано {0} · надіслано {1}",
-                )
+                tr_tpl("Live traffic: Received {0} · Sent {1}")
                 .replace("{0}", &rx_s)
                 .replace("{1}", &tx_s)
             } else {
@@ -5951,10 +5394,7 @@ fn render_page_vpn(
         } else {
             &st.kill_switch.vpn_name
         };
-        tr_tpl(
-            "Active ({0}; {1}): all other outgoing traffic is blocked.",
-            "Активний ({0}; {1}): увесь інший вихідний трафік заблоковано.",
-        )
+        tr_tpl("Active ({0}; {1}): all other outgoing traffic is blocked.")
         .replace("{0}", vname)
         .replace("{1}", lan)
     } else if !st.kill_switch.available {
@@ -8402,7 +7842,7 @@ fn render_reset_dialog(
         String::new()
     } else {
         let more = if pl.delete.len() > 8 { " …" } else { "" };
-        tr_tpl("Deleted: {0}{1}", "Буде видалено: {0}{1}")
+        tr_tpl("Deleted: {0}{1}")
             .replace("{0}", &del_names)
             .replace("{1}", more)
     };
@@ -8480,7 +7920,7 @@ fn render_reset_dialog(
     );
 
     y = box_y + inner_h + sc(14.0, scale);
-    let confirm_prompt = tr_tpl("Type {0} to confirm:", "Введіть {0}, щоб підтвердити:")
+    let confirm_prompt = tr_tpl("Type {0} to confirm:")
         .replace("{0}", actions::RESET_WORD);
     y = draw::draw_wrapped_text(
         surf,
@@ -8670,25 +8110,16 @@ fn render_keep_dialog(
     let body = if is_reset {
         i18n::tr("The network settings were reset. If this computer can reach the network, choose Keep changes. Without an answer every saved connection comes back as it was.").to_string()
     } else {
-        tr_tpl(
-            "The new settings of \"{0}\" are in use. If this computer can still reach the network, choose Keep changes. Without an answer the previous settings come back.",
-            "Нові параметри підключення «{0}» застосовано. Якщо комп'ютер досі має доступ до мережі, натисніть «Зберегти зміни». Без відповіді повернуться попередні параметри.",
-        )
+        tr_tpl("The new settings of \"{0}\" are in use. If this computer can still reach the network, choose Keep changes. Without an answer the previous settings come back.")
         .replace("{0}", name)
     };
     y = draw::draw_wrapped_text(
         surf, text, ix, y, ciw, 0, h, &body, 12.0, scale, FontRole::UiRegular, pal.text,
     ) + sc(10.0, scale);
-    let cnt = if is_uk() {
-        format!(
-            "Повернення через {} {}",
-            st.keep_left_secs,
-            uk_plural(st.keep_left_secs, "секунду", "секунди", "секунд")
-        )
-    } else if st.keep_left_secs == 1 {
-        tr_tpl("Reverting in 1 second", "Повернення через 1 секунду").to_string()
+    let cnt = if st.keep_left_secs == 1 {
+        tr_tpl("Reverting in 1 second").to_string()
     } else {
-        tr_tpl("Reverting in {0} seconds", "Повернення через {0} секунд")
+        tr_tpl("Reverting in {0} seconds")
             .replace("{0}", &st.keep_left_secs.to_string())
     };
     let cnt_w = draw::measure_status_pill_w(text, &cnt, true, scale);
@@ -8713,10 +8144,7 @@ fn render_keep_dialog(
             } else {
                 tr_text(&p.note)
             };
-            let note = tr_tpl(
-                "Without a NetworkManager rollback point ({0}) the previous settings are put back by this window.",
-                "Без точки відновлення NetworkManager ({0}) попередні параметри поверне це вікно.",
-            )
+            let note = tr_tpl("Without a NetworkManager rollback point ({0}) the previous settings are put back by this window.")
             .replace("{0}", &reason);
             draw::draw_wrapped_text(
                 surf, text, ix, y, ciw, 0, h, &note, 11.4, scale, FontRole::UiRegular, pal.text_dim,
@@ -8783,7 +8211,7 @@ fn render_advanced_ip_dialog(
     let c1_rows_h = (extra_addrs.len().max(1) as i32) * sc(26.0, scale);
     let c1_h = sc(40.0, scale) + c1_rows_h + sc(42.0, scale);
     draw::draw_card_clipped(surf, Rect::new(pad, y, iw, c1_h), clip_top, clip_bot, scale, &pal.tok);
-    let c1_title = tr_tpl("Additional IPv{0} addresses", "Додаткові IPv{0}-адреси")
+    let c1_title = tr_tpl("Additional IPv{0} addresses")
         .replace("{0}", &fam.to_string());
     let mut cy = draw_section_title(
         surf,
@@ -8882,13 +8310,13 @@ fn render_advanced_ip_dialog(
             } else {
                 format!(
                     " {}",
-                    tr_tpl("via {0}", "через {0}").replace("{0}", &rt.next_hop)
+                    tr_tpl("via {0}").replace("{0}", &rt.next_hop)
                 )
             };
             let met = if rt.metric >= 0 {
                 format!(
                     " {}",
-                    tr_tpl("metric {0}", "метрика {0}").replace("{0}", &rt.metric.to_string())
+                    tr_tpl("metric {0}").replace("{0}", &rt.metric.to_string())
                 )
             } else {
                 String::new()
@@ -9029,7 +8457,7 @@ fn render_known_networks_dialog(
     let row_h = sc(48.0, scale);
     let list_h = sc(42.0, scale) + (saved.len().max(1) as i32) * row_h + sc(8.0, scale);
     draw::draw_card_clipped(surf, Rect::new(pad, y, iw, list_h), clip_top, clip_bot, scale, &pal.tok);
-    let list_hdr = tr_tpl("Known Wi-Fi networks ({0})", "Відомі мережі Wi-Fi ({0})")
+    let list_hdr = tr_tpl("Known Wi-Fi networks ({0})")
         .replace("{0}", &saved.len().to_string());
     let mut ry = draw_section_title(
         surf, text, pad + pad, y + sc(12.0, scale), iw - 2 * pad, clip_top, clip_bot,
@@ -9055,7 +8483,7 @@ fn render_known_networks_dialog(
             let ssid = p.ssid.as_deref().unwrap_or(&p.id);
             let sec_raw = p.security.as_deref().unwrap_or("saved");
             let sec = if sec_raw == "saved" {
-                Cow::Borrowed(tr_tpl("saved", "збережено"))
+                Cow::Borrowed(tr_tpl("saved"))
             } else {
                 tr_text(sec_raw)
             };
@@ -9154,7 +8582,7 @@ fn render_known_networks_dialog(
 
         let tx = qx + qr_side + sc(18.0, scale);
         let tw = (pad + iw - pad - tx).max(100);
-        let join_hdr = tr_tpl("Scan to join \"{0}\"", "Скануйте для підключення до «{0}»")
+        let join_hdr = tr_tpl("Scan to join \"{0}\"")
             .replace("{0}", &info.ssid);
         let mut ty = draw_section_title(
             surf, text, tx, y + pad, tw, clip_top, clip_bot,
@@ -9162,19 +8590,16 @@ fn render_known_networks_dialog(
         );
         let sec_tr = tr_text(&info.security);
         let sec_line = if info.hidden {
-            tr_tpl(
-                "Security: {0} · Hidden network",
-                "Захист: {0} · Прихована мережа",
-            )
+            tr_tpl("Security: {0} · Hidden network")
             .replace("{0}", &sec_tr)
         } else {
-            tr_tpl("Security: {0}", "Захист: {0}").replace("{0}", &sec_tr)
+            tr_tpl("Security: {0}").replace("{0}", &sec_tr)
         };
         let pw_line = if info.password.is_empty() {
-            let open_lbl = tr_tpl("Open network (no password)", "Відкрита мережа (без пароля)");
+            let open_lbl = tr_tpl("Open network (no password)");
             format!("{open_lbl}\n{sec_line}")
         } else {
-            let pw_lbl = tr_tpl("Password: {0}", "Пароль: {0}").replace("{0}", &info.password);
+            let pw_lbl = tr_tpl("Password: {0}").replace("{0}", &info.password);
             format!("{pw_lbl}\n{sec_line}")
         };
         ty = draw::draw_wrapped_text(
@@ -9238,10 +8663,7 @@ fn render_regdomain_dialog(
         .map(tr_regdomain_summary)
         .unwrap_or_else(|| i18n::tr("Unknown").to_string());
     let how_tr = tr_text(regdomain::CHANGE_HOW);
-    let cur_dom = tr_tpl(
-        "Current regulatory domain: {0}",
-        "Поточний регуляторний домен: {0}",
-    )
+    let cur_dom = tr_tpl("Current regulatory domain: {0}")
     .replace("{0}", &cur_sum);
     let intro = format!("{cur_dom}\n{how_tr}");
     y = draw::draw_wrapped_text(

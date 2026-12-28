@@ -1729,10 +1729,7 @@ impl AppRuntime {
                 None => {
                     let dt = dev.title(&sn.cards);
                     let dt_tr = tr_sound(&dt);
-                    self.main_state.message = crate::ui::tr_tpl(
-                        "Could not enable {0}: no available profile of {1} has it.",
-                        "Не вдалося увімкнути {0}: немає доступного профілю в {1}.",
-                    )
+                    self.main_state.message = crate::ui::tr_tpl("Could not enable {0}: no available profile of {1} has it.")
                     .replace("{0}", &dt_tr)
                     .replace("{1}", &card.description);
                     self.main_dirty = true;
@@ -2619,10 +2616,7 @@ impl AppRuntime {
                                         };
                                     }
                                     Err(e) => {
-                                        self.main_state.message = crate::ui::tr_tpl(
-                                            "Bluetooth stereo lock: {0}",
-                                            "Фіксація стерео Bluetooth: {0}",
-                                        )
+                                        self.main_state.message = crate::ui::tr_tpl("Bluetooth stereo lock: {0}")
                                         .replace("{0}", &e);
                                     }
                                 }

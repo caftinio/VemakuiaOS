@@ -37,10 +37,10 @@ pub const KB_PRESETS: &[(&str, &str, Option<&str>)] = &[
 ];
 
 /// The two languages first in the list and as quick picks.
-pub const LANG_QUICK: &[&str] = &["en_US.UTF-8", "uk_UA.UTF-8"];
+pub const LANG_QUICK: &[&str] = &["en_US.UTF-8", "ar_SA.UTF-8"];
 
 /// Flagship quick-pick language codes on Step 1 (canonical BCP-47 tags from `thanksos_common_rs::i18n`).
-pub const LANG_FLAGSHIP_CODES: &[&str] = &["en", "uk", "de", "fr", "es", "pl", "ja"];
+pub const LANG_FLAGSHIP_CODES: &[&str] = &["en", "ar"];
 
 /// Number of visible rows in the Step 1 scrollable 50-language list.
 pub const LANG_LIST_VISIBLE_ROWS: usize = 4;

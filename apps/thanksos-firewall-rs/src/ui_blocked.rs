@@ -10,14 +10,14 @@ use crate::ui_draw::{PixelTarget, UiRect};
 use crate::ui_live::{words_need, Cell, Col, GuardTable, Measure, Row};
 
 pub const BLOCKED_COLUMNS: &[Col] = &[
-    ("time", "Time", "Час", 90, false),
-    ("app", "App", "Програма", 200, false),
-    ("remote", "Remote address", "Віддалена адреса", 180, false),
-    ("host", "Host", "Вузол", 220, false),
-    ("port", "Port", "Порт", 64, true),
-    ("proto", "Protocol", "Протокол", 76, false),
-    ("hook", "Hook", "Етап", 100, false),
-    ("rule", "Rule", "Правило", 130, false),
+    ("time", "Time", 90, false),
+    ("app", "App", 200, false),
+    ("remote", "Remote address", 180, false),
+    ("host", "Host", 220, false),
+    ("port", "Port", 64, true),
+    ("proto", "Protocol", 76, false),
+    ("hook", "Hook", 100, false),
+    ("rule", "Rule", 130, false),
 ];
 
 /// Columns of the hook and of the reason.
@@ -30,9 +30,9 @@ pub fn hook_text(h: &str) -> &'static str {
 
 pub fn hook_text_in(lang: &str, h: &str) -> &'static str {
     match h {
-        "create" => tr_tpl_in(lang, "create", "створення"),
-        "connect" => tr_tpl_in(lang, "connect", "з'єднання"),
-        _ => tr_tpl_in(lang, "send", "надсилання"),
+        "create" => tr_tpl_in(lang, "create"),
+        "connect" => tr_tpl_in(lang, "connect"),
+        _ => tr_tpl_in(lang, "send"),
     }
 }
 
@@ -42,11 +42,11 @@ pub fn reason_text(r: &str) -> &'static str {
 
 pub fn reason_text_in(lang: &str, r: &str) -> &'static str {
     match r {
-        "app" => tr_tpl_in(lang, "App blocked", "Програму заблоковано"),
-        "rule" => tr_tpl_in(lang, "Host rule", "Правило вузла"),
-        "default" => tr_tpl_in(lang, "Deny by default", "Типово заборонено"),
-        "mptcp" => tr_tpl_in(lang, "MPTCP refused", "MPTCP відхилено"),
-        _ => tr_tpl_in(lang, "Raw socket", "Сирий сокет"),
+        "app" => tr_tpl_in(lang, "App blocked"),
+        "rule" => tr_tpl_in(lang, "Host rule"),
+        "default" => tr_tpl_in(lang, "Deny by default"),
+        "mptcp" => tr_tpl_in(lang, "MPTCP refused"),
+        _ => tr_tpl_in(lang, "Raw socket"),
     }
 }
 

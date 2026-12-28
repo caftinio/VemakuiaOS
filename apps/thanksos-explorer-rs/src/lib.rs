@@ -2797,10 +2797,7 @@ fn open_explorer_file(
                     };
                     let already_exec = fs_ops::is_executable(&p);
                     let body = if already_exec {
-                        match locale {
-                            "uk" => "Цей AppImage знаходиться в недовіреному або знімному місці. Запускайте AppImage лише з надійних джерел.",
-                            _ => i18n::tr("This AppImage is in an untrusted or removable location. Only run AppImages from sources you trust."),
-                        }
+                        i18n::tr("This AppImage is in an untrusted or removable location. Only run AppImages from sources you trust.")
                     } else {
                         i18n::tr("This AppImage is not marked executable yet. Only run AppImages from sources you trust.")
                     };

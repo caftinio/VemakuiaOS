@@ -1835,7 +1835,7 @@ pub(crate) fn render_trim_frame(
     use crate::memtools::{tr, Str};
     let s = |v: i32| ((v as f32) * scale).round() as i32;
     let px = scale * PT_TO_PX;
-    let uk = crate::memtools::is_uk();
+    let uk = false;
     let pad = s(16);
     let mut hits = Vec::new();
     surf.clear(pal.bg);

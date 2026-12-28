@@ -285,382 +285,51 @@ impl PropsTab {
     }
 }
 
-pub(crate) fn is_uk() -> bool {
-    i18n::active_locale() == "uk"
-}
-
-pub(crate) fn uk_plural(n: usize, one: &'static str, few: &'static str, many: &'static str) -> &'static str {
-    let abs = n % 100;
-    let ones = abs % 10;
-    if (11..=19).contains(&abs) {
-        many
-    } else if ones == 1 {
-        one
-    } else if (2..=4).contains(&ones) {
-        few
-    } else {
-        many
-    }
-}
-
 pub(crate) fn tr_sound<'a>(s: &'a str) -> Cow<'a, str> {
-    let cat = i18n::tr_dyn(s);
-    if cat.as_ref() != s {
-        return cat;
-    }
-    if !is_uk() {
-        return Cow::Borrowed(s);
-    }
-    // The microphone filter's own capture device.
-    if let Some(m) = [crate::micfx::Mode::Gate, crate::micfx::Mode::Suppression]
-        .into_iter()
-        .find(|m| m.device_description() == s)
-    {
-        return Cow::Borrowed(m.device_label("uk"));
-    }
-    match s {
-        "Sound" => Cow::Borrowed("Звук"),
-        "Sound — Audio Center" => Cow::Borrowed("Звук — Аудіоцентр"),
-        "Audio Center" => Cow::Borrowed("Аудіоцентр"),
-        "Audio Center — ThanksOS" => Cow::Borrowed("Аудіоцентр — ThanksOS"),
-        "Native PipeWire / PulseAudio Audio Center" => {
-            Cow::Borrowed("Нативний аудіоцентр PipeWire / PulseAudio")
-        }
-        "Playback" => Cow::Borrowed("Відтворення"),
-        "Recording" => Cow::Borrowed("Запис"),
-        "Mixer" => Cow::Borrowed("Мікшер"),
-        "Profiles" => Cow::Borrowed("Профілі"),
-        "Sounds" => Cow::Borrowed("Звуки"),
-        "General" => Cow::Borrowed("Загальні"),
-        "Levels" => Cow::Borrowed("Рівні"),
-        "Advanced" => Cow::Borrowed("Додатково"),
-        "Listen" => Cow::Borrowed("Прослуховування"),
-        "Show Disabled" => Cow::Borrowed("Показати вимкнені"),
-        "Show Disconnected" => Cow::Borrowed("Показати від’єднані"),
-        "Show Disabled Devices" => Cow::Borrowed("Показати вимкнені пристрої"),
-        "Show Disconnected Devices" => Cow::Borrowed("Показати від’єднані пристрої"),
-        "No audio devices match the current filters." => {
-            Cow::Borrowed("Немає аудіопристроїв, що відповідають поточним фільтрам.")
-        }
-        "Reading audio devices..." => Cow::Borrowed("Зчитування аудіопристроїв..."),
-        "\u{2713} Default" => Cow::Borrowed("\u{2713} Типовий"),
-        "Set Default" => Cow::Borrowed("Зробити типовим"),
-        "Set as Default Device" => Cow::Borrowed("Зробити типовим пристроєм"),
-        "Unplugged" => Cow::Borrowed("Від’єднано"),
-        "Not plugged in" => Cow::Borrowed("Не підключено"),
-        "Default" => Cow::Borrowed("Типовий"),
-        "Disabled" => Cow::Borrowed("Вимкнено"),
-        "Properties" => Cow::Borrowed("Властивості"),
-        "Test" => Cow::Borrowed("Перевірити"),
-        "Listen: On" => Cow::Borrowed("Прослух.: Увімк."),
-        "Enable" => Cow::Borrowed("Увімкнути"),
-        "Disable" => Cow::Borrowed("Вимкнути"),
-        "Muted" => Cow::Borrowed("Без звуку"),
-        "Lock Bluetooth headphones to High-Quality Stereo (don't drop to mono headset mic)" => {
-            Cow::Borrowed("Фіксувати Bluetooth-навушники у високій якості стерео (не перемикати на моно-гарнітуру)")
-        }
-        "Per-app volume and mute; output choices are remembered" => {
-            Cow::Borrowed("Гучність і звук для кожної програми; вибір виводу запам’ятовується")
-        }
-        "No applications are currently playing audio" => {
-            Cow::Borrowed("Жодна програма зараз не відтворює звук")
-        }
-        "Start playback in a browser, media player, or game to adjust its per-app level or route it to any output device." => {
-            Cow::Borrowed("Запустіть відтворення у браузері, плеєрі або грі, щоб керувати гучністю чи спрямувати звук на будь-який пристрій виводу.")
-        }
-        "Output Device (remembered)" => Cow::Borrowed("Пристрій виводу (запам’ятовано)"),
-        "Output Device" => Cow::Borrowed("Пристрій виводу"),
-        "Default Output" => Cow::Borrowed("Типовий вивід"),
-        "Default output (do not remember)" => Cow::Borrowed("Типовий вивід (не запам’ятовувати)"),
-        "Paused" => Cow::Borrowed("Пауза"),
-        "Not connected" => Cow::Borrowed("Не підключено"),
-        "Forget" => Cow::Borrowed("Забути"),
-        "Not playing; used when it plays again" => {
-            Cow::Borrowed("Не відтворює; застосується при наступному запуску")
-        }
-        "Plays on the default output until this device is back" => {
-            Cow::Borrowed("Грає на типовому виводі, доки пристрій не повернеться")
-        }
-        "Click any profile pill to switch immediately" => {
-            Cow::Borrowed("Натисніть профіль, щоб перемкнутися миттєво")
-        }
-        "No physical audio cards detected." => {
-            Cow::Borrowed("Фізичні звукові карти не виявлено.")
-        }
-        "Device Manager" => Cow::Borrowed("Диспетчер пристроїв"),
-        "Enable desktop event sounds" => Cow::Borrowed("Увімкнути звуки подій робочого столу"),
-        "Sound Scheme:" => Cow::Borrowed("Звукова схема:"),
-        "THANKSOS Default" => Cow::Borrowed("Типова THANKSOS"),
-        "No Sounds" => Cow::Borrowed("Без звуків"),
-        "Custom" => Cow::Borrowed("Користувацька"),
-        "Event sounds are turned off." => Cow::Borrowed("Звуки подій вимкнено."),
-        "All desktop event sounds are muted (No Sounds)." => {
-            Cow::Borrowed("Усі звуки подій робочого столу вимкнено («Без звуків»).")
-        }
-        "Custom event sound overrides active." => {
-            Cow::Borrowed("Діють користувацькі заміни звуків подій.")
-        }
-        "Select any program event below to preview or customize its sound." => {
-            Cow::Borrowed("Виберіть подію нижче, щоб прослухати або змінити її звук.")
-        }
-        "Call Ducking..." => Cow::Borrowed("Приглушення дзвінків..."),
-        "Program Events" => Cow::Borrowed("Програмні події"),
-        "Select an event above" => Cow::Borrowed("Виберіть подію вище"),
-        "(None)" => Cow::Borrowed("(Немає)"),
-        "Browse..." => Cow::Borrowed("Огляд..."),
-        "\u{2190} Back to Sounds" => Cow::Borrowed("\u{2190} Назад до звуків"),
-        "Communications & Call Ducking: control how other audio behaves while you make or take voice calls." => {
-            Cow::Borrowed("Зв’язок і приглушення дзвінків: керуйте поведінкою інших звуків під час голосових викликів.")
-        }
-        "Mute all other sounds" => Cow::Borrowed("Вимкнути всі інші звуки"),
-        "Reduce the volume of other sounds by 80%" => {
-            Cow::Borrowed("Зменшити гучність інших звуків на 80%")
-        }
-        "Reduce the volume of other sounds by 50%" => {
-            Cow::Borrowed("Зменшити гучність інших звуків на 50%")
-        }
-        "Do nothing" => Cow::Borrowed("Нічого не робити"),
-        "Only \u{201c}Do nothing\u{201d} is active on this sound server: PipeWire has no automatic role-ducking module enabled and exposes one default device per direction." => {
-            Cow::Borrowed("На цьому звуковому сервері активний лише варіант «Нічого не робити»: PipeWire не має увімкненого модуля автоприглушення за ролями та надає один типовий пристрій на напрямок.")
-        }
-        "Refresh" => Cow::Borrowed("Оновити"),
-        "Close" => Cow::Borrowed("Закрити"),
-        "Configure" => Cow::Borrowed("Налаштувати"),
-        "Audio Server" => Cow::Borrowed("Звуковий сервер"),
-        "Connecting..." => Cow::Borrowed("З’єднання..."),
-        "1 \u{2013} 5 / Ctrl+Tab" => Cow::Borrowed("1 \u{2013} 5 / Ctrl+Tab"),
-        "Switch Audio Center tabs" => Cow::Borrowed("Перемикання вкладок Аудіоцентру"),
-        "Up / Down" => Cow::Borrowed("Вгору / Вниз"),
-        "Select device or sound event" => Cow::Borrowed("Вибір пристрою або звукової події"),
-        "Enter / Double-Click" => Cow::Borrowed("Enter / Подвійний клік"),
-        "Open Device Properties" => Cow::Borrowed("Відкрити властивості пристрою"),
-        "Right-Click" => Cow::Borrowed("Права кнопка"),
-        "Test, Disable/Enable, Default, Theme" => {
-            Cow::Borrowed("Перевірка, Увімк./Вимк., Типовий, Тема")
-        }
-        "Refresh devices & streams" => Cow::Borrowed("Оновити пристрої та потоки"),
-        "F1 / Esc" => Cow::Borrowed("F1 / Esc"),
-        "Toggle Help / Close window" => Cow::Borrowed("Довідка / Закрити вікно"),
-        "OK" => Cow::Borrowed("Гаразд"),
-        "Cancel" => Cow::Borrowed("Скасувати"),
-        "Apply" => Cow::Borrowed("Застосувати"),
-        "Controller Information" => Cow::Borrowed("Відомості про контролер"),
-        "Jack Information" => Cow::Borrowed("Відомості про роз’єми"),
-        "No jack information" => Cow::Borrowed("Немає відомостей про роз’єми"),
-        "Connector:" => Cow::Borrowed("Роз’єм:"),
-        "Profile:" => Cow::Borrowed("Профіль:"),
-        "Device usage:" => Cow::Borrowed("Застосування:"),
-        "Use this device (enable)" => Cow::Borrowed("Використовувати цей пристрій (увімк.)"),
-        "Don't use this device (disable)" => Cow::Borrowed("Не використовувати цей пристрій (вимк.)"),
-        "not available" => Cow::Borrowed("недоступно"),
-        "Balance..." => Cow::Borrowed("Баланс..."),
-        "Channel Balance" => Cow::Borrowed("Баланс каналів"),
-        "Default Format" => Cow::Borrowed("Типовий формат"),
-        "The sample rate and bit depth used by the sound server:" => {
-            Cow::Borrowed("Частота дискретизації та бітність звукового сервера:")
-        }
-        "PipeWire runs every device at the graph's active rate and chooses the format dynamically." => {
-            Cow::Borrowed("PipeWire запускає кожен пристрій на активній частоті графа і динамічно підбирає формат.")
-        }
-        "Listen to this device" => Cow::Borrowed("Прослуховувати цей пристрій"),
-        "Listen to This Device" => Cow::Borrowed("Прослуховувати цей пристрій"),
-        "Stop Listening" => Cow::Borrowed("Зупинити прослуховування"),
-        "Test Speaker / Output" => Cow::Borrowed("Перевірити динамік / вивід"),
-        "Connector / Port" => Cow::Borrowed("Роз’єм / Порт"),
-        "Card Profile" => Cow::Borrowed("Профіль карти"),
-        "Open in Device Manager..." => Cow::Borrowed("Відкрити в Диспетчері пристроїв..."),
-        "Open Profiles Tab..." => Cow::Borrowed("Відкрити вкладку «Профілі»..."),
-        "Theme" => Cow::Borrowed("Тема"),
-        "Follow the shell" => Cow::Borrowed("Як в оболонці"),
-        "Dark" => Cow::Borrowed("Темна"),
-        "Light" => Cow::Borrowed("Світла"),
-        "About Sound..." => Cow::Borrowed("Про програму «Звук»..."),
-        "Playback through this device:" => Cow::Borrowed("Відтворювати через цей пристрій:"),
-        "Default Playback Device" => Cow::Borrowed("Типовий пристрій відтворення"),
-        "Routes this input through a playback device via a tagged loopback module that this dialog manages cleanly (foreign modules are never touched)." => {
-            Cow::Borrowed("Спрямовує цей вхід на пристрій відтворення через тегований модуль зворотної петлі, яким керує лише цей діалог (сторонні модулі не зачіпаються).")
-        }
-        "This device is gone (unplugged or switched off elsewhere): nothing here can be changed until it is back." => {
-            Cow::Borrowed("Цей пристрій зник (від’єднано або вимкнено ззовні): нічого не можна змінити, доки він не повернеться.")
-        }
-        "Read-only in automation session: WirePlumber config not modified." => {
-            Cow::Borrowed("Лише читання у сесії автоматизації: конфігурацію WirePlumber не змінено.")
-        }
-        "Bluetooth High-Quality Stereo (A2DP) lock enabled." => {
-            Cow::Borrowed("Фіксацію Bluetooth у високій якості стерео (A2DP) увімкнено.")
-        }
-        "Bluetooth High-Quality Stereo (A2DP) lock disabled." => {
-            Cow::Borrowed("Фіксацію Bluetooth у високій якості стерео (A2DP) вимкнено.")
-        }
-        "unknown" => Cow::Borrowed("невідомо"),
-        "Mono" => Cow::Borrowed("Моно"),
-        "Sub" => Cow::Borrowed("Саб"),
-        "Rear L" => Cow::Borrowed("Задн. Л"),
-        "Rear R" => Cow::Borrowed("Задн. П"),
-        "Side L" => Cow::Borrowed("Бічн. Л"),
-        "Side R" => Cow::Borrowed("Бічн. П"),
-        "Rear C" => Cow::Borrowed("Задн. Ц"),
-        "L" => Cow::Borrowed("Л"),
-        "R" => Cow::Borrowed("П"),
-        "C" => Cow::Borrowed("Ц"),
-        "plugged in" => Cow::Borrowed("підключено"),
-        "unplugged" => Cow::Borrowed("від’єднано"),
-        "no jack detection" => Cow::Borrowed("без визначення роз’єму"),
-        "Speakers" => Cow::Borrowed("Динаміки"),
-        "Microphone" => Cow::Borrowed("Мікрофон"),
-        "Choose Sound File" => Cow::Borrowed("Виберіть звуковий файл"),
-        "Sound Files" => Cow::Borrowed("Звукові файли"),
-        "Default Beep" => Cow::Borrowed("Типовий сигнал"),
-        "Error" => Cow::Borrowed("Помилка"),
-        "Exclamation" => Cow::Borrowed("Попередження"),
-        "Asterisk" => Cow::Borrowed("Зірочка"),
-        "Device Connect" => Cow::Borrowed("Підключення пристрою"),
-        "Device Disconnect" => Cow::Borrowed("Відключення пристрою"),
-        "New Text Message Notification" => Cow::Borrowed("Нове текстове повідомлення"),
-        "Notification" => Cow::Borrowed("Сповіщення"),
-        "Complete" => Cow::Borrowed("Завершено"),
-        "Empty Trash" => Cow::Borrowed("Очищення кошика"),
-        "Window Attention" => Cow::Borrowed("Увага до вікна"),
-        "Power Plugged In" => Cow::Borrowed("Живлення підключено"),
-        "Power Unplugged" => Cow::Borrowed("Живлення відключено"),
-        "Sign In" => Cow::Borrowed("Вхід до системи"),
-        "Sign Out" => Cow::Borrowed("Вихід із системи"),
-        "Screen Capture" => Cow::Borrowed("Знімок екрана"),
-        "Camera Shutter" => Cow::Borrowed("Затвор камери"),
-        "Alarm" => Cow::Borrowed("Будильник"),
-        "Incoming Call" => Cow::Borrowed("Вхідний виклик"),
-        "Suspend Error" => Cow::Borrowed("Помилка сну"),
-        "Volume Change" => Cow::Borrowed("Зміна гучності"),
-        "Network Connected" => Cow::Borrowed("Мережу підключено"),
-        "Network Disconnected" => Cow::Borrowed("Мережу відключено"),
-        "Test Signal" => Cow::Borrowed("Тестовий сигнал"),
-        "running" => Cow::Borrowed("активний"),
-        "idle" => Cow::Borrowed("очікування"),
-        "suspended" => Cow::Borrowed("призупинено"),
-        _ => Cow::Borrowed(s),
-    }
+    i18n::tr_dyn(s)
 }
 
 #[inline]
-pub(crate) fn tr_tpl(en: &'static str, uk_fallback: &'static str) -> &'static str {
-    let translated = i18n::tr(en);
-    if translated == en && i18n::current_locale() == "uk" {
-        uk_fallback
-    } else {
-        translated
-    }
+pub(crate) fn tr_tpl(en: &'static str) -> &'static str {
+    i18n::tr(en)
 }
 
 pub(crate) fn tr_props_title(dev_title: &str) -> String {
     let dt = tr_sound(dev_title);
-    tr_tpl("{0} Properties", "Властивості: {0}").replace("{0}", &dt)
-}
-
-/// Ukrainian for the reasons the sound helpers give (the server's own text in brackets stays).
-pub(crate) fn tr_err_detail(err: &str) -> Cow<'_, str> {
-    if !is_uk() {
-        return Cow::Borrowed(err);
-    }
-    const EXACT: &[(&str, &str)] = &[
-        ("pactl is not installed", "pactl не встановлено"),
-        ("no such stream", "такого потоку немає"),
-        ("a disabled device cannot be the default", "вимкнений пристрій не може бути типовим"),
-        ("only a recording device can be listened to", "прослуховувати можна лише пристрій запису"),
-        (
-            "Read-only in automation session: WirePlumber config not modified.",
-            "Автоматизований сеанс лише для читання: конфігурацію WirePlumber не змінено.",
-        ),
-    ];
-    const WRAPPED: &[(&str, &str)] = &[
-        ("the sound server does not answer (", "звуковий сервер не відповідає ("),
-        ("the sound server refused it (", "звуковий сервер відхилив запит ("),
-    ];
-    if let Some((_, uk)) = EXACT.iter().find(|(en, _)| *en == err) {
-        return Cow::Borrowed(uk);
-    }
-    for (en, uk) in WRAPPED {
-        if let Some(rest) = err.strip_prefix(en) {
-            return Cow::Owned(format!("{uk}{rest}"));
-        }
-    }
-    Cow::Borrowed(err)
+    tr_tpl("{0} Properties").replace("{0}", &dt)
 }
 
 pub(crate) fn tr_action_err(what: &str, err: &str) -> String {
-    let err = tr_err_detail(err);
-    let err = err.as_ref();
     match what {
-        "change connector" => tr_tpl(
-            "Could not change connector: {0}",
-            "Не вдалося змінити роз\u{2019}єм: {0}",
-        )
+        "change connector" => tr_tpl("Could not change connector: {0}")
         .replace("{0}", err),
-        "switch profile" => tr_tpl(
-            "Could not switch profile: {0}",
-            "Не вдалося перемкнути профіль: {0}",
-        )
+        "switch profile" => tr_tpl("Could not switch profile: {0}")
         .replace("{0}", err),
-        "set the default device" => tr_tpl(
-            "Could not set the default device: {0}",
-            "Не вдалося встановити типовий пристрій: {0}",
-        )
+        "set the default device" => tr_tpl("Could not set the default device: {0}")
         .replace("{0}", err),
-        "change volume" => tr_tpl(
-            "Could not change volume: {0}",
-            "Не вдалося змінити гучність: {0}",
-        )
+        "change volume" => tr_tpl("Could not change volume: {0}")
         .replace("{0}", err),
-        "toggle mute" => tr_tpl(
-            "Could not toggle mute: {0}",
-            "Не вдалося перемкнути звук: {0}",
-        )
+        "toggle mute" => tr_tpl("Could not toggle mute: {0}")
         .replace("{0}", err),
-        "stop listening" => tr_tpl(
-            "Could not stop listening: {0}",
-            "Не вдалося зупинити прослуховування: {0}",
-        )
+        "stop listening" => tr_tpl("Could not stop listening: {0}")
         .replace("{0}", err),
-        "listen to device" => tr_tpl(
-            "Could not listen to device: {0}",
-            "Не вдалося увімкнути прослуховування пристрою: {0}",
-        )
+        "listen to device" => tr_tpl("Could not listen to device: {0}")
         .replace("{0}", err),
-        "change app volume" => tr_tpl(
-            "Could not change app volume: {0}",
-            "Не вдалося змінити гучність програми: {0}",
-        )
+        "change app volume" => tr_tpl("Could not change app volume: {0}")
         .replace("{0}", err),
-        "toggle app mute" => tr_tpl(
-            "Could not toggle app mute: {0}",
-            "Не вдалося перемкнути звук програми: {0}",
-        )
+        "toggle app mute" => tr_tpl("Could not toggle app mute: {0}")
         .replace("{0}", err),
-        "change the output of the app" => tr_tpl(
-            "Could not change the output of the app: {0}",
-            "Не вдалося змінити вивід програми: {0}",
-        )
+        "change the output of the app" => tr_tpl("Could not change the output of the app: {0}")
         .replace("{0}", err),
-        "change card profile" => tr_tpl(
-            "Could not change card profile: {0}",
-            "Не вдалося змінити профіль карти: {0}",
-        )
+        "change card profile" => tr_tpl("Could not change card profile: {0}")
         .replace("{0}", err),
-        "enable the device" => tr_tpl(
-            "Could not enable the device: {0}",
-            "Не вдалося увімкнути пристрій: {0}",
-        )
+        "enable the device" => tr_tpl("Could not enable the device: {0}")
         .replace("{0}", err),
-        "disable the device" => tr_tpl(
-            "Could not disable the device: {0}",
-            "Не вдалося вимкнути пристрій: {0}",
-        )
+        "disable the device" => tr_tpl("Could not disable the device: {0}")
         .replace("{0}", err),
-        "change it" => tr_tpl(
-            "Could not change it: {0}",
-            "Не вдалося змінити параметр: {0}",
-        )
+        "change it" => tr_tpl("Could not change it: {0}")
         .replace("{0}", err),
-        other => tr_tpl("Could not {0}: {1}", "Не вдалося {0}: {1}")
+        other => tr_tpl("Could not {0}: {1}")
             .replace("{0}", other)
             .replace("{1}", err),
     }
@@ -672,17 +341,17 @@ fn tr_format_text(spec: &str) -> String {
         return eng;
     }
     if eng == "unknown" {
-        return tr_tpl("unknown", "невідомо").into();
+        return tr_tpl("unknown").into();
     }
-    let ch_unit = format!(" {}, ", tr_tpl("channel", "кан."));
-    let bit_unit = format!(" {}, ", tr_tpl("bit", "біт"));
-    let hz_unit = format!(" {}", tr_tpl("Hz", "Гц"));
+    let ch_unit = format!(" {}, ", tr_tpl("channel"));
+    let bit_unit = format!(" {}, ", tr_tpl("bit"));
+    let hz_unit = format!(" {}", tr_tpl("Hz"));
     if let Some((main_part, tail)) = eng.split_once(" (") {
         let q = tail.trim_end_matches(')');
         let q_tr = match q {
-            "CD Quality" => tr_tpl("CD Quality", "Якість CD"),
-            "DVD Quality" => tr_tpl("DVD Quality", "Якість DVD"),
-            "Studio Quality" => tr_tpl("Studio Quality", "Студійна якість"),
+            "CD Quality" => tr_tpl("CD Quality"),
+            "DVD Quality" => tr_tpl("DVD Quality"),
+            "Studio Quality" => tr_tpl("Studio Quality"),
             other => other,
         };
         let m_tr = main_part
@@ -1893,10 +1562,10 @@ pub fn render_main_dialog(
             // Sub-header: section title + filter chips
             let sub_h = s(24, scale);
             let sec_label = if dir == Direction::Playback {
-                tr_tpl("Playback Devices ({0})", "Пристрої відтворення ({0})")
+                tr_tpl("Playback Devices ({0})")
                     .replace("{0}", &devs.len().to_string())
             } else {
-                tr_tpl("Recording Devices ({0})", "Пристрої запису ({0})")
+                tr_tpl("Recording Devices ({0})")
                     .replace("{0}", &devs.len().to_string())
             };
 
@@ -1979,10 +1648,7 @@ pub fn render_main_dialog(
                 let er = HitRect::new(body_x, ey, content_w, empty_h);
                 draw_surface_card(surf, er, pal.card, pal.border, px1, pal, scale);
                 let msg = if let Some(ref err) = state.error {
-                    tr_tpl(
-                        "The sound server does not answer.\n{0}",
-                        "Звуковий сервер не відповідає.\n{0}",
-                    )
+                    tr_tpl("The sound server does not answer.\n{0}")
                     .replace("{0}", err)
                 } else if snap.is_some() {
                     tr_sound("No audio devices match the current filters.").into_owned()
@@ -2482,7 +2148,7 @@ pub fn render_main_dialog(
             let idle = snap.map(Snapshot::idle_routes).unwrap_or_default();
             let cards = streams.len() + idle.len();
             let sub_h = s(24, scale);
-            let sec_label = tr_tpl("Active Audio Streams ({0})", "Активні аудіопотоки ({0})")
+            let sec_label = tr_tpl("Active Audio Streams ({0})")
                 .replace("{0}", &streams.len().to_string());
             let (_, _, _) = text.line_metrics(11.5, scale, FontRole::UiBold);
             let (asc_s, desc_s, _) = text.line_metrics(10.5, scale, FontRole::UiRegular);
@@ -2709,7 +2375,7 @@ pub fn render_main_dialog(
                     } else if !si.binary.is_empty() && si.binary != title {
                         si.binary.clone()
                     } else {
-                        tr_tpl("Stream #{0}", "Потік #{0}").replace("{0}", &si.index.to_string())
+                        tr_tpl("Stream #{0}").replace("{0}", &si.index.to_string())
                     };
                     let sub_el = elide_text(text, &media_sub, mid_w, 10.5, scale, FontRole::UiRegular);
                     let (asc_sub, _, _) = text.line_metrics(10.5, scale, FontRole::UiRegular);
@@ -2950,10 +2616,7 @@ pub fn render_main_dialog(
         MainTab::Profiles => {
             let cards_count = snap.map(|sn| sn.card_order.len()).unwrap_or(0);
             let sub_h = s(24, scale);
-            let sec_label = tr_tpl(
-                "Audio Hardware & Profiles ({0})",
-                "Аудіоапаратура та профілі ({0})",
-            )
+            let sec_label = tr_tpl("Audio Hardware & Profiles ({0})")
             .replace("{0}", &cards_count.to_string());
             let (asc_s, desc_s, _) = text.line_metrics(10.5, scale, FontRole::UiRegular);
             let hint = tr_sound("Click any profile pill to switch immediately");
@@ -3002,7 +2665,7 @@ pub fn render_main_dialog(
                         let lbl = if p.name == card.active_profile {
                             format!("\u{2713} {}", p.description)
                         } else if !p.available {
-                            tr_tpl("{0} (unavail.)", "{0} (недоступ.)").replace("{0}", &p.description)
+                            tr_tpl("{0} (unavail.)").replace("{0}", &p.description)
                         } else {
                             p.description.clone()
                         };
@@ -3208,7 +2871,7 @@ pub fn render_main_dialog(
                             let lbl = if is_active {
                                 format!("\u{2713} {}", prof.description)
                             } else if !prof.available {
-                                tr_tpl("{0} (unavail.)", "{0} (недоступ.)")
+                                tr_tpl("{0} (unavail.)")
                                     .replace("{0}", &prof.description)
                             } else {
                                 prof.description.clone()
@@ -3811,33 +3474,25 @@ pub fn render_main_dialog(
         let ins = sn.recording.iter().filter(|d| !d.disabled).count();
         let apps = sn.sink_inputs.len();
         if state.tab.direction().is_some() {
-            tr_tpl(
-                "{0} \u{00b7} {1} out \u{00b7} {2} in",
-                "{0} \u{00b7} {1} вих. \u{00b7} {2} вх.",
-            )
+            tr_tpl("{0} \u{00b7} {1} out \u{00b7} {2} in")
             .replace("{0}", &srv_cow)
             .replace("{1}", &outs.to_string())
             .replace("{2}", &ins.to_string())
-        } else if is_uk() {
-            let ow = uk_plural(outs, "вивід", "виводи", "виводів");
-            let iw = uk_plural(ins, "вхід", "входи", "входів");
-            let aw = uk_plural(apps, "потік", "потоки", "потоків");
-            format!("{srv_cow} \u{00b7} {outs} {ow} \u{00b7} {ins} {iw} \u{00b7} {apps} {aw}")
         } else {
             let out_s = if outs == 1 {
-                tr_tpl("1 output", "1 вивід").to_string()
+                tr_tpl("1 output").to_string()
             } else {
-                tr_tpl("{0} outputs", "{0} виводів").replace("{0}", &outs.to_string())
+                tr_tpl("{0} outputs").replace("{0}", &outs.to_string())
             };
             let in_s = if ins == 1 {
-                tr_tpl("1 input", "1 вхід").to_string()
+                tr_tpl("1 input").to_string()
             } else {
-                tr_tpl("{0} inputs", "{0} входів").replace("{0}", &ins.to_string())
+                tr_tpl("{0} inputs").replace("{0}", &ins.to_string())
             };
             let app_s = if apps == 1 {
-                tr_tpl("1 stream", "1 потік").to_string()
+                tr_tpl("1 stream").to_string()
             } else {
-                tr_tpl("{0} streams", "{0} потоків").replace("{0}", &apps.to_string())
+                tr_tpl("{0} streams").replace("{0}", &apps.to_string())
             };
             format!("{srv_cow} \u{00b7} {out_s} \u{00b7} {in_s} \u{00b7} {app_s}")
         }
@@ -4605,10 +4260,7 @@ pub fn render_props_dialog(
                 })
                 .unwrap_or_else(|| "unknown".to_string());
             let st_tr = tr_sound(&st_raw);
-            let info = tr_tpl(
-                "Device format: {0}\nServer default: {1}\nStream state: {2}",
-                "Формат пристрою: {0}\nТиповий на сервері: {1}\nСтан потоку: {2}",
-            )
+            let info = tr_tpl("Device format: {0}\nServer default: {1}\nStream state: {2}")
             .replace("{0}", dev_spec)
             .replace("{1}", srv_spec)
             .replace("{2}", &st_tr);

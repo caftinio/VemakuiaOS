@@ -3925,7 +3925,7 @@ fn run_daemon(opts: LaunchOpts) -> i32 {
         }
         if let Some(result) = free_ram_job.as_ref().and_then(|j| j.take()) {
             free_ram_job = None;
-            ui.free_ram.finish(result, memtools::is_uk());
+            ui.free_ram.finish(result, false);
             dirty = true;
         }
 
@@ -4697,7 +4697,7 @@ fn run_daemon(opts: LaunchOpts) -> i32 {
                                                         Ok(job) => free_ram_job = Some(job),
                                                         Err(e) => ui.free_ram.finish(
                                                             Err(memtools::ReclaimError::Failed(e.to_string())),
-                                                            memtools::is_uk(),
+                                                            false,
                                                         ),
                                                     }
                                                 }
@@ -4706,7 +4706,7 @@ fn run_daemon(opts: LaunchOpts) -> i32 {
                                                 show_trim_apps(x, &cfg, &tel);
                                             }
                                             HitTarget::ClearAppHistory => {
-                                                let is_uk = i18n::active_locale() == "uk";
+                                                let is_uk = false;
                                                 let conn = &x.conn;
                                                 let win = x.win;
                                                 let gc = x.gc;

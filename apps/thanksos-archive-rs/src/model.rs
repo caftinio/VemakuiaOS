@@ -8,18 +8,14 @@ use thanksos_archive_core::path_guard;
 use thanksos_archive_core::ArchiveFormat;
 use thanksos_common_rs::i18n;
 
-/// English or Ukrainian, following the active locale.
-pub fn tl(en: &'static str, uk: &'static str) -> &'static str {
-    tl_in(i18n::current_locale(), en, uk)
+/// A UI label in `loc`.
+pub fn tl_in(loc: &str, en: &'static str) -> &'static str {
+    i18n::tr_locale(loc, en)
 }
 
-/// English or Ukrainian for `loc`.
-pub fn tl_in(loc: &str, en: &'static str, uk: &'static str) -> &'static str {
-    if loc == "uk" {
-        uk
-    } else {
-        en
-    }
+/// A UI label in the active language.
+pub fn tl(en: &'static str) -> &'static str {
+    i18n::tr(en)
 }
 
 /// One file or folder of the archive.
@@ -224,21 +220,19 @@ pub fn format_size(n: u64) -> String {
 }
 
 /// [`format_size`] for `loc`.
-pub fn format_size_in(loc: &str, n: u64) -> String {
-    let uk = loc == "uk";
-    let units = if uk { ["Б", "КБ", "МБ", "ГБ", "ТБ"] } else { ["B", "KB", "MB", "GB", "TB"] };
+pub fn format_size_in(_loc: &str, n: u64) -> String {
+    const UNITS: [&str; 5] = ["B", "KB", "MB", "GB", "TB"];
     if n < 1024 {
-        return format!("{n} {}", units[0]);
+        return format!("{n} {}", UNITS[0]);
     }
     let mut v = n as f64;
     let mut i = 0;
-    while v >= 1024.0 && i < units.len() - 1 {
+    while v >= 1024.0 && i < UNITS.len() - 1 {
         v /= 1024.0;
         i += 1;
     }
     let s = if v >= 100.0 { format!("{v:.0}") } else { format!("{v:.1}") };
-    let s = if uk { s.replace('.', ",") } else { s };
-    format!("{s} {}", units[i])
+    format!("{s} {}", UNITS[i])
 }
 
 /// How much space the archive saves against its contents, in whole percent: `Some(75)` when
@@ -267,7 +261,7 @@ pub fn savings_text(unpacked: u64, packed: u64) -> Option<String> {
 pub fn savings_text_in(loc: &str, unpacked: u64, packed: u64) -> Option<String> {
     let pct = savings_percent(unpacked, packed)?;
     if pct == 0 {
-        return Some(tl_in(loc, "no space saved", "без економії місця").to_string());
+        return Some(tl_in(loc, "no space saved").to_string());
     }
     let saved = (unpacked - packed) as f64 / unpacked as f64 * 100.0;
     let n = match pct {
@@ -275,14 +269,12 @@ pub fn savings_text_in(loc: &str, unpacked: u64, packed: u64) -> Option<String> 
         99 if saved >= 99.5 => ">99".to_string(),
         n => n.to_string(),
     };
-    Some(format!("{} {n}%", tl_in(loc, "saves", "економія")))
+    Some(format!("{} {n}%", tl_in(loc, "saves")))
 }
 
 /// `3 files · 1.2 MB → 300 KB (25%) · tar.zst`.
 pub fn status_line(t: &Tree) -> String {
-    let files = if i18n::current_locale() == "uk" {
-        format!("{} {}", t.files, uk_files(t.files))
-    } else if t.files == 1 {
+    let files = if t.files == 1 {
         "1 file".to_string()
     } else {
         format!("{} files", t.files)
@@ -291,42 +283,17 @@ pub fn status_line(t: &Tree) -> String {
     format!("{files} \u{b7} {} \u{2192} {}{ratio} \u{b7} {}", format_size(t.total), format_size(t.archive_size), t.format.extension())
 }
 
-fn uk_files(n: usize) -> &'static str {
-    let (d, h) = (n % 10, n % 100);
-    if d == 1 && h != 11 {
-        "файл"
-    } else if (2..=4).contains(&d) && !(12..=14).contains(&h) {
-        "файли"
-    } else {
-        "файлів"
-    }
-}
-
 /// `12 files extracted to /home/me/Photos` for the completion message.
 pub fn extracted_line(files: usize, dest: &str) -> String {
     extracted_line_in(i18n::current_locale(), files, dest)
 }
 
-fn extracted_line_in(loc: &str, files: usize, dest: &str) -> String {
+fn extracted_line_in(_loc: &str, files: usize, dest: &str) -> String {
     match files {
-        // "Label: N" reads right for every number.
-        n if loc == "uk" => format!("Видобуто файлів: {n}. Тека: {dest}"),
         1 => format!("1 file extracted to {dest}"),
         n => format!("{n} files extracted to {dest}"),
     }
 }
-
-/// Archive-core sentences this viewer shows that the shared Ukrainian table does not know
-/// yet, `(English, Українська)`.
-const UK_ERRORS: &[(&str, &str)] = &[
-    ("it is a named pipe, not a file", "це іменований канал, а не файл"),
-    ("it is a socket, not a file", "це сокет, а не файл"),
-    ("it is a device, not a file", "це пристрій, а не файл"),
-    ("it is a folder, not a file", "це тека, а не файл"),
-    ("it is not a regular file", "це не звичайний файл"),
-    ("not an absolute path", "шлях не абсолютний"),
-    ("the path is not valid UTF-8", "шлях не є коректним UTF-8"),
-];
 
 /// A job or listing error in the active language (see [`localize_error_in`]).
 pub fn localize_error(msg: &str) -> String {
@@ -336,39 +303,8 @@ pub fn localize_error(msg: &str) -> String {
 /// `msg` with the sentences of [`UK_ERRORS`] and the free-space refusal translated in the
 /// Ukrainian locale (sizes get Ukrainian units and a decimal comma). Anything else, and every
 /// other locale, stays as it is.
-pub fn localize_error_in(loc: &str, msg: &str) -> String {
-    if loc != "uk" {
-        return msg.to_string();
-    }
-    let mut out = msg.to_string();
-    for (en, uk) in UK_ERRORS {
-        out = out.replace(en, uk);
-    }
-    const HEAD: &str = "Not enough free space: ";
-    if let Some(at) = out.find(HEAD) {
-        let rest = &out[at + HEAD.len()..];
-        if let Some((need, tail)) = rest.split_once(" needed, ") {
-            if let Some((free, after)) = tail.split_once(" free.") {
-                let uk = format!("Недостатньо вільного місця: потрібно {}, вільно {}.", uk_size(need), uk_size(free));
-                out = format!("{}{uk}{after}", &out[..at]);
-            }
-        }
-    }
-    out
-}
-
-/// `1.5 GB` as `1,5 ГБ` (the archive core writes sizes in English).
-fn uk_size(s: &str) -> String {
-    let Some((num, unit)) = s.rsplit_once(' ') else { return s.to_string() };
-    let unit = match unit {
-        "B" => "Б",
-        "KB" => "КБ",
-        "MB" => "МБ",
-        "GB" => "ГБ",
-        "TB" => "ТБ",
-        _ => return s.to_string(),
-    };
-    format!("{} {unit}", num.replace('.', ","))
+pub fn localize_error_in(_loc: &str, msg: &str) -> String {
+    msg.to_string()
 }
 
 /// `N unsafe entries left out` (empty when none were).
@@ -376,11 +312,9 @@ pub fn rejected_line(n: usize) -> String {
     rejected_line_in(i18n::current_locale(), n)
 }
 
-fn rejected_line_in(loc: &str, n: usize) -> String {
+fn rejected_line_in(_loc: &str, n: usize) -> String {
     match n {
         0 => String::new(),
-        // "Label: N" reads right for every number.
-        n if loc == "uk" => format!("Пропущено небезпечних записів: {n}"),
         1 => "1 unsafe entry left out".to_string(),
         n => format!("{n} unsafe entries left out"),
     }

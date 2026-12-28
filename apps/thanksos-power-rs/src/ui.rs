@@ -88,239 +88,7 @@ impl Page {
 }
 
 pub(crate) fn tr_power<'a>(s: &'a str) -> Cow<'a, str> {
-    let cat = i18n::tr_dyn(s);
-    if cat.as_ref() != s {
-        return cat;
-    }
-    if !crate::is_uk() {
-        return Cow::Borrowed(s);
-    }
-    match s {
-        "Power Options" => Cow::Borrowed("Електроживлення"),
-        "Edit Plan Settings" => Cow::Borrowed("Зміна параметрів схеми"),
-        "System Settings" => Cow::Borrowed("Системні параметри"),
-        "Advanced Settings" => Cow::Borrowed("Додаткові параметри"),
-        "Control Panel" => Cow::Borrowed("Панель керування"),
-        "Hardware and Sound" => Cow::Borrowed("Обладнання і звук"),
-        "Search Control Panel" => Cow::Borrowed("Пошук у Панелі керування"),
-        "Plans" => Cow::Borrowed("Схеми"),
-        "Display & Sleep" => Cow::Borrowed("Екран і сон"),
-        "Buttons & Lid" => Cow::Borrowed("Кнопки і кришка"),
-        "Advanced" => Cow::Borrowed("Додатково"),
-        "File" => Cow::Borrowed("Файл"),
-        "Edit" => Cow::Borrowed("Правка"),
-        "View" => Cow::Borrowed("Вигляд"),
-        "Tools" => Cow::Borrowed("Сервіс"),
-        "Close" => Cow::Borrowed("Закрити"),
-        "Copy address" => Cow::Borrowed("Копіювати адресу"),
-        "Refresh" => Cow::Borrowed("Оновити"),
-        "Theme" => Cow::Borrowed("Тема"),
-        "Follow the shell" => Cow::Borrowed("Як в оболонці"),
-        "Dark" => Cow::Borrowed("Темна"),
-        "Light" => Cow::Borrowed("Світла"),
-        "Keyboard Shortcuts" => Cow::Borrowed("Комбінації клавіш"),
-        "About Power Options" => Cow::Borrowed("Про «Електроживлення»"),
-        "Power Options — Keyboard Shortcuts" => Cow::Borrowed("Електроживлення — Комбінації клавіш"),
-        "Navigation" => Cow::Borrowed("Навігація"),
-        "Back" => Cow::Borrowed("Назад"),
-        "Forward" => Cow::Borrowed("Уперед"),
-        "Up one level" => Cow::Borrowed("На рівень вище"),
-        "Refresh power plans & status" => Cow::Borrowed("Оновити схеми живлення і стан"),
-        "Copy Control Panel address" => Cow::Borrowed("Копіювати адресу Панелі керування"),
-        "Return to Power Options" => Cow::Borrowed("Повернутися до «Електроживлення»"),
-        "Navigate history" => Cow::Borrowed("Перехід історією"),
-        "Control Panel Power Options and native logind power-button handler for ThanksOS." => {
-            Cow::Borrowed("Панель керування «Електроживлення» та нативний обробник кнопки живлення logind для ThanksOS.")
-        }
-        "Manages power plans, per-plan display & sleep timeouts, and wakeup password protection." => {
-            Cow::Borrowed("Керує схемами живлення, таймерами дисплея та сну для кожної схеми й захистом паролем при пробудженні.")
-        }
-        "Holds logind key/lid block inhibitors with zero-poll XInput2 + XSync handling." => {
-            Cow::Borrowed("Утримує інгібітори кнопок і кришки logind з обробкою XInput2 + XSync без опитування.")
-        }
-        "Supports desktop & laptop AC/Battery profiles, Battery saver, and 3-tier cooling." => {
-            Cow::Borrowed("Підтримує профілі живлення для ПК і ноутбуків (мережа/батарея), економію заряду й трирівневе охолодження.")
-        }
-        "Desktop \u{00b7} AC" => Cow::Borrowed("ПК \u{00b7} Від мережі"),
-        "Laptop \u{00b7} Plugged In" => Cow::Borrowed("Ноутбук \u{00b7} Від мережі"),
-        "Laptop \u{00b7} On Battery" => Cow::Borrowed("Ноутбук \u{00b7} Від батареї"),
-        "Desktop Profile (AC) \u{2014} Auto-detected" => {
-            Cow::Borrowed("Профіль ПК (від мережі) \u{2014} Визначено автоматично")
-        }
-        "Laptop Profile \u{b7} Plugged In (AC) \u{2014} Auto-detected" => {
-            Cow::Borrowed("Профіль ноутбука \u{b7} Від мережі \u{2014} Визначено автоматично")
-        }
-        "Laptop Profile \u{b7} On Battery \u{2014} Auto-detected (Eco GPU/CPU floors active)" => {
-            Cow::Borrowed("Профіль ноутбука \u{b7} Від батареї \u{2014} Визначено автоматично (активні еко-ліміти GPU/CPU)")
-        }
-        "Balanced" => Cow::Borrowed("Збалансований"),
-        "Power Saver" | "Power saver" => Cow::Borrowed("Енергозбереження"),
-        "High Performance" | "High performance" => Cow::Borrowed("Висока продуктивність"),
-        "Maximum Performance" | "Maximum performance" => Cow::Borrowed("Максимальна продуктивність"),
-        "ACTIVE" => Cow::Borrowed("АКТИВНА"),
-        "Recommended" => Cow::Borrowed("Рекомендовано"),
-        "THANKSOS Snappy P3 \u{00b7} Zero drag lag" => Cow::Borrowed("THANKSOS Snappy P3 \u{00b7} Плавність без затримок"),
-        "Eco CPU & 405 MHz VRAM idle" => Cow::Borrowed("Еко CPU і 405 MHz VRAM у простої"),
-        "Fast gaming & heavy workloads" => Cow::Borrowed("Швидкі ігри та важкі навантаження"),
-        "Turbo locked \u{00b7} Never dims/sleeps" => Cow::Borrowed("Turbo зафіксовано \u{00b7} Не гасне і не спить"),
-        "Not offered on this PC." => Cow::Borrowed("Не пропонується на цьому ПК."),
-        "Plan settings \u{2192}" => Cow::Borrowed("Параметри схеми \u{2192}"),
-        "Choose a power plan" => Cow::Borrowed("Виберіть схему живлення"),
-        "Manage CPU, GPU VRAM clocks, sleep timeouts, and acoustic cooling for your PC." => {
-            Cow::Borrowed("Налаштуйте частоти CPU і GPU VRAM, таймери сну та акустичне охолодження для вашого ПК.")
-        }
-        "Battery-friendly smoothness \u{2014} drops GPU VRAM to stock idle and uses eco CPU balance_power on battery, then automatically unlocks full Snappy P3 desktop clocks when plugged in." => {
-            Cow::Borrowed("Плавність із турботою про батарею — знижує GPU VRAM до базового простою та вмикає еко-профіль CPU balance_power на батареї, а від мережі автоматично повертає повні частоти Snappy P3.")
-        }
-        "Instant zero-lag desktop without high idle power \u{2014} keeps a mid-tier GPU VRAM floor (P3, e.g. ~5001 MHz) and ~45% CPU floor on AC to eliminate 1-second 4K/high-Hz window drag lag while fans stay silent at 0%. Auto-drops to stock on laptop battery." => {
-            Cow::Borrowed("Миттєвий відгук робочого столу без високого енергоспоживання в простої — утримує середній мінімум GPU VRAM (P3, ~5001 MHz) і ~45% мінімум CPU від мережі, щоб усунути затримки перетягування вікон у 4K, поки вентилятори мовчать на 0%. Автоматично знижується на батареї ноутбука.")
-        }
-        "Lowest idle power & max battery \u{2014} lets CPU drop to minimum MHz (powersave / EPP power) and GPU VRAM drop to stock 405 MHz (P8). Best for laptops on battery or quiet overnight idle." => {
-            Cow::Borrowed("Мінімальне енергоспоживання в простої та максимум автономності — дозволяє CPU знижуватися до мінімальних MHz (powersave / EPP power), а GPU VRAM — до базових 405 MHz (P8). Найкраще для ноутбуків на батареї або тихого нічного простою.")
-        }
-        "Fast gaming & heavy work \u{2014} CPU performance governor (~65% floor, EPP performance), Snappy P3 GPU VRAM floor, and NVIDIA Adaptive boost (AMD peak profile) on AC." => {
-            Cow::Borrowed("Швидкі ігри та важкі навантаження — регулятор CPU performance (мінімум ~65%, EPP performance), рівень GPU VRAM Snappy P3 і NVIDIA Adaptive boost (піковий профіль AMD) від мережі.")
-        }
-        "All out, zero downclocking \u{2014} locks CPU min clock to max (Turbo ON), locks GPU to Prefer Maximum Performance + full VRAM floor (no ramp delay), never sleeps, and never dims the display." => {
-            Cow::Borrowed("Максимум без зниження частот — фіксує мінімальну частоту CPU на максимумі (Turbo ON), блокує GPU в режимі Prefer Maximum Performance із повним мінімумом VRAM (без затримки розгону), ніколи не засинає і не приглушує дисплей.")
-        }
-        "All timings \u{2192}" => Cow::Borrowed("Усі таймінги \u{2192}"),
-        "On battery" => Cow::Borrowed("Від батареї"),
-        "Plugged in" => Cow::Borrowed("Від мережі"),
-        "Turn off the display:" => Cow::Borrowed("Вимикати дисплей:"),
-        "Put computer to sleep:" => Cow::Borrowed("Переводити комп’ютер у сон:"),
-        "Power button action:" => Cow::Borrowed("Дія кнопки живлення:"),
-        "When closing the lid:" => Cow::Borrowed("При закритті кришки:"),
-        "Turn off the display after:" => Cow::Borrowed("Вимикати дисплей через:"),
-        "Put the computer to sleep after:" => Cow::Borrowed("Переводити комп’ютер у сон через:"),
-        "When I press the power button:" => Cow::Borrowed("При натисканні кнопки живлення:"),
-        "Fan boost (maximum cooling speed on verified hwmon control)" => {
-            Cow::Borrowed("Форсаж вентиляторів (максимальні оберти через перевірений hwmon)")
-        }
-        "Laptop fan mode (lg-laptop):" => Cow::Borrowed("Режим вентиляторів ноутбука (lg-laptop):"),
-        "read-only" => Cow::Borrowed("лише читання"),
-        "unknown" => Cow::Borrowed("невідомо"),
-        "none" => Cow::Borrowed("немає"),
-        "Do nothing" => Cow::Borrowed("Нічого не робити"),
-        "Sleep" => Cow::Borrowed("Сплячий режим"),
-        "Hibernate" => Cow::Borrowed("Гібернація"),
-        "Shut down" => Cow::Borrowed("Завершення роботи"),
-        "Turn off the display" => Cow::Borrowed("Вимкнути дисплей"),
-        "Ask what to do (Shut Down box)" => Cow::Borrowed("Запитати, що робити (діалог вимкнення)"),
-        "Buttons & Wakeup" => Cow::Borrowed("Кнопки і пробудження"),
-        "Sound / Audio Center" => Cow::Borrowed("Звук / Аудіоцентр"),
-        "Control Panel Home" => Cow::Borrowed("Панель керування"),
-        "Choose the display and sleep timeouts that you want this power plan to apply." => {
-            Cow::Borrowed("Виберіть таймери вимкнення дисплея та сну, які застосовуватиме ця схема живлення.")
-        }
-        "Display & Sleep Timings" => Cow::Borrowed("Таймери дисплея та сну"),
-        "Put the computer to sleep:" => Cow::Borrowed("Переводити комп’ютер у сон:"),
-        "Turn the display off by:" => Cow::Borrowed("Спосіб вимкнення дисплея:"),
-        "Battery Saver & Auto Refresh" => Cow::Borrowed("Економія заряду й авточастота"),
-        "Turn battery saver on automatically at:" => {
-            Cow::Borrowed("Автоматично вмикати економію заряду на:")
-        }
-        "Never" => Cow::Borrowed("Ніколи"),
-        "Auto-switch to 60 Hz & Power saver on battery (restore previous rate & plan on AC)" => {
-            Cow::Borrowed("Автоперемикання на 60 Гц і Енергозбереження на батареї (повертати частоту й схему від мережі)")
-        }
-        "Restore default settings for this plan" => {
-            Cow::Borrowed("Відновити типові налаштування для цієї схеми")
-        }
-        "Change advanced power settings \u{2192}" => {
-            Cow::Borrowed("Змінити додаткові параметри живлення \u{2192}")
-        }
-        "Save changes" => Cow::Borrowed("Зберегти зміни"),
-        "Cancel" => Cow::Borrowed("Скасувати"),
-        "Power buttons, lid & wakeup security" => {
-            Cow::Borrowed("Кнопки живлення, кришка та захист пробудження")
-        }
-        "Choose what happens when you press physical hardware buttons or wake the computer from sleep. These settings apply across all power plans." => {
-            Cow::Borrowed("Виберіть дію при натисканні фізичних кнопок або пробудженні комп’ютера зі сну. Ці параметри діють для всіх схем живлення.")
-        }
-        "Power and sleep buttons and lid settings" => {
-            Cow::Borrowed("Налаштування кнопок живлення, сну та кришки")
-        }
-        "Power and sleep buttons settings" => Cow::Borrowed("Налаштування кнопок живлення і сну"),
-        "When I press the sleep button:" => Cow::Borrowed("При натисканні кнопки сну:"),
-        "When I close the lid:" => Cow::Borrowed("При закритті кришки:"),
-        "Password protection on wakeup" => Cow::Borrowed("Захист паролем при пробудженні"),
-        "Require a password (recommended)" => Cow::Borrowed("Вимагати пароль (рекомендовано)"),
-        "When your computer wakes from sleep, no one can use it without entering your unlock password." => {
-            Cow::Borrowed("Після виходу комп’ютера зі сну ніхто не зможе ним користуватися без введення пароля розблокування.")
-        }
-        "Don't require a password" => Cow::Borrowed("Не вимагати пароль"),
-        "When your computer wakes from sleep, anyone nearby can use it immediately without unlocking." => {
-            Cow::Borrowed("Після виходу комп’ютера зі сну будь-хто поруч зможе одразу ним користуватися без розблокування.")
-        }
-        "Active Power Button Handler" => Cow::Borrowed("Активний обробник кнопки живлення"),
-        "\"Ask what to do\" opens the taskbar's Shut Down box. \"Shut down\" gives the 5-second notice with Cancel first. Holding the power button down for several seconds still switches the PC off in hardware." => {
-            Cow::Borrowed("«Запитати, що робити» відкриває діалог завершення роботи на панелі завдань. «Завершення роботи» спершу показує 5-секундне попередження з кнопкою «Скасувати». Утримання кнопки живлення впродовж кількох секунд усе одно вимикає ПК апаратно.")
-        }
-        "Advanced power settings" => Cow::Borrowed("Додаткові параметри живлення"),
-        "Select a power plan below, then click any setting value to customize timeouts, locks, buttons, or cooling." => {
-            Cow::Borrowed("Виберіть схему живлення нижче й натисніть значення будь-якого параметра, щоб змінити таймери, блокування, кнопки або охолодження.")
-        }
-        "Customizing plan:" => Cow::Borrowed("Налаштування схеми:"),
-        " [Active]" => Cow::Borrowed(" [Активна]"),
-        "Turn off hard disk after" => Cow::Borrowed("Вимикати жорсткий диск через"),
-        "Turn off hard disk after (set when this plan is chosen)" => {
-            Cow::Borrowed("Вимикати жорсткий диск через (застосовується при виборі цієї схеми)")
-        }
-        "Turn off display after (Plugged in)" => {
-            Cow::Borrowed("Вимикати дисплей через (Від мережі)")
-        }
-        "Turn off display after (On battery)" => {
-            Cow::Borrowed("Вимикати дисплей через (Від батареї)")
-        }
-        "Display power-off method" => Cow::Borrowed("Спосіб вимкнення дисплея"),
-        "Brightness to 0" => Cow::Borrowed("Яскравість на 0"),
-        "Brightness to 0 (the local screen-off program; keeps the display link up, a key press turns it on)" => {
-            Cow::Borrowed("Яскравість на 0 (локальна програма гасіння екрана; зберігає з’єднання з дисплеєм, натискання клавіші вмикає його)")
-        }
-        "Signal off (DPMS)" => Cow::Borrowed("Вимкнення сигналу (DPMS)"),
-        "Sleep after (Plugged in)" => Cow::Borrowed("Сон через (Від мережі)"),
-        "Sleep after (On battery)" => Cow::Borrowed("Сон через (Від батареї)"),
-        "Require a password on wakeup" => Cow::Borrowed("Вимагати пароль при пробудженні"),
-        "Yes" => Cow::Borrowed("Так"),
-        "No" => Cow::Borrowed("Ні"),
-        "Lock screen on idle" => Cow::Borrowed("Блокувати екран при простої"),
-        "Lock screen on idle (set when this plan is chosen)" => {
-            Cow::Borrowed("Блокувати екран при простої (застосовується при виборі цієї схеми)")
-        }
-        "Power button action (Plugged in)" => Cow::Borrowed("Дія кнопки живлення (Від мережі)"),
-        "Sleep button action (Plugged in)" => Cow::Borrowed("Дія кнопки сну (Від мережі)"),
-        "Lid close action (Plugged in)" => Cow::Borrowed("Дія при закритті кришки (Від мережі)"),
-        "Lid close action (On battery)" => Cow::Borrowed("Дія при закритті кришки (Від батареї)"),
-        "ACPI platform profile" => Cow::Borrowed("Профіль платформи ACPI"),
-        "Not exposed" => Cow::Borrowed("Недоступно"),
-        "Verified hwmon fan boost" => Cow::Borrowed("Перевірений форсаж вентиляторів hwmon"),
-        "Hard disk" => Cow::Borrowed("Жорсткий диск"),
-        "Display" => Cow::Borrowed("Дисплей"),
-        "Sleep " => Cow::Borrowed("Сон "),
-        "Power buttons and lid" => Cow::Borrowed("Кнопки живлення та кришка"),
-        "Cooling and fan profile" => Cow::Borrowed("Охолодження та профіль вентиляторів"),
-        "Battery" => Cow::Borrowed("Батарея"),
-        "Battery saver auto-threshold" => Cow::Borrowed("Автопоріг економії заряду"),
-        "Auto-switch to 60 Hz on battery" => Cow::Borrowed("Автоперехід на 60 Гц від батареї"),
-        "On" => Cow::Borrowed("Увімк."),
-        "Off" => Cow::Borrowed("Вимк."),
-        "auto" => Cow::Borrowed("Авто"),
-        "on" => Cow::Borrowed("Увімк."),
-        "off" => Cow::Borrowed("Вимк."),
-        "Restore plan defaults" => Cow::Borrowed("Відновити типові для схеми"),
-        "OK" => Cow::Borrowed("Гаразд"),
-        "Apply" => Cow::Borrowed("Застосувати"),
-        "Normal" => Cow::Borrowed("Звичайний"),
-        "Low / Silent" => Cow::Borrowed("Низький / Тихий"),
-        "High / Performance" => Cow::Borrowed("Високий / Продуктивність"),
-        "No Noise" => Cow::Borrowed("Без шуму"),
-        "Auto (follow power plan)" => Cow::Borrowed("Авто (за схемою живлення)"),
-        READ_ONLY_TEXT => Cow::Borrowed(
-            "Лише читання: «Електроживлення» відкрито з сесії автоматизації, тому нічого не змінено.",
-        ),
-        _ => Cow::Borrowed(s),
-    }
+    i18n::tr_dyn(s)
 }
 
 fn tr_plan_text(name: &str) -> Cow<'static, str> {
@@ -333,49 +101,36 @@ fn tr_time_text(minutes: i64) -> String {
     }
     let h = minutes / 60;
     let m = minutes % 60;
-    if crate::is_uk() {
-        if h > 0 && m > 0 {
-            let hw = crate::uk_plural(h, "година", "години", "годин");
-            let mw = crate::uk_plural(m, "хвилина", "хвилини", "хвилин");
-            return format!("{h} {hw} {m} {mw}");
-        }
-        if h > 0 {
-            let hw = crate::uk_plural(h, "година", "години", "годин");
-            return format!("{h} {hw}");
-        }
-        let mw = crate::uk_plural(m, "хвилина", "хвилини", "хвилин");
-        return format!("{m} {mw}");
-    }
     if h > 0 && m > 0 {
         return match (h, m) {
-            (1, 1) => crate::tr_tpl("1 hour 1 minute", "1 година 1 хвилина").to_string(),
-            (1, _) => crate::tr_tpl("1 hour {0} minutes", "1 година {0} хвилин")
+            (1, 1) => crate::tr_tpl("1 hour 1 minute").to_string(),
+            (1, _) => crate::tr_tpl("1 hour {0} minutes")
                 .replace("{0}", &m.to_string()),
-            (_, 1) => crate::tr_tpl("{0} hours 1 minute", "{0} годин 1 хвилина")
+            (_, 1) => crate::tr_tpl("{0} hours 1 minute")
                 .replace("{0}", &h.to_string()),
-            _ => crate::tr_tpl("{0} hours {1} minutes", "{0} годин {1} хвилин")
+            _ => crate::tr_tpl("{0} hours {1} minutes")
                 .replace("{0}", &h.to_string())
                 .replace("{1}", &m.to_string()),
         };
     }
     if h > 0 {
         return if h == 1 {
-            crate::tr_tpl("1 hour", "1 година").to_string()
+            crate::tr_tpl("1 hour").to_string()
         } else {
-            crate::tr_tpl("{0} hours", "{0} годин").replace("{0}", &h.to_string())
+            crate::tr_tpl("{0} hours").replace("{0}", &h.to_string())
         };
     }
     if m == 1 {
-        crate::tr_tpl("1 minute", "1 хвилина").to_string()
+        crate::tr_tpl("1 minute").to_string()
     } else {
-        crate::tr_tpl("{0} minutes", "{0} хвилин").replace("{0}", &m.to_string())
+        crate::tr_tpl("{0} minutes").replace("{0}", &m.to_string())
     }
 }
 
 fn tr_error_text<'a>(s: &'a str) -> Cow<'a, str> {
     if let Some(tail) = s.strip_prefix("Not saved: ") {
         return Cow::Owned(
-            crate::tr_tpl("Not saved: {0}", "Не збережено: {0}").replace("{0}", tail),
+            crate::tr_tpl("Not saved: {0}").replace("{0}", tail),
         );
     }
     tr_power(s)
@@ -383,13 +138,13 @@ fn tr_error_text<'a>(s: &'a str) -> Cow<'a, str> {
 
 fn tr_upower_state(s: &str) -> Cow<'_, str> {
     Cow::Borrowed(match s {
-        "charging" => crate::tr_tpl("charging", "заряджається"),
-        "discharging" => crate::tr_tpl("discharging", "розряджається"),
-        "empty" => crate::tr_tpl("empty", "розряджена"),
-        "fully charged" => crate::tr_tpl("fully charged", "повністю заряджена"),
-        "pending charge" => crate::tr_tpl("pending charge", "очікує заряджання"),
-        "pending discharge" => crate::tr_tpl("pending discharge", "очікує розряджання"),
-        "unknown" => crate::tr_tpl("unknown", "невідомо"),
+        "charging" => crate::tr_tpl("charging"),
+        "discharging" => crate::tr_tpl("discharging"),
+        "empty" => crate::tr_tpl("empty"),
+        "fully charged" => crate::tr_tpl("fully charged"),
+        "pending charge" => crate::tr_tpl("pending charge"),
+        "pending discharge" => crate::tr_tpl("pending discharge"),
+        "unknown" => crate::tr_tpl("unknown"),
         other => other,
     })
 }
@@ -2763,10 +2518,7 @@ fn render_quick_settings_card(
     let pill_lbl = tr_power("All timings \u{2192}");
     let ep_w = text.measure_width(&pill_lbl, 10.0, scale, FontRole::UiBold) + px(16.0, scale);
     let plan_tr = tr_plan_text(active_plan);
-    let header_title = crate::tr_tpl(
-        "Display, Sleep & Button Timings ({0})",
-        "Таймінги дисплея, сну й кнопок ({0})",
-    )
+    let header_title = crate::tr_tpl("Display, Sleep & Button Timings ({0})")
     .replace("{0}", &plan_tr);
     draw_section_header(
         surf,
@@ -3301,28 +3053,19 @@ fn build_honest_text(info: &PlansInfo, cooling: &CoolingState) -> (String, bool)
     let mut is_warn = false;
     if let Some(ref err) = info.error {
         parts.push(
-            crate::tr_tpl(
-                "power-profiles-daemon did not answer ({0}); plans still control display, sleep, lock screen, drive spindown, and cooling locally.",
-                "power-profiles-daemon не відповів ({0}); схеми все одно керують дисплеєм, сном, екраном блокування, зупинкою дисків та охолодженням локально.",
-            )
+            crate::tr_tpl("power-profiles-daemon did not answer ({0}); plans still control display, sleep, lock screen, drive spindown, and cooling locally.")
             .replace("{0}", err),
         );
         is_warn = true;
     } else if info.only_placeholder() {
         if !Path::new("/sys/devices/system/cpu/cpu0/cpufreq").is_dir() {
             parts.push(
-                crate::tr_tpl(
-                    "CPU clock speed stays at firmware speed on this PC (no CPU frequency driver; power-profiles-daemon uses its placeholder driver), while High performance and Maximum performance still control display, sleep, lock screen, drive spindown, and fan/cooling behavior cleanly.",
-                    "Частота CPU залишається на рівні прошивки на цьому ПК (немає драйвера частоти CPU; power-profiles-daemon використовує драйвер-заглушку), тоді як Висока та Максимальна продуктивність усе одно керують дисплеєм, сном, блокуванням і вентиляторами.",
-                )
+                crate::tr_tpl("CPU clock speed stays at firmware speed on this PC (no CPU frequency driver; power-profiles-daemon uses its placeholder driver), while High performance and Maximum performance still control display, sleep, lock screen, drive spindown, and fan/cooling behavior cleanly.")
                 .to_string(),
             );
         } else {
             parts.push(
-                crate::tr_tpl(
-                    "power-profiles-daemon uses its placeholder driver on this PC, so CPU clock speed stays at firmware speed while High performance and Maximum performance still control display, sleep, lock screen, drive spindown, and fan/cooling behavior cleanly.",
-                    "power-profiles-daemon використовує драйвер-заглушку на цьому ПК, тому частота CPU залишається на рівні прошивки, поки Висока та Максимальна продуктивність керують дисплеєм, сном, екраном блокування та охолодженням.",
-                )
+                crate::tr_tpl("power-profiles-daemon uses its placeholder driver on this PC, so CPU clock speed stays at firmware speed while High performance and Maximum performance still control display, sleep, lock screen, drive spindown, and fan/cooling behavior cleanly.")
                 .to_string(),
             );
         }
@@ -3340,19 +3083,13 @@ fn build_honest_text(info: &PlansInfo, cooling: &CoolingState) -> (String, bool)
             cooling.platform_profile.choices.join(", ")
         };
         parts.push(
-            crate::tr_tpl(
-                "Cooling profile: {0} (choices: {1}).",
-                "Профіль охолодження: {0} (варіанти: {1}).",
-            )
+            crate::tr_tpl("Cooling profile: {0} (choices: {1}).")
             .replace("{0}", &cur)
             .replace("{1}", &ch),
         );
     }
     parts.push(
-        crate::tr_tpl(
-            "Each power plan keeps its own display, sleep, lock screen, and drive spindown settings (plugged in and on battery).",
-            "Кожна схема живлення зберігає власні параметри дисплея, сну, блокування екрана й зупинки дисків (від мережі та від батареї).",
-        )
+        crate::tr_tpl("Each power plan keeps its own display, sleep, lock screen, and drive spindown settings (plugged in and on battery).")
         .to_string(),
     );
     (parts.join(" "), is_warn)
@@ -3422,7 +3159,7 @@ fn render_edit_page(
     let pal = st.pal;
     let t1 = scale.round().max(1.0) as i32;
     let plan_name = tr_plan_text(&st.edit_draft.plan);
-    let heading = crate::tr_tpl("Edit Plan Settings: {0}", "Зміна параметрів схеми: {0}")
+    let heading = crate::tr_tpl("Edit Plan Settings: {0}")
         .replace("{0}", &plan_name);
     let sub = tr_power(
         "Choose the display and sleep timeouts that you want this power plan to apply.",
@@ -3457,10 +3194,7 @@ fn render_edit_page(
     let sleep_warn = if !st.can_sleep {
         let can_val = power::can("suspend");
         Some(
-            crate::tr_tpl(
-                "This PC cannot sleep (logind CanSuspend = {0}).",
-                "Цей ПК не підтримує сплячий режим (logind CanSuspend = {0}).",
-            )
+            crate::tr_tpl("This PC cannot sleep (logind CanSuspend = {0}).")
             .replace("{0}", &can_val),
         )
     } else {
@@ -3696,30 +3430,18 @@ fn render_edit_page(
             let pct_s = bat.percent.map(|p| format!("{:.0}", p)).unwrap_or_else(|| "?".into());
             let st_raw = bat.state.as_deref().unwrap_or("unknown");
             let st_s = tr_upower_state(st_raw);
-            crate::tr_tpl(
-                "Battery now: {0}% ({1}).",
-                "Заряд батареї зараз: {0}% ({1}).",
-            )
+            crate::tr_tpl("Battery now: {0}% ({1}).")
             .replace("{0}", &pct_s)
             .replace("{1}", &st_s)
         } else {
-            crate::tr_tpl(
-                "No battery reported by UPower.",
-                "UPower не повідомляє про наявність батареї.",
-            )
+            crate::tr_tpl("No battery reported by UPower.")
             .to_string()
         };
         let saver_note = if offered_saver {
-            crate::tr_tpl(
-                "{0} Battery saver switches to the Power saver plan while on battery and back to the plan you had when you plug in.",
-                "{0} Економія заряду перемикає на схему «Енергозбереження» від батареї та повертає попередню схему після підключення до мережі.",
-            )
+            crate::tr_tpl("{0} Battery saver switches to the Power saver plan while on battery and back to the plan you had when you plug in.")
             .replace("{0}", &now_txt)
         } else {
-            crate::tr_tpl(
-                "{0} Battery saver is not available: power-profiles-daemon offers no Power saver plan.",
-                "{0} Економія заряду недоступна: power-profiles-daemon не надає профіль power-saver.",
-            )
+            crate::tr_tpl("{0} Battery saver is not available: power-profiles-daemon offers no Power saver plan.")
             .replace("{0}", &now_txt)
         };
         let note_lines = wrap_lines(text, &saver_note, inner_w, 11.5, scale, FontRole::UiRegular);
@@ -3855,10 +3577,7 @@ fn render_edit_page(
 
     // ---- Helpful Note & Quick Links Card
     let never_word = tr_power("Never");
-    let note = crate::tr_tpl(
-        "These times apply to the {0} plan (plugged in and on battery). The display turns off and the PC sleeps only after that much idle time without keyboard or mouse input; {1} keeps the screen and PC on.",
-        "Ці таймінги діють для схеми «{0}» (від мережі та від батареї). Дисплей вимикається, а ПК засинає лише після такого часу бездіяльності без руху миші чи натискань клавіш; «{1}» залишає екран і ПК увімкненими.",
-    )
+    let note = crate::tr_tpl("These times apply to the {0} plan (plugged in and on battery). The display turns off and the PC sleeps only after that much idle time without keyboard or mouse input; {1} keeps the screen and PC on.")
     .replace("{0}", &plan_name)
     .replace("{1}", &never_word);
     let note_lines = wrap_lines(text, &note, inner_w, 11.5, scale, FontRole::UiRegular);
@@ -4273,38 +3992,26 @@ fn render_buttons_page(
                 .map(|p| p.to_string())
                 .unwrap_or_else(|| "?".into());
             (
-                crate::tr_tpl(
-                    "Power Options handles the power button (handler pid {0}).",
-                    "«Електроживлення» обробляє кнопку живлення (PID обробника {0}).",
-                )
+                crate::tr_tpl("Power Options handles the power button (handler pid {0}).")
                 .replace("{0}", &pid),
                 pal.cp_ok,
                 false,
             )
         }
         Some(power::XFPM) => (
-            crate::tr_tpl(
-                "Another power manager currently handles the power button: these settings take effect once Power Options takes over.",
-                "Інший менеджер живлення зараз обробляє кнопку живлення: ці параметри запрацюють, щойно «Електроживлення» перехопить керування.",
-            )
+            crate::tr_tpl("Another power manager currently handles the power button: these settings take effect once Power Options takes over.")
             .to_string(),
             pal.cp_text,
             false,
         ),
         Some(other) => (
-            crate::tr_tpl(
-                "{0} holds the power button.",
-                "{0} утримує кнопку живлення.",
-            )
+            crate::tr_tpl("{0} holds the power button.")
             .replace("{0}", other),
             pal.cp_text,
             false,
         ),
         None => (
-            crate::tr_tpl(
-                "Nothing holds the power button: pressing it now switches the PC off at once (logind's own default).",
-                "Жоден процес не перехоплює кнопку живлення: її натискання зараз миттєво вимкне ПК (типова поведінка logind).",
-            )
+            crate::tr_tpl("Nothing holds the power button: pressing it now switches the PC off at once (logind's own default).")
             .to_string(),
             pal.cp_warn,
             true,
@@ -4756,14 +4463,10 @@ fn render_advanced_page(
                 FontRole::UiBold,
                 pal.cp_text,
             );
-            let cnt = if crate::is_uk() {
-                let n = g.items.len() as i64;
-                let unit = crate::uk_plural(n, "пункт", "пункти", "пунктів");
-                format!("{n} {unit}")
-            } else if g.items.len() == 1 {
-                crate::tr_tpl("1 item", "1 пункт").to_string()
+            let cnt = if g.items.len() == 1 {
+                crate::tr_tpl("1 item").to_string()
             } else {
-                crate::tr_tpl("{0} items", "{0} пунктів").replace("{0}", &g.items.len().to_string())
+                crate::tr_tpl("{0} items").replace("{0}", &g.items.len().to_string())
             };
             let cw = text.measure_width(&cnt, 10.5, scale, FontRole::UiRegular);
             text.draw_line_bgra(

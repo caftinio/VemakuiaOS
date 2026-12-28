@@ -1361,10 +1361,7 @@ fn show_list_edit_dialog(
                         .get(var_name)
                         .map(|v| v.split(':').filter(|p| !p.is_empty()).count())
                         .unwrap_or(0);
-                    let cell = if i18n::is_uk() {
-                        let noun = i18n::uk_plural(n, "тека", "теки", "тек");
-                        format!("{marker}   (система + вхід: {n} {noun})")
-                    } else if n == 1 {
+                    let cell = if n == 1 {
                         i18n::tr("{0}   (system + sign-in: 1 folder)").replace("{0}", &marker)
                     } else {
                         i18n::tr("{0}   (system + sign-in: {1} folders)")
@@ -3772,22 +3769,12 @@ pub fn show_performance_dialog(
 
                 cy += g2_h + spx(10, s);
                 let s_sum = &mit_state.summary;
-                let sum_line = if i18n::is_uk() {
-                    format!(
-                        "{} {} ({} пом'якшено, {} вразливі, {} не стосується)",
-                        s_sum.total,
-                        i18n::uk_plural(s_sum.total, "запис", "записи", "записів"),
-                        s_sum.mitigated,
-                        s_sum.vulnerable,
-                        s_sum.not_affected
-                    )
-                } else {
+                let sum_line =
                     i18n::tr("{0} entries ({1} mitigated, {2} vulnerable, {3} not affected)")
                         .replace("{0}", &s_sum.total.to_string())
                         .replace("{1}", &s_sum.mitigated.to_string())
                         .replace("{2}", &s_sum.vulnerable.to_string())
-                        .replace("{3}", &s_sum.not_affected.to_string())
-                };
+                        .replace("{3}", &s_sum.not_affected.to_string());
                 let rem_card_h = (pane.y + pane.h - cy).max(spx(110, s));
                 let in3 = draw_section_card(&mut dlg.surf, ctx.text, Rect::new(x, cy, pw, rem_card_h), i18n::tr("Kernel CPU Vulnerability Status"), Some(&sum_line), s, pal, true);
                 let vrows: Vec<TableRowData> = mit_state

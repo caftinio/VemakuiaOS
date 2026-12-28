@@ -216,10 +216,7 @@ pub fn guard_check() -> i32 {
         ));
         notify(
             "dialog-warning",
-            crate::tr_tpl(
-                "The power button handler stopped and could not be restarted: the power button now powers off at once. Run: thanksos-power --start",
-                "Обробник кнопки живлення зупинився, і його не вдалося перезапустити: тепер кнопка живлення одразу вимикає ПК. Виконайте: thanksos-power --start",
-            ),
+            crate::tr_tpl("The power button handler stopped and could not be restarted: the power button now powers off at once. Run: thanksos-power --start"),
             true,
         );
         return 1;
@@ -238,10 +235,7 @@ pub fn guard_check() -> i32 {
             guard_log("handler not holding the power key: started xfce4-power-manager");
             notify(
                 "system-shutdown",
-                crate::tr_tpl(
-                    "The power button handler stopped. The fallback power manager handles the power button again.",
-                    "Обробник кнопки живлення зупинився. Кнопку живлення знову обробляє резервний менеджер живлення.",
-                ),
+                crate::tr_tpl("The power button handler stopped. The fallback power manager handles the power button again."),
                 false,
             );
             0
@@ -259,10 +253,7 @@ pub fn guard_check() -> i32 {
             ));
             notify(
                 "dialog-warning",
-                crate::tr_tpl(
-                    "The power button handler stopped and the fallback power manager could not be started: the power button now powers off at once. Run: thanksos-power --start",
-                    "Обробник кнопки живлення зупинився, а резервний менеджер живлення не вдалося запустити: тепер кнопка живлення одразу вимикає ПК. Виконайте: thanksos-power --start",
-                ),
+                crate::tr_tpl("The power button handler stopped and the fallback power manager could not be started: the power button now powers off at once. Run: thanksos-power --start"),
                 true,
             );
             1

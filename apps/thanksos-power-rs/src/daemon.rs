@@ -50,7 +50,6 @@ const LOCK_POLL_STEP: Duration = Duration::from_millis(25);
 const LID_RETRY_INTERVAL: Duration = Duration::from_secs(12);
 const LID_RETRY_MAX: u32 = 5;
 const CRITICAL_BATTERY_FALLBACK_PCT: f64 = 2.0;
-const HIBERNATE_LID_FAILED_UK: &str = "Не вдалося перевести ПК у режим гібернації під час закриття кришки ({0}). Дисплей вимкнено; спробуємо ще раз.";
 const BUS_RETRY_MIN: Duration = Duration::from_millis(500);
 const BUS_RETRY_MAX: Duration = Duration::from_secs(30);
 const X_RETRY_MIN: Duration = Duration::from_millis(250);
@@ -1190,18 +1189,12 @@ impl Handler {
             let _ = thanksos_common_rs::i18n::reload_active_locale();
             if w == "low" && !matches!(was, "critical" | "action") {
                 self.warned.push("low".into());
-                let msg = crate::tr_tpl(
-                    "Battery low: {0} % left. Plug in your PC.",
-                    "Низький заряд батареї: залишилося {0} %. Підключіть ПК до мережі.",
-                )
+                let msg = crate::tr_tpl("Battery low: {0} % left. Plug in your PC.")
                 .replace("{0}", &pct.to_string());
                 notify("battery-low", &msg, false);
             } else if matches!(w, "critical" | "action") && !matches!(was, "critical" | "action") {
                 self.warned.push("critical".into());
-                let msg = crate::tr_tpl(
-                    "Battery very low: {0} % left. Plug in now or your PC will sleep or shut down soon.",
-                    "Критично низький заряд батареї: залишилося {0} %. Підключіть живлення зараз, інакше ПК незабаром перейде в режим сну або вимкнеться.",
-                )
+                let msg = crate::tr_tpl("Battery very low: {0} % left. Plug in now or your PC will sleep or shut down soon.")
                 .replace("{0}", &pct.to_string());
                 notify("battery-empty", &msg, true);
             }
@@ -1302,21 +1295,9 @@ impl Handler {
                         if !is_retry {
                             let _ = thanksos_common_rs::i18n::reload_active_locale();
                             let msg = if action == "hibernate" {
-                                // The shared catalog's Ukrainian row says "sleep" here; the
-                                // hibernate wording is pinned for Ukrainian.
-                                if crate::is_uk() {
-                                    HIBERNATE_LID_FAILED_UK
-                                } else {
-                                    crate::tr_tpl(
-                                        "Could not put the PC to hibernate when closing the lid ({0}). Turned the display off and will retry.",
-                                        HIBERNATE_LID_FAILED_UK,
-                                    )
-                                }
+                                crate::tr_tpl("Could not put the PC to hibernate when closing the lid ({0}). Turned the display off and will retry.")
                             } else {
-                                crate::tr_tpl(
-                                    "Could not put the PC to sleep when closing the lid ({0}). Turned the display off and will retry.",
-                                    "Не вдалося перевести ПК у режим сну під час закриття кришки ({0}). Дисплей вимкнено; спробуємо ще раз.",
-                                )
+                                crate::tr_tpl("Could not put the PC to sleep when closing the lid ({0}). Turned the display off and will retry.")
                             }
                             .replace("{0}", &r.1);
                             notify("dialog-warning", &msg, true);
@@ -1406,10 +1387,7 @@ impl Handler {
             }
             let _ = thanksos_common_rs::i18n::reload_active_locale();
             let pct_i = pct.round() as i64;
-            let msg = crate::tr_tpl(
-                "Battery saver is on: battery at {0} %. It turns off when you plug in.",
-                "Режим енергозбереження увімкнено: заряд батареї {0} %. Він вимкнеться після підключення живлення.",
-            )
+            let msg = crate::tr_tpl("Battery saver is on: battery at {0} %. It turns off when you plug in.")
             .replace("{0}", &pct_i.to_string());
             notify("battery-caution", &msg, false);
         } else if !self.on_battery() {

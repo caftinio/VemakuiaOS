@@ -849,11 +849,11 @@ impl AdvView {
             ),
             (AdvNode::Inbound, i18n::tr("Inbound Rules"), "inbound", Some(in_count)),
             (AdvNode::Outbound, i18n::tr("Outbound Rules"), "outbound", Some(out_count)),
-            (AdvNode::AppAccess, tr_tpl("App Network Access", "Доступ програм до мережі"), "app_generic", None),
+            (AdvNode::AppAccess, tr_tpl("App Network Access"), "app_generic", None),
             (AdvNode::Monitoring, i18n::tr("Monitoring"), "activity", None),
             (AdvNode::MonitorFw, i18n::tr("Active Rules"), "wall", None),
-            (AdvNode::Live, tr_tpl("Live Connections", "Активні з'єднання"), "host", None),
-            (AdvNode::Blocked, tr_tpl("Blocked Activity", "Заблокована активність"), "close_conn", None),
+            (AdvNode::Live, tr_tpl("Live Connections"), "host", None),
+            (AdvNode::Blocked, tr_tpl("Blocked Activity"), "close_conn", None),
         ];
 
         let footer_h = px(62, scale);
@@ -1070,9 +1070,9 @@ impl AdvView {
             AdvNode::Outbound => format!("{}{}", i18n::tr("Outbound Rules"), self.filter_suffix_ui(settings)),
             AdvNode::Monitoring => i18n::tr("Monitoring & Logs").to_string(),
             AdvNode::MonitorFw => i18n::tr("Active Firewall Rules").to_string(),
-            AdvNode::AppAccess => tr_tpl("App Network Access", "Доступ програм до мережі").to_string(),
-            AdvNode::Live => tr_tpl("Live Connections", "Активні з'єднання").to_string(),
-            AdvNode::Blocked => tr_tpl("Blocked Activity", "Заблокована активність").to_string(),
+            AdvNode::AppAccess => tr_tpl("App Network Access").to_string(),
+            AdvNode::Live => tr_tpl("Live Connections").to_string(),
+            AdvNode::Blocked => tr_tpl("Blocked Activity").to_string(),
         };
         let dir_badge: Option<(&str, Rgb)> = match self.node {
             AdvNode::Inbound => Some((i18n::tr("Inbound"), pal.tok.accent)),
@@ -1463,7 +1463,7 @@ impl AdvView {
                 FontRole::UiRegular, pal.tok.muted, false,
             );
             cy += ih + px(12, scale);
-            let lbl = crate::tr_tpl("Inspect Raw Ruleset", "Переглянути необроблений набір правил");
+            let lbl = crate::tr_tpl("Inspect Raw Ruleset");
             let bw = button_width(text, lbl, true, scale);
             let r = UiRect::new(inner_x, cy, bw, btn_h);
             let hov = r.intersect(ov_clip).contains(self.hover_x, self.hover_y);

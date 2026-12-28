@@ -435,12 +435,8 @@ fn classify_usb_tether(iface_path: &Path) -> Option<UsbNetKind> {
     }
 }
 
-fn tr_usb_net_label(en: &'static str, uk: &'static str) -> String {
-    if i18n::active_locale() == "uk" {
-        uk.to_string()
-    } else {
-        en.to_string()
-    }
+fn tr_usb_net_label(en: &'static str, _uk: &'static str) -> String {
+    en.to_string()
 }
 
 impl NetworkState {

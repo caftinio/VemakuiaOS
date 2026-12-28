@@ -354,7 +354,7 @@ pub fn region_summary_for(
         "ja" | "ko" | "zh-Hans" | "zh-Hant" | "hu" | "lt" | "eu" | "sv" => {
             ("YYYY-MM-DD", "2026-12-06")
         }
-        "uk" | "de" | "pl" | "cs" | "sk" | "hr" | "sr-Latn" | "sl" | "fi" | "no" | "et"
+        "de" | "pl" | "cs" | "sk" | "hr" | "sr-Latn" | "sl" | "fi" | "no" | "et"
         | "lv" | "bg" | "tr" | "ro" | "ka" | "hy" | "az" | "kk" | "uz" => {
             ("DD.MM.YYYY", "06.12.2026")
         }
@@ -368,7 +368,7 @@ pub fn region_summary_for(
         _ => (default_fmt, default_example),
     };
     let number_example = match meta.code {
-        "uk" | "fr" | "pl" | "cs" | "sk" | "fi" | "sv" | "no" | "et" | "lv" | "lt" | "hu"
+        "fr" | "pl" | "cs" | "sk" | "fi" | "sv" | "no" | "et" | "lv" | "lt" | "hu"
         | "bg" | "az" | "kk" | "uz" => "1 234 567,89",
         "de" | "es" | "it" | "pt" | "pt-BR" | "nl" | "da" | "el" | "tr" | "ro" | "hr"
         | "sr-Latn" | "sl" | "id" | "vi" | "ca" | "eu" | "ka" | "hy" => "1.234.567,89",

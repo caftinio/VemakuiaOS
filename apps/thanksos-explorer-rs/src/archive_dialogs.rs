@@ -30,18 +30,14 @@ const PW_CAP: usize = 1024;
 /// Physical `(x, y, w, h)` as the dialog helpers take it.
 pub(crate) type R = (i32, i32, i32, i32);
 
-/// English or Ukrainian, following the active locale.
-pub(crate) fn tl(en: &'static str, uk: &'static str) -> &'static str {
-    tl_in(i18n::current_locale(), en, uk)
+/// A UI label in `loc`.
+fn tl_in(loc: &str, en: &'static str) -> &'static str {
+    i18n::tr_locale(loc, en)
 }
 
-/// English or Ukrainian for `loc`.
-fn tl_in(loc: &str, en: &'static str, uk: &'static str) -> &'static str {
-    if loc == "uk" {
-        uk
-    } else {
-        en
-    }
+/// A UI label in the active language.
+pub(crate) fn tl(en: &'static str) -> &'static str {
+    i18n::tr(en)
 }
 
 fn sr(lx: f32, ly: f32, lw: f32, lh: f32, s: f32) -> R {
@@ -64,21 +60,21 @@ const LEVELS: [Level; 6] = [Level::Store, Level::Fastest, Level::Fast, Level::No
 
 fn level_label(l: Level, loc: &str) -> &'static str {
     match l {
-        Level::Store => tl_in(loc, "Store", "Без стиснення"),
-        Level::Fastest => tl_in(loc, "Fastest", "Найшвидше"),
-        Level::Fast => tl_in(loc, "Fast", "Швидко"),
-        Level::Normal => tl_in(loc, "Normal", "Звичайне"),
-        Level::Maximum => tl_in(loc, "Maximum", "Максимальне"),
-        Level::Ultra => tl_in(loc, "Ultra", "Ультра"),
+        Level::Store => tl_in(loc, "Store"),
+        Level::Fastest => tl_in(loc, "Fastest"),
+        Level::Fast => tl_in(loc, "Fast"),
+        Level::Normal => tl_in(loc, "Normal"),
+        Level::Maximum => tl_in(loc, "Maximum"),
+        Level::Ultra => tl_in(loc, "Ultra"),
     }
 }
 
 /// `0` = "Auto (N)", anything else is that many threads.
 fn thread_label_in(loc: &str, choice: usize, auto: usize, game_running: bool) -> String {
-    let auto_word = tl_in(loc, "Auto", "Авто");
+    let auto_word = tl_in(loc, "Auto");
     match (choice, game_running) {
         (0, false) => format!("{auto_word} ({auto})"),
-        (0, true) => format!("{auto_word} ({auto}, {})", tl_in(loc, "game running: background cores only", "запущено гру: лише фонові ядра")),
+        (0, true) => format!("{auto_word} ({auto}, {})", tl_in(loc, "game running: background cores only")),
         (n, _) => n.to_string(),
     }
 }
@@ -116,9 +112,9 @@ pub(crate) enum CompressProblem {
 impl CompressProblem {
     fn message(self, loc: &str) -> &'static str {
         match self {
-            Self::EmptyName => tl_in(loc, "Type a name for the archive.", "Введіть назву архіву."),
-            Self::BadName => tl_in(loc, "A name cannot contain / or be . or ..", "Назва не може містити / або бути . чи .."),
-            Self::Mismatch => tl_in(loc, "The passwords do not match.", "Паролі не збігаються."),
+            Self::EmptyName => tl_in(loc, "Type a name for the archive."),
+            Self::BadName => tl_in(loc, "A name cannot contain / or be . or .."),
+            Self::Mismatch => tl_in(loc, "The passwords do not match."),
         }
     }
 }
@@ -460,21 +456,21 @@ fn compress_labels() -> CompressLabels {
 fn compress_labels_in(loc: &'static str) -> CompressLabels {
     CompressLabels {
         loc,
-        name: tl_in(loc, "Archive name:", "Назва архіву:"),
+        name: tl_in(loc, "Archive name:"),
         ok: i18n::tr_locale(loc, "OK"),
         cancel: i18n::tr_locale(loc, "Cancel"),
         rows: [
             i18n::tr_locale(loc, "Format"),
-            tl_in(loc, "Level", "Рівень"),
+            tl_in(loc, "Level"),
             i18n::tr_locale(loc, "Threads"),
             i18n::tr_locale(loc, "Password"),
-            tl_in(loc, "Repeat", "Повторіть"),
+            tl_in(loc, "Repeat"),
         ],
-        no_password: tl_in(loc, "Only zip and 7z take a password", "Пароль лише для zip і 7z"),
+        no_password: tl_in(loc, "Only zip and 7z take a password"),
         checks: [
-            tl_in(loc, "Encrypt file names", "Шифрувати назви файлів"),
-            tl_in(loc, "Store symbolic links as links", "Зберігати символьні посилання як посилання"),
-            tl_in(loc, "Stay on this drive", "Не виходити за межі цього диска"),
+            tl_in(loc, "Encrypt file names"),
+            tl_in(loc, "Store symbolic links as links"),
+            tl_in(loc, "Stay on this drive"),
         ],
     }
 }
@@ -609,7 +605,7 @@ pub fn show_compress_dialog(
     game_running: bool,
     repaint_parent: &mut dyn FnMut(),
 ) -> Option<CompressChoice> {
-    let title = tl("Compress", "Стиснути");
+    let title = tl("Compress");
     let Ok(mut dlg) = ModalWin::open(conn, screen_num, parent, title, C_W as i32, C_H as i32, scale) else {
         return None;
     };
@@ -829,9 +825,9 @@ fn budget_text() -> BudgetText {
 
 fn budget_text_in(loc: &str) -> BudgetText {
     BudgetText {
-        title: tl_in(loc, "This archive may be a zip bomb", "Цей архів може бути zip-бомбою"),
-        understand: tl_in(loc, "I understand", "Я розумію"),
-        extract: tl_in(loc, "Extract anyway", "Усе одно видобути"),
+        title: tl_in(loc, "This archive may be a zip bomb"),
+        understand: tl_in(loc, "I understand"),
+        extract: tl_in(loc, "Extract anyway"),
         cancel: i18n::tr_locale(loc, "Cancel"),
     }
 }
@@ -906,7 +902,7 @@ pub fn show_archive_budget_warning(
         button_w_log(text, words.extract, 96.0, scale),
         button_w_log(text, words.cancel, 88.0, scale),
     );
-    let title = format!("{} — {archive_name}", tl("Warning", "Попередження"));
+    let title = format!("{} — {archive_name}", tl("Warning"));
     let Ok(mut dlg) = ModalWin::open(conn, screen_num, parent, &title, lay.w_log as i32, lay.h_log.ceil() as i32, scale) else {
         return false;
     };
@@ -1001,8 +997,8 @@ const P_H: f32 = 164.0;
 /// The prompt line and the "wrong password" line.
 fn password_texts_in(loc: &str) -> [&'static str; 2] {
     [
-        tl_in(loc, "This archive is protected with a password:", "Цей архів захищено паролем:"),
-        tl_in(loc, "The password is wrong. Try again.", "Пароль неправильний. Спробуйте ще раз."),
+        tl_in(loc, "This archive is protected with a password:"),
+        tl_in(loc, "The password is wrong. Try again."),
     ]
 }
 

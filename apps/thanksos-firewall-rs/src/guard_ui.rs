@@ -241,7 +241,7 @@ impl FirewallApp {
             GuardHit::Search => self.adv_view.search_focused = true,
             GuardHit::Undo => self.handle_guard_action("ag_undo"),
             GuardHit::Confirm(generation) => {
-                let title = tr_tpl("Keep these changes?", "Зберегти ці зміни?").to_string();
+                let title = tr_tpl("Keep these changes?").to_string();
                 self.dispatch_change(title, None, None, move |c| c.confirm_generation(generation).map(|()| None));
             }
             GuardHit::Toolbar(key) => self.handle_guard_action(&key),
@@ -250,7 +250,6 @@ impl FirewallApp {
 
     /// One-click allow / block / default, with the warnings the helper knows about.
     fn apply_verdict(&mut self, program: &str, verdict: &str) {
-        let uk = i18n::current_locale() == "uk";
         let name = Self::display_of(program);
         if verdict == "block" {
             let info: Value = self
@@ -259,18 +258,18 @@ impl FirewallApp {
                 .ok()
                 .and_then(|t| serde_json::from_str(&t).ok())
                 .unwrap_or(Value::Null);
-            let (critical, interp) = live::identify_warnings(&info, uk);
+            let (critical, interp) = live::identify_warnings(&info);
             if let Some(w) = critical.or(interp) {
-                let heading = format!("{} {name}?", tr_tpl("Block", "Заблокувати"));
-                if !self.confirm(i18n::tr("THANKSOS Firewall"), &heading, &w, tr_tpl("Block app", "Заблокувати програму"), true) {
+                let heading = format!("{} {name}?", tr_tpl("Block"));
+                if !self.confirm(i18n::tr("THANKSOS Firewall"), &heading, &w, tr_tpl("Block app"), true) {
                     return;
                 }
             }
         }
         let title = match verdict {
-            "block" => format!("{} {name}", tr_tpl("Blocked", "Заблоковано")),
-            "allow" => format!("{} {name}", tr_tpl("Allowed", "Дозволено")),
-            _ => format!("{} {name}", tr_tpl("Default rule for", "Типове правило для")),
+            "block" => format!("{} {name}", tr_tpl("Blocked")),
+            "allow" => format!("{} {name}", tr_tpl("Allowed")),
+            _ => format!("{} {name}", tr_tpl("Default rule for")),
         };
         let (p, v) = (program.to_string(), verdict.to_string());
         self.dispatch_guard_change(title, UndoBar::Show, move |c| c.set_app_verdict(&p, &v, &json!({})).map(|_| None));
@@ -295,44 +294,44 @@ impl FirewallApp {
 
     fn guard_properties(&mut self) {
         let mut lines: Vec<String> = Vec::new();
-        let label = |en: &'static str, uk: &'static str| tr_tpl(en, uk);
+        let label = |en: &'static str| tr_tpl(en);
         let p = live::printable;
         match self.adv_view.node {
             AdvNode::Live => {
                 let key = self.adv_view.guard.selected_live.clone().unwrap_or_default();
                 if let Some(c) = self.live.conns.get(&key) {
                     let host = self.live.hosts.get(&c.remote).cloned().unwrap_or_default();
-                    lines.push(format!("{}: {} (PID {})", label("Process", "Процес"), p(&c.display()), c.pid));
-                    lines.push(format!("{}: {}", label("User", "Користувач"), p(&live::LiveState::user_name(c.uid))));
-                    lines.push(format!("{}: {} {}:{} \u{2192} {}:{}", label("Connection", "З'єднання"), p(&c.proto), p(&c.local), c.lport, p(&c.remote), c.rport));
+                    lines.push(format!("{}: {} (PID {})", label("Process"), p(&c.display()), c.pid));
+                    lines.push(format!("{}: {}", label("User"), p(&live::LiveState::user_name(c.uid))));
+                    lines.push(format!("{}: {} {}:{} \u{2192} {}:{}", label("Connection"), p(&c.proto), p(&c.local), c.lport, p(&c.remote), c.rport));
                     if !host.is_empty() {
-                        lines.push(format!("{}: {}", label("Remote host", "Віддалений вузол"), p(&host)));
+                        lines.push(format!("{}: {}", label("Remote host"), p(&host)));
                     }
-                    lines.push(format!("{}: {}", label("State", "Стан"), p(&crate::ui_live::state_text(&c.state))));
-                    lines.push(format!("{}: {}", label("Verdict", "Рішення"), crate::ui_live::verdict_text(&c.verdict)));
-                    lines.push(format!("{}: {}", label("Path", "Шлях"), p(&c.path)));
+                    lines.push(format!("{}: {}", label("State"), p(&crate::ui_live::state_text(&c.state))));
+                    lines.push(format!("{}: {}", label("Verdict"), crate::ui_live::verdict_text(&c.verdict)));
+                    lines.push(format!("{}: {}", label("Path"), p(&c.path)));
                     if !c.exact {
-                        lines.push(label("Owner found from open files (socket older than App Guard).", "Власника знайдено за відкритими файлами (сокет старший за App Guard).").into());
+                        lines.push(label("Owner found from open files (socket older than App Guard).").into());
                     }
                 } else if let Some(path) = self.selected_program() {
-                    lines.push(format!("{}: {}", label("Path", "Шлях"), p(&path)));
+                    lines.push(format!("{}: {}", label("Path"), p(&path)));
                 }
             }
             _ => {
                 if let Some(r) = self.adv_view.guard.selected_rule.as_ref().and_then(|id| self.live.rules.iter().find(|r| &r.id == id)) {
-                    lines.push(format!("{}: {}", label("Rule", "Правило"), p(&r.name)));
-                    lines.push(format!("{}: {}", label("Path", "Шлях"), p(&r.program)));
-                    lines.push(format!("{}: {}", label("Match", "Відповідність"), crate::ui_apps_guard::match_text(&r.matcher)));
-                    lines.push(format!("{}: {}", label("Identity", "Ідентичність"), crate::ui_apps_guard::health_text(&r.health)));
-                    lines.push(format!("{}: {}", label("Blocked attempts", "Заблоковані спроби"), r.blocked));
+                    lines.push(format!("{}: {}", label("Rule"), p(&r.name)));
+                    lines.push(format!("{}: {}", label("Path"), p(&r.program)));
+                    lines.push(format!("{}: {}", label("Match"), crate::ui_apps_guard::match_text(&r.matcher)));
+                    lines.push(format!("{}: {}", label("Identity"), crate::ui_apps_guard::health_text(&r.health)));
+                    lines.push(format!("{}: {}", label("Blocked attempts"), r.blocked));
                     if r.loopback {
-                        lines.push(label("Also enforced on this PC (loopback).", "Діє також на цьому ПК (loopback).").into());
+                        lines.push(label("Also enforced on this PC (loopback).").into());
                     }
                 }
             }
         }
         if !lines.is_empty() {
-            self.show_alert(tr_tpl("Properties", "Властивості"), &lines.join("\n"), "info");
+            self.show_alert(tr_tpl("Properties"), &lines.join("\n"), "info");
         }
     }
 
@@ -356,7 +355,7 @@ impl FirewallApp {
             "ag_remove" => {
                 if let Some(id) = self.adv_view.guard.selected_rule.clone() {
                     let name = self.live.rules.iter().find(|r| r.id == id).map(|r| r.name.clone()).unwrap_or_default();
-                    let title = format!("{} {name}", tr_tpl("Removed", "Видалено"));
+                    let title = format!("{} {name}", tr_tpl("Removed"));
                     // Started (not refused): the row goes away with the next read.
                     if self.dispatch_guard_change(title, UndoBar::Show, move |c| c.delete_rules(&[id]).map(|()| None)) {
                         self.adv_view.guard.selected_rule = None;
@@ -378,7 +377,7 @@ impl FirewallApp {
                         format!("{} {}", c.proto, c.rport),
                     )
                 };
-                let title = format!("{} {name} \u{2192} {what}", tr_tpl("Blocked", "Заблоковано"));
+                let title = format!("{} {name} \u{2192} {what}", tr_tpl("Blocked"));
                 let path = c.path.clone();
                 self.dispatch_guard_change(title, UndoBar::Show, move |cl| cl.add_app_net_rule(&path, &fields).map(|_| None));
             }
@@ -391,11 +390,11 @@ impl FirewallApp {
                 if socks.is_empty() {
                     return;
                 }
-                let title = tr_tpl("Close connection", "Розірвати з'єднання").to_string();
+                let title = tr_tpl("Close connection").to_string();
                 self.dispatch_change(title, None, None, move |c| c.close_connections(&socks).map(|_| None));
             }
             "ag_undo" => {
-                let title = tr_tpl("Undo last change", "Скасувати останню зміну").to_string();
+                let title = tr_tpl("Undo last change").to_string();
                 self.dispatch_guard_change(title, UndoBar::Clear, |c| c.undo_app_guard().map(|_| None));
             }
             "ag_add" => {
@@ -403,15 +402,13 @@ impl FirewallApp {
                 let verdict = if self.live.status.mode == "deny" { "allow" } else { "block" };
                 let name = Self::display_of(&path);
                 let heading = if verdict == "block" {
-                    format!("{} {name}?", tr_tpl("Block internet access for", "Заборонити доступ до інтернету для"))
+                    format!("{} {name}?", tr_tpl("Block internet access for"))
                 } else {
-                    format!("{} {name}?", tr_tpl("Allow internet access for", "Дозволити доступ до інтернету для"))
+                    format!("{} {name}?", tr_tpl("Allow internet access for"))
                 };
                 let body = tr_tpl(
-                    "The rule applies to this program file on every network. Connections to this PC itself stay open.",
-                    "Правило діє для цього файлу програми в усіх мережах. З'єднання з самим цим ПК лишаються відкритими.",
-                );
-                if self.confirm(i18n::tr("THANKSOS Firewall"), &heading, body, tr_tpl("Add app", "Додати програму"), false) {
+                    "The rule applies to this program file on every network. Connections to this PC itself stay open.");
+                if self.confirm(i18n::tr("THANKSOS Firewall"), &heading, body, tr_tpl("Add app"), false) {
                     self.apply_verdict(&path, verdict);
                 }
             }
@@ -459,7 +456,7 @@ impl FirewallApp {
         if fields.get("action").and_then(|a| a.as_str()) == Some("limit") {
             fields.insert("action".into(), json!("deny"));
         }
-        let title = format!("{} {}", tr_tpl("Host rule for", "Правило вузла для"), Self::display_of(&program));
+        let title = format!("{} {}", tr_tpl("Host rule for"), Self::display_of(&program));
         let v = Value::Object(fields);
         self.dispatch_change(title, None, None, move |c| c.add_app_net_rule(&program, &v).map(|_| None));
     }
@@ -497,24 +494,20 @@ impl FirewallApp {
             let body = format!(
                 "{}{list}",
                 tr_tpl(
-                    "Every app without an Allow rule loses the internet. The resolver, network, time and update programs start in a System group you can change. If you do not confirm within 30 seconds, the change is undone.",
-                    "Кожна програма без правила «Дозволити» втратить інтернет. Програми пошуку імен, мережі, часу й оновлень одразу отримують групу «Система», яку можна змінити. Якщо не підтвердити за 30 секунд, зміну буде скасовано.",
-                )
+                    "Every app without an Allow rule loses the internet. The resolver, network, time and update programs start in a System group you can change. If you do not confirm within 30 seconds, the change is undone.")
             );
-            if !self.confirm(i18n::tr("THANKSOS Firewall"), tr_tpl("Turn on deny by default?", "Увімкнути «типово заборонено»?"), &body, tr_tpl("Turn on", "Увімкнути"), true) {
+            if !self.confirm(i18n::tr("THANKSOS Firewall"), tr_tpl("Turn on deny by default?"), &body, tr_tpl("Turn on"), true) {
                 return;
             }
         }
         if changes.get("enabled").and_then(|m| m.as_bool()) == Some(false) {
             let body = tr_tpl(
-                "Every app rule stops working and blocked apps get the internet back. If you do not confirm within 30 seconds, the change is undone.",
-                "Усі правила програм перестануть діяти, і заблоковані програми знову отримають інтернет. Якщо не підтвердити за 30 секунд, зміну буде скасовано.",
-            );
-            if !self.confirm(i18n::tr("THANKSOS Firewall"), tr_tpl("Turn App Guard off?", "Вимкнути App Guard?"), body, tr_tpl("Turn off", "Вимкнути"), true) {
+                "Every app rule stops working and blocked apps get the internet back. If you do not confirm within 30 seconds, the change is undone.");
+            if !self.confirm(i18n::tr("THANKSOS Firewall"), tr_tpl("Turn App Guard off?"), body, tr_tpl("Turn off"), true) {
                 return;
             }
         }
-        let title = tr_tpl("App Guard options", "Параметри App Guard").to_string();
+        let title = tr_tpl("App Guard options").to_string();
         self.dispatch_change(title, None, None, move |c| c.set_app_guard_options(&changes).map(|_| None));
     }
 }

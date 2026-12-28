@@ -3818,14 +3818,14 @@ fn render_custom_widget(
                     FontRoleKey::Ui,
                     "font_ui",
                     crate::l10n::tr_for(loc, "System UI font"),
-                    "The quick brown fox jumps over the lazy dog. Швидка бура лисиця. 0123456789",
+                    "The quick brown fox jumps over the lazy dog. 0123456789",
                     FontRole::UiRegular,
                 ),
                 (
                     FontRoleKey::Mono,
                     "font_mono",
                     crate::l10n::tr_for(loc, "Monospace font"),
-                    "fn main() { let x = 0O1lI; } // Привіт, ґ є і ї {}[]()",
+                    "fn main() { let x = 0O1lI; } // {}[]()",
                     FontRole::Mono,
                 ),
             ];

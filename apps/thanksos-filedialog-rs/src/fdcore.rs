@@ -471,12 +471,6 @@ pub fn sanitize_accept_label(raw: &str, mode: DialogMode) -> String {
         "quit",
         "decline",
         "back",
-        "скасувати",
-        "закрити",
-        "ні",
-        "відхилити",
-        "вийти",
-        "назад",
     ];
     if DECEPTIVE
         .iter()

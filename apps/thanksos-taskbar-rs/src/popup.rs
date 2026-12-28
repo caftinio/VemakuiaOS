@@ -4278,27 +4278,12 @@ fn format_selected_day_heading(ymd: (i32, i32, i32), now_year: i32) -> String {
     long_date_in(i18n::current_locale(), ymd, ymd.0 != now_year)
 }
 
-/// Ukrainian month names in the genitive, the form used after a day number ("10 грудня").
-const UK_MONTHS_GENITIVE: [&str; 12] = [
-    "січня", "лютого", "березня", "квітня", "травня", "червня", "липня", "серпня", "вересня", "жовтня",
-    "листопада", "грудня",
-];
-
 /// Weekday and date in `locale`: English `Thursday, December 10, 2026`; Ukrainian
 /// `четвер, 10 грудня 2026 р.` (weekday in lower case, month in the genitive). The year is
 /// left out when `show_year` is false.
 fn long_date_in(locale: &str, (y, m, d): (i32, i32, i32), show_year: bool) -> String {
     const WEEKDAYS: [&str; 7] = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"];
     let wd = i18n::tr_locale(locale, WEEKDAYS[usize::from(weekday_mon0(y, m, d)).min(6)]);
-    if i18n::resolve_locale(locale).code == "uk" {
-        let month = UK_MONTHS_GENITIVE[(m.clamp(1, 12) - 1) as usize];
-        let wd = wd.to_lowercase();
-        return if show_year {
-            format!("{wd}, {d} {month} {y} р.")
-        } else {
-            format!("{wd}, {d} {month}")
-        };
-    }
     let month = i18n::tr_locale(locale, MONTHS_EN[(m.clamp(1, 12) - 1) as usize]);
     if show_year {
         format!("{wd}, {month} {d}, {y}")
@@ -4412,12 +4397,8 @@ const MAX_APP_ROWS: usize = 5;
 const MAX_REC_ROWS: usize = 3;
 
 /// App-local EN/УКР text of the mixer's own labels.
-fn tl(en: &'static str, uk: &'static str) -> &'static str {
-    if i18n::active_locale() == "uk" {
-        uk
-    } else {
-        en
-    }
+fn tl(en: &'static str, _uk: &'static str) -> &'static str {
+    en
 }
 
 /// Live / Muted badge around its text: left pad, dot, gap, right pad (25), the two pixels the

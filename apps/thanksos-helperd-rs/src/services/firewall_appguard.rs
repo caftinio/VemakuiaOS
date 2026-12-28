@@ -665,8 +665,8 @@ impl Firewall {
             "exists": ident.is_ok(),
             "keys": ident.as_ref().map(|k| vec![json!({"dev": k.dev, "ino": k.ino, "gen": k.gen})]).unwrap_or_default(),
             "untouchable": self.untouchable_target(path, "exe"),
-            "critical": critical.map(|c| json!({"what": c.what, "en": c.en, "uk": c.uk})),
-            "interpreter": interp.map(|i| json!({"kind": i.kind, "en": i.en, "uk": i.uk})),
+            "critical": critical.map(|c| json!({"what": c.what, "en": c.en})),
+            "interpreter": interp.map(|i| json!({"kind": i.kind, "en": i.en})),
         }))
     }
 

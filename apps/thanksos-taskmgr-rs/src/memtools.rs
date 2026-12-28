@@ -65,169 +65,119 @@ pub enum Str {
 }
 
 /// `(key, English, Ukrainian)`.
-const STRINGS: &[(Str, &str, &str)] = &[
-    (Str::FreeRam, "Free RAM", "Звільнити RAM"),
-    (Str::Freeing, "Freeing…", "Звільнення…"),
+const STRINGS: &[(Str, &str)] = &[
+    (Str::FreeRam, "Free RAM"),
+    (Str::Freeing, "Freeing…"),
     (
         Str::FreeRamTip,
-        "Drops clean file caches and compacts memory. It does not make the system faster in the long run: the kernel refills the caches as needed, and disk reads may be slower for a short while.",
-        "Очищує чисті файлові кеші та ущільнює пам'ять. Систему це надовго не пришвидшить: ядро знову заповнить кеші, коли знадобиться, а читання з диска може ненадовго сповільнитися.",
+        "Drops clean file caches and compacts memory. It does not make the system faster in the long run: the kernel refills the caches as needed, and disk reads may be slower for a short while."
     ),
-    (Str::TrimApps, "Trim Idle Apps...", "Закрити неактивні програми…"),
-    (Str::TrimTitle, "Trim Idle Apps", "Закрити неактивні програми"),
-    (Str::TrimHeading, "Apps using the most memory", "Програми, що займають найбільше пам'яті"),
+    (Str::TrimApps, "Trim Idle Apps..."),
+    (Str::TrimTitle, "Trim Idle Apps"),
+    (Str::TrimHeading, "Apps using the most memory"),
     (
         Str::TrimEmpty,
-        "No apps to close: only system processes are using memory.",
-        "Немає програм для закриття: пам'ять займають лише системні процеси.",
+        "No apps to close: only system processes are using memory."
     ),
-    (Str::TrimDone, "Done", "Готово"),
-    (Str::Close, "Close", "Закрити"),
-    (Str::Closing, "Closing…", "Закривається…"),
+    (Str::TrimDone, "Done"),
+    (Str::Close, "Close"),
+    (Str::Closing, "Closing…"),
     (
         Str::CloseBody,
-        "\"{name}\" will be asked to close, as if you clicked its X button. If it has unsaved work, it may ask you to save it first.",
-        "Програму «{name}» буде попрошено закритися, ніби ви натиснули її кнопку X. Якщо є незбережена робота, вона може запропонувати її зберегти.",
+        "\"{name}\" will be asked to close, as if you clicked its X button. If it has unsaved work, it may ask you to save it first."
     ),
-    (Str::Skipped, "Skipped", "Пропущено"),
+    (Str::Skipped, "Skipped"),
     (
         Str::SkippedBody,
-        "\"{name}\" was not closed: it has changed or became a game since this list was made, or it cannot be asked to close safely.",
-        "Програму «{name}» не закрито: після складання списку вона змінилася чи стала грою, або її не можна безпечно попросити закритися.",
+        "\"{name}\" was not closed: it has changed or became a game since this list was made, or it cannot be asked to close safely."
     ),
     (
         Str::CompactSkipped,
-        "not compacted: a game is running",
-        "без ущільнення: працює гра",
+        "not compacted: a game is running"
     ),
-    (Str::NotAuthorized, "Not authorized to free memory", "Немає дозволу звільнити пам'ять"),
+    (Str::NotAuthorized, "Not authorized to free memory"),
     (
         Str::TooSoon,
-        "Memory was freed a moment ago; try again in a few seconds",
-        "Пам'ять щойно звільнено; спробуйте ще раз за кілька секунд",
+        "Memory was freed a moment ago; try again in a few seconds"
     ),
     (
         Str::Running,
-        "Memory is already being freed; wait for it to finish",
-        "Пам'ять уже звільняється; дочекайтеся завершення",
+        "Memory is already being freed; wait for it to finish"
     ),
     (
         Str::NotInstalled,
-        "The memory service is not installed",
-        "Службу пам'яті не встановлено",
+        "The memory service is not installed"
     ),
     (
         Str::Automation,
-        "Blocked in an automation or test session",
-        "Заблоковано в автоматизованому чи тестовому сеансі",
+        "Blocked in an automation or test session"
     ),
-    (Str::FailedPrefix, "Could not free memory", "Не вдалося звільнити пам'ять"),
+    (Str::FailedPrefix, "Could not free memory"),
     // End task / end process tree / force kill confirmations.
-    (Str::EndHeading, "Do you want to end \"{name}\"?", "Завершити «{name}»?"),
+    (Str::EndHeading, "Do you want to end \"{name}\"?"),
     (
         Str::EndBody,
-        "If an open program is associated with \"{name}\" (PID {pid}), it will close and you will lose any unsaved data.",
-        "Якщо з «{name}» (PID {pid}) пов'язана відкрита програма, її буде закрито, а всі незбережені дані буде втрачено.",
+        "If an open program is associated with \"{name}\" (PID {pid}), it will close and you will lose any unsaved data."
     ),
-    (Str::EndTreeHeading, "End process tree for \"{name}\"?", "Завершити дерево процесів «{name}»?"),
+    (Str::EndTreeHeading, "End process tree for \"{name}\"?"),
     (
         Str::EndTreeBody,
-        "Ending the process tree of \"{name}\" (PID {pid}) will terminate it and all of its child processes. Unsaved data will be lost.",
-        "Завершення дерева процесів «{name}» (PID {pid}) зупинить цей процес і всі його дочірні процеси. Незбережені дані буде втрачено.",
+        "Ending the process tree of \"{name}\" (PID {pid}) will terminate it and all of its child processes. Unsaved data will be lost."
     ),
-    (Str::ForceKillHeading, "Force kill \"{name}\" (SIGKILL)?", "Примусово завершити «{name}» (SIGKILL)?"),
+    (Str::ForceKillHeading, "Force kill \"{name}\" (SIGKILL)?"),
     (
         Str::ForceKillBody,
-        "Force killing \"{name}\" (PID {pid}) immediately terminates the process without saving data.",
-        "Примусове завершення «{name}» (PID {pid}) негайно зупиняє процес без збереження даних.",
+        "Force killing \"{name}\" (PID {pid}) immediately terminates the process without saving data."
     ),
     (
         Str::EndGroupBody,
-        "This will end {count} process(es) belonging to \"{name}\". Any unsaved data will be lost.",
-        "Буде завершено процеси «{name}» (кількість: {count}). Усі незбережені дані буде втрачено.",
+        "This will end {count} process(es) belonging to \"{name}\". Any unsaved data will be lost."
     ),
     // Run new task.
-    (Str::CannotOpen, "Cannot find or open \"{name}\": {error}", "Не вдалося знайти або відкрити «{name}»: {error}"),
-    (Str::PkexecFailed, "\"{name}\" could not be started via pkexec: {error}", "Не вдалося запустити «{name}» через pkexec: {error}"),
+    (Str::CannotOpen, "Cannot find or open \"{name}\": {error}"),
+    (Str::PkexecFailed, "\"{name}\" could not be started via pkexec: {error}"),
     (
         Str::AdminBlockedBody,
-        "Tasks with administrative privileges are not started from an automation session ({marker} is set). Start them from your own desktop session.",
-        "Завдання з правами адміністратора не запускаються з автоматизованого сеансу (задано {marker}). Запустіть їх із власного сеансу стільниці.",
+        "Tasks with administrative privileges are not started from an automation session ({marker} is set). Start them from your own desktop session."
     ),
     // Services: the verb goes into the templates below.
-    (Str::VerbStart, "start", "запустити"),
-    (Str::VerbStop, "stop", "зупинити"),
-    (Str::VerbRestart, "restart", "перезапустити"),
-    (Str::ServiceFailed, "Could not {verb} {name}", "Не вдалося {verb} {name}"),
+    (Str::VerbStart, "start"),
+    (Str::VerbStop, "stop"),
+    (Str::VerbRestart, "restart"),
+    (Str::ServiceFailed, "Could not {verb} {name}"),
     (
         Str::ServiceBlocked,
-        "System service changes are blocked in an automation/test session ({marker}). Open Task Manager directly in your desktop session.",
-        "Зміни системних служб заблоковано в автоматизованому чи тестовому сеансі ({marker}). Відкрийте Диспетчер завдань безпосередньо у своєму сеансі стільниці.",
+        "System service changes are blocked in an automation/test session ({marker}). Open Task Manager directly in your desktop session."
     ),
     (
         Str::ServiceAuthFailed,
-        "Authentication failed or was cancelled while trying to {verb} {name}.",
-        "Автентифікація не вдалася або її скасовано під час спроби {verb} {name}.",
+        "Authentication failed or was cancelled while trying to {verb} {name}."
     ),
-    (Str::ServiceCallFailed, "Failed to {verb} {name} via systemd1 D-Bus: {error}", "Не вдалося {verb} {name} через systemd1 D-Bus: {error}"),
-    (Str::SessionBusFailed, "Session D-Bus connection failed: {error}", "Не вдалося під'єднатися до сеансової шини D-Bus: {error}"),
-    (Str::SystemBusFailed, "System D-Bus connection failed: {error}", "Не вдалося під'єднатися до системної шини D-Bus: {error}"),
+    (Str::ServiceCallFailed, "Failed to {verb} {name} via systemd1 D-Bus: {error}"),
+    (Str::SessionBusFailed, "Session D-Bus connection failed: {error}"),
+    (Str::SystemBusFailed, "System D-Bus connection failed: {error}"),
     // Users page.
-    (Str::SignOutBlocked, "Sign out blocked in automation session", "Вихід заблоковано в автоматизованому сеансі"),
+    (Str::SignOutBlocked, "Sign out blocked in automation session"),
     (
         Str::SignOutBlockedBody,
-        "Cannot sign out from an automation/test session ({marker}).",
-        "Не можна вийти з автоматизованого чи тестового сеансу ({marker}).",
+        "Cannot sign out from an automation/test session ({marker})."
     ),
     // App history, affinity, startup details.
     (
         Str::UsageSince,
-        "Resource usage since {date} for the current user account and the system.",
-        "Споживання ресурсів від {date} для поточного облікового запису та системи.",
+        "Resource usage since {date} for the current user account and the system."
     ),
-    (Str::AffinityPrompt, "Which processors are allowed to run \"{name}\"?", "Яким процесорам дозволено виконувати «{name}»?"),
-    (Str::ScopeUser, "Current user (~/.config/autostart)", "Поточний користувач (~/.config/autostart)"),
-    (Str::ScopeSystem, "System-wide (/etc/xdg/autostart)", "Уся система (/etc/xdg/autostart)"),
+    (Str::AffinityPrompt, "Which processors are allowed to run \"{name}\"?"),
+    (Str::ScopeUser, "Current user (~/.config/autostart)"),
+    (Str::ScopeSystem, "System-wide (/etc/xdg/autostart)"),
     // Processes page: a system service's group.
-    (Str::ServiceHost, "Service Host: {name}", "Вузол служби: {name}"),
+    (Str::ServiceHost, "Service Host: {name}"),
 ];
 
 /// `(English, Ukrainian)` templates of the "Analyze wait chain" texts the telemetry builds in
 /// English (`{x}` / `{y}` = kernel names, fds, paths that stay as they are). First match wins,
 /// so a longer fixed text comes before a template that would also match it.
-const WAIT_CHAIN: &[(&str, &str)] = &[
-    ("Waiting on a lock / synchronization object (futex)", "Очікує на блокування / об'єкт синхронізації (futex)"),
-    ("Waiting on pipe I/O", "Очікує на введення-виведення каналу"),
-    ("Waiting on network / IPC socket", "Очікує на мережевий або IPC-сокет"),
-    ("Waiting on file lock", "Очікує на блокування файлу"),
-    ("Waiting for child process to exit (wait)", "Очікує завершення дочірнього процесу (wait)"),
-    ("Waiting on another process", "Очікує на інший процес"),
-    ("One or more threads blocked", "Один або кілька потоків заблоковано"),
-    ("Running / idle normally", "Працює або простоює як зазвичай"),
-    ("Waiting on pipe ({x})", "Очікує на канал ({x})"),
-    ("Waiting on socket ({x})", "Очікує на сокет ({x})"),
-    ("Waiting on file lock ({x})", "Очікує на блокування файлу ({x})"),
-    ("Uninterruptible disk / I/O wait ({x})", "Непереривне очікування диска / введення-виведення ({x})"),
-    ("Idle — waiting for events ({x})", "Простій — очікує подій ({x})"),
-    ("Sleeping ({x})", "Сон ({x})"),
-    ("Holds other end of {x} (running)", "Утримує інший кінець {x} (виконується)"),
-    ("Holds other end of {x} (waiting in {y})", "Утримує інший кінець {x} (очікує в {y})"),
-    ("Waiting in {x}() on {y}", "Очікує в {x}() на {y}"),
-    ("Waiting in {x}", "Очікує в {x}"),
-    ("Waiting ({x})", "Очікує ({x})"),
-    (
-        "\"{x}\" is waiting for another process. The processes below it in the tree hold the resource it waits on.",
-        "«{x}» очікує на інший процес. Процеси під ним у дереві утримують ресурс, на який він чекає.",
-    ),
-    (
-        "\"{x}\" has threads waiting on locks or I/O, not blocked by another readable process.",
-        "«{x}» має потоки, що очікують на блокування або введення-виведення, але їх не блокує інший доступний процес.",
-    ),
-    (
-        "\"{x}\" is running normally and is not waiting for another process.",
-        "«{x}» працює нормально й не очікує на інший процес.",
-    ),
-];
+const WAIT_CHAIN: &[&str] = &[];
 
 /// The parts of `s` that fill the `{x}` / `{y}` holes of `tpl`, if `s` has its shape.
 fn match_template<'a>(tpl: &str, s: &'a str) -> Option<Vec<&'a str>> {
@@ -256,25 +206,10 @@ fn match_template<'a>(tpl: &str, s: &'a str) -> Option<Vec<&'a str>> {
 
 /// A wait chain text (row or summary) in the active language.
 pub fn wait_chain_text(s: &str) -> String {
-    wait_chain_text_in(s, is_uk())
+    s.to_string()
 }
 
-pub fn wait_chain_text_in(s: &str, uk: bool) -> String {
-    if !uk {
-        return s.to_string();
-    }
-    if let Some(inner) = s.strip_prefix("Child process (").and_then(|r| r.strip_suffix(')')) {
-        return format!("Дочірній процес ({})", i18n::tr_dyn_locale("uk", inner));
-    }
-    for (en, ua) in WAIT_CHAIN {
-        if let Some(h) = match_template(en, s) {
-            let mut out = ua.replace("{x}", h.first().copied().unwrap_or(""));
-            if let Some(y) = h.get(1) {
-                out = out.replace("{y}", y);
-            }
-            return out;
-        }
-    }
+pub fn wait_chain_text_in(s: &str, _uk: bool) -> String {
     s.to_string()
 }
 
@@ -287,20 +222,16 @@ pub fn tr_with(key: Str, args: &[(&str, &str)]) -> String {
     out
 }
 
-pub fn is_uk() -> bool {
-    i18n::active_locale() == "uk"
-}
-
-pub fn tr_in(key: Str, uk: bool) -> &'static str {
+pub fn tr_in(key: Str) -> &'static str {
     STRINGS
         .iter()
-        .find(|(k, _, _)| *k == key)
-        .map(|(_, en, ua)| if uk { *ua } else { *en })
+        .find(|(k, _)| *k == key)
+        .map(|(_, en)| *en)
         .unwrap_or("")
 }
 
 pub fn tr(key: Str) -> &'static str {
-    tr_in(key, is_uk())
+    i18n::tr(tr_in(key))
 }
 
 // ---------------------------------------------------------------------------------------------
@@ -334,17 +265,17 @@ pub enum ReclaimError {
 }
 
 impl ReclaimError {
-    pub fn message(&self, uk: bool) -> String {
+    pub fn message(&self, _uk: bool) -> String {
         match self {
             ReclaimError::Dismissed => String::new(),
-            ReclaimError::NotAuthorized => tr_in(Str::NotAuthorized, uk).into(),
-            ReclaimError::TooSoon => tr_in(Str::TooSoon, uk).into(),
-            ReclaimError::Running => tr_in(Str::Running, uk).into(),
-            ReclaimError::NotInstalled => tr_in(Str::NotInstalled, uk).into(),
-            ReclaimError::Automation => tr_in(Str::Automation, uk).into(),
+            ReclaimError::NotAuthorized => tr_in(Str::NotAuthorized).into(),
+            ReclaimError::TooSoon => tr_in(Str::TooSoon).into(),
+            ReclaimError::Running => tr_in(Str::Running).into(),
+            ReclaimError::NotInstalled => tr_in(Str::NotInstalled).into(),
+            ReclaimError::Automation => tr_in(Str::Automation).into(),
             ReclaimError::Failed(m) => {
                 let m: String = m.chars().take(160).collect();
-                format!("{}: {m}", tr_in(Str::FailedPrefix, uk))
+                format!("{}: {m}", tr_in(Str::FailedPrefix))
             }
         }
     }
@@ -448,35 +379,34 @@ impl FreeRamState {
             Ok(r) => FreeRamState::Done(r),
             // Closing the prompt is an answer, not an error: back to how it was.
             Err(ReclaimError::Dismissed) => FreeRamState::Idle,
-            Err(e) => FreeRamState::Failed(e.message(uk)),
+            Err(e) => FreeRamState::Failed(e.message(false)),
         };
     }
 
-    pub fn button_label(&self, uk: bool) -> &'static str {
-        tr_in(if self.running() { Str::Freeing } else { Str::FreeRam }, uk)
+    pub fn button_label(&self) -> &'static str {
+        tr(if self.running() { Str::Freeing } else { Str::FreeRam })
     }
 
     /// The line next to the button, and whether it is an error.
-    pub fn status(&self, uk: bool) -> Option<(String, bool)> {
+    pub fn status(&self) -> Option<(String, bool)> {
         match self {
             FreeRamState::Idle | FreeRamState::Running => None,
             FreeRamState::Done(r) if r.compact_skipped => {
-                Some((format!("{}; {}", format_freed(r.freed_kb, uk), tr_in(Str::CompactSkipped, uk)), false))
+                Some((format!("{}; {}", format_freed(r.freed_kb, false), tr_in(Str::CompactSkipped)), false))
             }
-            FreeRamState::Done(r) => Some((format_freed(r.freed_kb, uk), false)),
+            FreeRamState::Done(r) => Some((format_freed(r.freed_kb, false), false)),
             FreeRamState::Failed(m) => Some((m.clone(), true)),
         }
     }
 }
 
 /// `Freed 640 MB` (MB = kB / 1024, rounded); under half a megabyte says so honestly.
-pub fn format_freed(freed_kb: u64, uk: bool) -> String {
+pub fn format_freed(freed_kb: u64, _uk: bool) -> String {
     let mb = (freed_kb + 512) / 1024;
-    match (mb, uk) {
-        (0, false) => "Freed 0 MB — nothing to reclaim".into(),
-        (0, true) => "Звільнено 0 МБ — нічого звільняти".into(),
-        (n, false) => format!("Freed {n} MB"),
-        (n, true) => format!("Звільнено {n} МБ"),
+    if mb == 0 {
+        "Freed 0 MB — nothing to reclaim".into()
+    } else {
+        format!("Freed {mb} MB")
     }
 }
 

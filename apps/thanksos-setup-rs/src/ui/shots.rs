@@ -64,13 +64,13 @@ pub fn capture(opts: &WizardOptions, dir: &Path) -> Result<i32, String> {
     v.modern = true;
     shoot(&mut text, &v, s, None, &f("step1_welcome_light_modern.png"))?;
     let mut v = w.clone();
-    v.set_locale("uk");
+    v.set_locale("en");
     shoot(&mut text, &v, s, None, &f("step1_language_list.png"))?;
     // 2 region: Ukrainian, typing test
     w.set_locale("uk_UA.UTF-8");
     w.next();
     w.focus = Some(Field::TestTyping);
-    for ch in "Привіт, THANKSOS!".chars() {
+    for ch in "Hello, THANKSOS!".chars() {
         w.edit(Field::TestTyping, |t| t.insert(ch));
     }
     shoot(&mut text, &w, s, None, &f("step2_region.png"))?;

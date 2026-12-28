@@ -4481,23 +4481,6 @@ mod tests {
     }
 
     #[test]
-    fn test_i18n_uk_snip_labels() {
-        let prev = i18n::active_locale();
-        let _ = i18n::set_active_locale("uk");
-        let snip = i18n::tr("Snip");
-        let undo = i18n::tr("Undo");
-        let save = i18n::tr("Save");
-        let pin = i18n::tr("Pin on screen");
-        let bar = i18n::tr(" [Bar: ON]");
-        let _ = i18n::set_active_locale(&prev);
-        assert_eq!(snip, "Фрагмент");
-        assert_eq!(undo, "Скасувати");
-        assert_eq!(save, "Зберегти");
-        assert_eq!(pin, "Закріпити на екрані");
-        assert_eq!(bar, " [Панель: УВІМК.]");
-    }
-
-    #[test]
     fn test_laser34_snip_security_guards() {
         use std::os::unix::fs::PermissionsExt;
 

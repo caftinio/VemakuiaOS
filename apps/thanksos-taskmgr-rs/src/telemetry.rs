@@ -3583,62 +3583,14 @@ fn env_name_is_secret(name: &str) -> bool {
     ["_KEY", "_PASS", "_PWD"].iter().any(|suf| up.ends_with(suf)) && up != "OLDPWD"
 }
 
-/// Units and numbers the way the active language writes them. In Ukrainian: `МБ`, `МБ/с`,
-/// `Мбіт/с`, `ГГц`… and a decimal comma (`1,5 ГБ`), as Trim Idle Apps and Free RAM already do.
+/// Units and numbers the way the active language writes them.
 pub fn loc_units(s: String) -> String {
-    if thanksos_common_rs::i18n::current_locale() == "uk" {
-        units_uk(&s)
-    } else {
-        s
-    }
+    s
 }
 
-/// [`loc_units`] for Ukrainian: whole unit words are replaced, a `.` between digits becomes `,`.
+/// Legacy helper kept for source compatibility; returns the input unchanged.
 pub fn units_uk(s: &str) -> String {
-    const UNITS: &[(&str, &str)] = &[
-        ("B", "Б"),
-        ("KB", "КБ"),
-        ("MB", "МБ"),
-        ("GB", "ГБ"),
-        ("TB", "ТБ"),
-        ("KB/s", "КБ/с"),
-        ("MB/s", "МБ/с"),
-        ("GB/s", "ГБ/с"),
-        ("Kbps", "Кбіт/с"),
-        ("Mbps", "Мбіт/с"),
-        ("Gbps", "Гбіт/с"),
-        ("MHz", "МГц"),
-        ("GHz", "ГГц"),
-    ];
-    let c: Vec<char> = s.chars().collect();
-    let mut out = String::with_capacity(s.len() + 8);
-    let mut i = 0;
-    while i < c.len() {
-        if c[i].is_ascii_alphabetic() && (i == 0 || !c[i - 1].is_alphanumeric()) {
-            let start = i;
-            while i < c.len() && c[i].is_ascii_alphabetic() {
-                i += 1;
-            }
-            // `MB/s`: one `/word` belongs to the unit.
-            if i + 1 < c.len() && c[i] == '/' && c[i + 1].is_ascii_alphabetic() {
-                i += 1;
-                while i < c.len() && c[i].is_ascii_alphabetic() {
-                    i += 1;
-                }
-            }
-            let word: String = c[start..i].iter().collect();
-            if i < c.len() && c[i].is_alphanumeric() {
-                out.push_str(&word);
-                continue;
-            }
-            out.push_str(UNITS.iter().find(|(en, _)| *en == word).map_or(word.as_str(), |(_, uk)| uk));
-            continue;
-        }
-        let decimal_point = c[i] == '.' && i > 0 && c[i - 1].is_ascii_digit() && c.get(i + 1).is_some_and(char::is_ascii_digit);
-        out.push(if decimal_point { ',' } else { c[i] });
-        i += 1;
-    }
-    out
+    s.to_string()
 }
 
 pub fn fmt_bytes(b: f64, decimals: usize) -> String {

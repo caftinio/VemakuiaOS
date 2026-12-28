@@ -1177,9 +1177,7 @@ pub fn show_turn_on_dialog(
             inner_w,
             body_clip,
             crate::tr_tpl(
-                "Selected rules are added first, then the firewall is turned on (one administrator prompt). Loopback, outgoing connections, and replies are always allowed.",
-                "Спочатку додаються вибрані правила, а потім вмикається брандмауер (один запит адміністратора). Локальна петля (loopback), вихідні з’єднання та відповіді дозволені завжди.",
-            ),
+                "Selected rules are added first, then the firewall is turned on (one administrator prompt). Loopback, outgoing connections, and replies are always allowed."),
             12.0,
             scale,
             FontRole::UiRegular,
@@ -1775,7 +1773,7 @@ pub fn show_fw_properties_dialog(
             c3_r.x + cpad,
             c3_r.y + px(12, scale),
             body_clip,
-            crate::tr_tpl("Logging Level", "Рівень журналювання"),
+            crate::tr_tpl("Logging Level"),
             13.0,
             scale,
             FontRole::UiBold,
@@ -3365,9 +3363,7 @@ pub fn show_add_app_dialog(
         draw_text_elided_cy_clipped(
             surf, text, pad + cpad, py, px(20, scale), (card_w - cpad * 2).max(80),
             body_clip, crate::tr_tpl(
-                "The firewall filters by port: running apps have their listening ports filled in automatically.",
-                "Брандмауер фільтрує за портом: для запущених програм порти прослуховування підставляються автоматично.",
-            ),
+                "The firewall filters by port: running apps have their listening ports filled in automatically."),
             11.0, scale, FontRole::UiRegular, pal.tok.muted,
         );
         cy += c2_h + px(8, scale);
@@ -3450,9 +3446,7 @@ pub fn show_add_app_dialog(
         }
         if ports_str.trim().is_empty() {
             *err_msg = crate::tr_tpl(
-                "Which ports does it use? The firewall allows ports, not programs.",
-                "Які порти вона використовує? Брандмауер дозволяє порти, а не програми.",
-            )
+                "Which ports does it use? The firewall allows ports, not programs.")
             .into();
             return false;
         }
@@ -3711,31 +3705,24 @@ fn option_text_width(switch_x: i32, text_x: i32, scale: f32) -> i32 {
 }
 
 /// One App Guard option: (key, en, uk, en detail, uk detail, value, risky).
-type GuardOptRow = (&'static str, &'static str, &'static str, &'static str, &'static str, bool, bool);
+type GuardOptRow = (&'static str, &'static str, &'static str, bool, bool);
 
 fn appguard_option_rows(status: &crate::live::AppGuardStatus) -> Vec<GuardOptRow> {
     vec![
-        ("enabled", "App rules (App Guard)", "Правила програм (App Guard)",
-         "Per-app rules in the kernel. Off removes every app rule from the kernel.",
-         "Правила для програм у ядрі. Вимкнення прибирає всі правила програм з ядра.", status.enabled, true),
-        ("mode", "Deny by default", "Типово заборонено",
-         "Only apps with an Allow rule reach the internet.",
-         "До інтернету виходять лише програми з правилом «Дозволити».", status.mode == "deny", true),
-        ("hardened", "Hardened identity", "Посилена ідентифікація",
-         "A program is recognised by the file it started from; renaming its process does not help it.",
-         "Програму розпізнає файл, з якого її запущено; перейменування процесу не допоможе.", status.hardened, false),
-        ("fail", "Only warn if the rules cannot load", "Лише попередити, якщо правила не завантажаться",
-         "Off (safe): the network stays closed except basics until the rules load.",
-         "Вимкнено (безпечно): мережа закрита, окрім основного, доки правила не завантажаться.", status.fail == "alert", true),
-        ("udp_bytes", "Count UDP bytes", "Рахувати байти UDP",
-         "Adds a small cost to every packet. Keep off for gaming.",
-         "Трохи сповільнює обробку кожного пакета. Для ігор залиште вимкненим.", status.udp_bytes, false),
-        ("reverse_dns", "Look up host names", "Шукати імена вузлів",
-         "Asks DNS for the names of remote addresses in Live Connections.",
-         "Запитує в DNS імена віддалених адрес у «Активних з'єднаннях».", status.reverse_dns, false),
-        ("alerts", "Notify on blocked attempts", "Сповіщати про заблоковані спроби",
-         "At most one notification per app per second.",
-         "Не частіше одного сповіщення на програму за секунду.", status.alerts, false),
+        ("enabled", "App rules (App Guard)",
+         "Per-app rules in the kernel. Off removes every app rule from the kernel.", status.enabled, true),
+        ("mode", "Deny by default",
+         "Only apps with an Allow rule reach the internet.", status.mode == "deny", true),
+        ("hardened", "Hardened identity",
+         "A program is recognised by the file it started from; renaming its process does not help it.", status.hardened, false),
+        ("fail", "Only warn if the rules cannot load",
+         "Off (safe): the network stays closed except basics until the rules load.", status.fail == "alert", true),
+        ("udp_bytes", "Count UDP bytes",
+         "Adds a small cost to every packet. Keep off for gaming.", status.udp_bytes, false),
+        ("reverse_dns", "Look up host names",
+         "Asks DNS for the names of remote addresses in Live Connections.", status.reverse_dns, false),
+        ("alerts", "Notify on blocked attempts",
+         "At most one notification per app per second.", status.alerts, false),
     ]
 }
 
@@ -3745,14 +3732,13 @@ fn appguard_option_rows(status: &crate::live::AppGuardStatus) -> Vec<GuardOptRow
 /// `measure` gives physical px; the chrome around the text mirrors the drawing code.
 fn appguard_dialog_size(
     opts: &[GuardOptRow],
-    uk: bool,
     scale: f32,
     measure: &mut dyn FnMut(&str, f32, FontRole) -> i32,
 ) -> (i32, i32) {
     let widest = opts
         .iter()
         .map(|o| {
-            let (title, detail) = if uk { (o.2, o.4) } else { (o.1, o.3) };
+            let (title, detail) = (o.1, o.2);
             measure(title, 12.5, FontRole::UiBold).max(measure(detail, 11.0, FontRole::UiRegular))
         })
         .max()
@@ -3785,16 +3771,15 @@ pub fn show_appguard_options_dialog(
 ) -> Option<Value> {
     use crate::tr_tpl;
     let mut opts = appguard_option_rows(status);
-    let uk = i18n::current_locale() == "uk";
-    let (dlg_w, dlg_h) = appguard_dialog_size(&opts, uk, scale, &mut |t, pt, role| text.measure_width(t, pt, scale, role));
+    let (dlg_w, dlg_h) = appguard_dialog_size(&opts, scale, &mut |t, pt, role| text.measure_width(t, pt, scale, role));
     let Ok((win, cw, ch, wm_proto, wm_del)) =
-        create_modal(conn, screen_num, parent, tr_tpl("App Guard options", "Параметри App Guard"), dlg_w, dlg_h, scale)
+        create_modal(conn, screen_num, parent, tr_tpl("App Guard options"), dlg_w, dlg_h, scale)
     else {
         return None;
     };
     let mut surf = ShmSurface::new(conn);
     let mut cursors = CursorManager::new(conn, screen_num, scale);
-    let initial: Vec<bool> = opts.iter().map(|o| o.5).collect();
+    let initial: Vec<bool> = opts.iter().map(|o| o.3).collect();
     let can_edit = gate.is_none();
     let mut w = cw as i32;
     let mut h = ch as i32;
@@ -3804,7 +3789,7 @@ pub fn show_appguard_options_dialog(
     const OK: usize = 1000;
     const CANCEL: usize = 1001;
 
-    let mut draw = |surf: &mut ShmSurface, w: i32, h: i32, opts: &[(&str, &str, &str, &str, &str, bool, bool)], hover: (i32, i32), rects: &mut Vec<(UiRect, usize)>| {
+    let mut draw = |surf: &mut ShmSurface, w: i32, h: i32, opts: &[GuardOptRow], hover: (i32, i32), rects: &mut Vec<(UiRect, usize)>| {
         surf.ensure_size(conn, w as u32, h as u32);
         surf.clear(pal.dialog);
         rects.clear();
@@ -3820,17 +3805,17 @@ pub fn show_appguard_options_dialog(
             let r = UiRect::new(pad, cy, (w - pad * 2).max(0), row_h);
             crate::ui_draw::fill_rect_clipped(surf, r, body_clip, pal.tok.card);
             crate::ui_draw::fill_rect_clipped(surf, UiRect::new(r.x, r.bottom() - line_t, r.w, line_t), body_clip, pal.tok.border);
-            if o.6 {
+            if o.4 {
                 // Risky switches carry a red edge.
                 crate::ui_draw::fill_rect_clipped(surf, UiRect::new(r.x, r.y, px(3, scale).max(2), r.h), body_clip, pal.tok.danger);
             }
             let tx = r.x + px(14, scale);
             let sw_r = UiRect::new(r.right() - px(14, scale) - sw_w, r.y + (row_h - sw_h) / 2, sw_w, sw_h);
             let tw = option_text_width(sw_r.x, tx, scale);
-            draw_text_elided_cy_clipped(surf, text, tx, r.y + px(6, scale), px(22, scale), tw, body_clip, if uk { o.2 } else { o.1 }, 12.5, scale, FontRole::UiBold, pal.tok.text);
-            draw_text_elided_cy_clipped(surf, text, tx, r.y + px(28, scale), px(22, scale), tw, body_clip, if uk { o.4 } else { o.3 }, 11.0, scale, FontRole::UiRegular, pal.tok.muted);
-            let en = can_edit && (i == 0 || opts[0].5);
-            draw_toggle_modern_clipped(surf, sw_r, body_clip, o.5, en, en && sw_r.contains(hover.0, hover.1), false, &pal.tok);
+            draw_text_elided_cy_clipped(surf, text, tx, r.y + px(6, scale), px(22, scale), tw, body_clip, o.1, 12.5, scale, FontRole::UiBold, pal.tok.text);
+            draw_text_elided_cy_clipped(surf, text, tx, r.y + px(28, scale), px(22, scale), tw, body_clip, o.2, 11.0, scale, FontRole::UiRegular, pal.tok.muted);
+            let en = can_edit && (i == 0 || opts[0].3);
+            draw_toggle_modern_clipped(surf, sw_r, body_clip, o.3, en, en && sw_r.contains(hover.0, hover.1), false, &pal.tok);
             if en {
                 rects.push((sw_r.intersect(body_clip), i));
             }
@@ -3890,7 +3875,7 @@ pub fn show_appguard_options_dialog(
                         break;
                     }
                     Some(i) if i < opts.len() => {
-                        opts[i].5 = !opts[i].5;
+                        opts[i].3 = !opts[i].3;
                         draw(&mut surf, w, h, &opts, hover, &mut rects);
                     }
                     _ => {}
@@ -3910,13 +3895,13 @@ pub fn show_appguard_options_dialog(
     }
     let mut out = serde_json::Map::new();
     for (i, o) in opts.iter().enumerate() {
-        if o.5 == initial[i] {
+        if o.3 == initial[i] {
             continue;
         }
         let v = match o.0 {
-            "mode" => json!(if o.5 { "deny" } else { "allow" }),
-            "fail" => json!(if o.5 { "alert" } else { "lockdown" }),
-            _ => json!(o.5),
+            "mode" => json!(if o.3 { "deny" } else { "allow" }),
+            "fail" => json!(if o.3 { "alert" } else { "lockdown" }),
+            _ => json!(o.3),
         };
         out.insert(o.0.into(), v);
     }
