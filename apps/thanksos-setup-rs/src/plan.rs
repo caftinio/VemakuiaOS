@@ -761,12 +761,6 @@ pub fn validate_plan(plan: &InstallPlan, probe: &SystemProbe) -> Result<Vec<Plan
         errs.push(format!("Language code {:?} is not supported", plan.locale_code));
     }
     check_oobe(&plan.oobe, &mut errs);
-    if crate::runner::network_install_active() && !probe.online {
-        errs.push(
-            "The network installer needs an internet connection. Connect to Wi-Fi or Ethernet, then try again."
-                .into(),
-        );
-    }
     if plan.squashfs_path.as_os_str().is_empty() {
         errs.push("No system image (squashfs) was found on the live medium".into());
     } else if let Err(e) = crate::squashfs::check_plan_image(&plan.squashfs_path, probe.squashfs_path.as_deref()) {

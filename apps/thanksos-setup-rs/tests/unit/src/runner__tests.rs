@@ -2023,15 +2023,3 @@
         );
     }
 
-#[test]
-fn network_install_apt_sources_use_official_debian_mirrors() {
-    let text = crate::runner::debian_apt_sources(
-        crate::runner::DEBIAN_NET_MIRROR,
-        crate::runner::DEBIAN_NET_SECURITY_MIRROR,
-        crate::runner::DEBIAN_NET_SUITE,
-    );
-    assert!(text.contains("deb http://deb.debian.org/debian trixie main contrib non-free non-free-firmware"));
-    assert!(text.contains("trixie-updates"));
-    assert!(text.contains("deb http://security.debian.org/debian-security trixie-security"));
-    assert_eq!(text.lines().count(), 3);
-}

@@ -906,22 +906,34 @@ fn umount_path_outcome(p: &Path) -> UmountOutcome {
         if libc::umount2(c.as_ptr(), 0) == 0 {
             return UmountOutcome::Clean;
         }
+        let first_err = std::io::Error::last_os_error();
+        // EINVAL means the path is not a mount point (already unmounted or never mounted):
+        // treat as already clean so a stale/best-effort entry does not fail the install.
+        if first_err.raw_os_error() == Some(libc::EINVAL) {
+            return UmountOutcome::Clean;
+        }
         libc::sync();
         std::thread::sleep(Duration::from_millis(300));
         if libc::umount2(c.as_ptr(), 0) == 0 {
             return UmountOutcome::Clean;
         }
         let busy_err = std::io::Error::last_os_error();
+        if busy_err.raw_os_error() == Some(libc::EINVAL) {
+            return UmountOutcome::Clean;
+        }
         if libc::umount2(c.as_ptr(), libc::MNT_DETACH) == 0 {
             return UmountOutcome::LazyDetached(format!(
                 "umount {} was busy ({busy_err}); fell back to lazy detach (MNT_DETACH)",
                 p.display()
             ));
         }
+        let detach_err = std::io::Error::last_os_error();
+        if detach_err.raw_os_error() == Some(libc::EINVAL) {
+            return UmountOutcome::Clean;
+        }
         UmountOutcome::StillAttached(format!(
-            "umount {} failed ({busy_err}); MNT_DETACH also failed ({})",
-            p.display(),
-            std::io::Error::last_os_error()
+            "umount {} failed ({busy_err}); MNT_DETACH also failed ({detach_err})",
+            p.display()
         ))
     }
 }
@@ -1785,12 +1797,6 @@ fn pre_flight_esp_check(c: &mut Ctx, g: &mut MountGuard) -> Result<(), String> {
 
 fn install(c: &mut Ctx, g: &mut MountGuard) -> Result<(), String> {
     c.stage(0, "Checking the plan");
-    if network_install_active() && !c.dry() && !crate::probe::detect_online() {
-        return Err(
-            "The network installer needs an internet connection. Connect to Wi-Fi or Ethernet in Settings > Network, then start the install again."
-                .into(),
-        );
-    }
     pre_flight_esp_check(c, g)?;
     if !c.dry() {
         if c.plan.encrypt_luks2 {
@@ -1812,13 +1818,8 @@ fn install(c: &mut Ctx, g: &mut MountGuard) -> Result<(), String> {
     format(c, g, &mut dev)?;
     mount_target(c, g, &dev)?;
     esp_check(c, &dev)?;
-    if network_install_active() {
-        mount_chroot_fs(c, g)?;
-        copy_system_network(c)?;
-    } else {
-        copy_system(c)?;
-        mount_chroot_fs(c, g)?;
-    }
+    copy_system(c)?;
+    mount_chroot_fs(c, g)?;
     configure(c, &dev)?;
     create_user(c, g, &dev)?;
     remove_live(c)?;
@@ -2537,126 +2538,7 @@ fn esp_check(c: &mut Ctx, d: &Devices) -> Result<(), String> {
     }
     Ok(())
 }
-
-/// Default official Debian mirror for the network installer (no own server needed).
-pub const DEBIAN_NET_MIRROR: &str = "http://deb.debian.org/debian";
-/// Debian security mirror for the network installer.
-pub const DEBIAN_NET_SECURITY_MIRROR: &str = "http://security.debian.org/debian-security";
-/// Debian suite of the ThanksOS Debian edition.
-pub const DEBIAN_NET_SUITE: &str = "trixie";
-
-/// True when the live medium started in network-install mode: the Debian base and packages
-/// are downloaded from the official Debian mirror instead of copying the live squashfs.
-pub fn network_install_active() -> bool {
-    std::env::var("THANKSOS_NETWORK_INSTALL").as_deref() == Ok("1")
-        || Path::new("/usr/share/thanksos-live/network-install").exists()
-}
-
-/// The target's `/etc/apt/sources.list` for the network installer.
-pub fn debian_apt_sources(mirror: &str, security: &str, suite: &str) -> String {
-    format!(
-        "deb {mirror} {suite} main contrib non-free non-free-firmware\n\
-         deb {mirror} {suite}-updates main contrib non-free non-free-firmware\n\
-         deb {security} {suite}-security main contrib non-free non-free-firmware\n"
-    )
-}
-
-/// Packages installed with debootstrap so the base system has apt, DNS, locale and basic tools.
-const NET_BOOTSTRAP_PACKAGES: &str = "ca-certificates,locales,sudo,systemd-sysv,gnupg,iproute2,os-prober";
-
-/// Extra boot packages the target needs in network mode (the offline ISO carries them itself).
-const NET_UEFI_BOOT_PACKAGES: &[&str] = &["grub-efi-amd64", "grub-efi-amd64-signed", "shim-signed", "efibootmgr"];
-const NET_BIOS_BOOT_PACKAGES: &[&str] = &["grub-pc"];
-
-/// The package list for the target's first `apt-get install` in network mode. The ThanksOS
-/// `.deb` files are then installed from the live medium's `/pool`, with their dependencies
-/// resolved from the official Debian mirror.
-fn network_install_packages(plan: &InstallPlan) -> Vec<&'static str> {
-    let mut out = vec!["thanksos-os-desktop"];
-    if plan.uefi {
-        out.extend_from_slice(NET_UEFI_BOOT_PACKAGES);
-    } else {
-        out.extend_from_slice(NET_BIOS_BOOT_PACKAGES);
-    }
-    out
-}
-
-/// Download the Debian base with debootstrap and install the ThanksOS packages from the live
-/// medium's pool plus the official Debian mirror. Used when the live medium is the small
-/// network ISO (no full desktop squashfs to copy).
-fn copy_system_network(c: &mut Ctx) -> Result<(), String> {
-    c.stage(5, "Downloading the Debian base system");
-    let target = c.target.to_string_lossy().to_string();
-    let start = Instant::now();
-    c.emit("Downloading the Debian base system (official Debian mirror)", 0.05, None, None);
-    let debootstrap_args = [
-        "--arch=amd64",
-        "--components=main,contrib,non-free,non-free-firmware",
-        &format!("--include={NET_BOOTSTRAP_PACKAGES}"),
-        DEBIAN_NET_SUITE,
-        target.as_str(),
-        DEBIAN_NET_MIRROR,
-    ];
-    c.run("debootstrap", &debootstrap_args)?;
-    let sources = debian_apt_sources(DEBIAN_NET_MIRROR, DEBIAN_NET_SECURITY_MIRROR, DEBIAN_NET_SUITE);
-    c.write_file("/etc/apt/sources.list", sources.as_bytes(), 0o644)?;
-    ensure_chroot_dns(c);
-
-    // Copy the ThanksOS .deb payload from the live medium's /pool into the target.
-    let pool = iso_pool(&c.plan.squashfs_path);
-    let mut names: Vec<String> = Vec::new();
-    if let Ok(rd) = std::fs::read_dir(&pool) {
-        for e in rd.flatten() {
-            let n = e.file_name().to_string_lossy().to_string();
-            if n.ends_with(".deb") {
-                if !c.dry() {
-                    let to = c.t(&format!("/var/cache/thanksos-pool/{n}"));
-                    let _ = std::fs::create_dir_all(to.parent().unwrap_or(Path::new("/")));
-                    std::fs::copy(e.path(), &to).map_err(|er| format!("copy {n}: {er}"))?;
-                }
-                names.push(n);
-            }
-        }
-    }
-    names.sort();
-    c.emit("Refreshing the Debian package lists", 0.35, None, None);
-    c.chroot(&["apt-get", "update"], None)?;
-    c.emit("Installing ThanksOS from the Debian mirror", 0.55, None, None);
-    let mut args: Vec<String> = vec!["apt-get".into(), "install".into(), "-y".into()];
-    args.extend(network_install_packages(c.plan).iter().map(|s| (*s).to_string()));
-    for n in &names {
-        args.push(format!("/var/cache/thanksos-pool/{n}"));
-    }
-    if c.dry() && names.is_empty() {
-        args.push("/var/cache/thanksos-pool/thanksos-os-desktop_*.deb".into());
-    }
-    let refs: Vec<&str> = args.iter().map(String::as_str).collect();
-    c.chroot(&refs, None)?;
-    if !c.dry() {
-        // Keep only the optional extras packages on the target; the rest of the pool is temporary.
-        let extras_dir = c.t("/usr/share/thanksos/extras");
-        let _ = std::fs::create_dir_all(&extras_dir);
-        for n in &names {
-            if n.starts_with("thanksos-extras-") {
-                let _ = std::fs::copy(
-                    c.t(&format!("/var/cache/thanksos-pool/{n}")),
-                    extras_dir.join(n),
-                );
-            }
-        }
-        let _ = std::fs::remove_dir_all(c.t("/var/cache/thanksos-pool"));
-    }
-    c.report.log.push(format!(
-        "network system installed from {DEBIAN_NET_MIRROR} in {:.0} s",
-        start.elapsed().as_secs_f32()
-    ));
-    Ok(())
-}
-
 fn copy_system(c: &mut Ctx) -> Result<(), String> {
-    if network_install_active() {
-        return copy_system_network(c);
-    }
     c.stage(5, "Copying the system");
     let sq = c.plan.squashfs_path.to_string_lossy().to_string();
     let target = c.target.to_string_lossy().to_string();
