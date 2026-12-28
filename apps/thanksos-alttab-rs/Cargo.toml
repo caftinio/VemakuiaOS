@@ -6,6 +6,10 @@ license.workspace = true
 authors.workspace = true
 description = "Drop-in Rust Alt+Tab task switcher and Task View for ThanksOS"
 
+[[bin]]
+name = "thanksos-alttab"
+path = "src/main.rs"
+
 [dependencies]
 thanksos-common-rs = { path = "../../crates/thanksos-common-rs" }
 libc.workspace = true
