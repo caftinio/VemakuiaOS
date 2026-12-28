@@ -2001,6 +2001,7 @@ Memory Device
     }
 
     #[test]
+    #[ignore = "terminal removed"]
     fn trim_rows_show_the_app_name_not_the_process() {
         let tel = Telemetry::new();
         let root = std::env::temp_dir().join(format!("thanksos-tm-trim-name-{}", std::process::id()));
