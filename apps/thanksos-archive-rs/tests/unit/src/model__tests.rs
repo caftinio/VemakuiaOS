@@ -110,12 +110,6 @@ fn sizes_ratio_and_status() {
     assert_eq!(status_line(&t), "2 files \u{b7} 8.0 KB \u{2192} 2.0 KB (saves 75%) \u{b7} tar.zst");
     assert_eq!(rejected_line(0), "");
     assert_eq!(rejected_line(3), "3 unsafe entries left out");
-    assert_eq!(rejected_line_in("uk", 1), "Пропущено небезпечних записів: 1");
-    assert_eq!(rejected_line_in("uk", 0), "");
-    assert_eq!(uk_files(1), "файл");
-    assert_eq!(uk_files(3), "файли");
-    assert_eq!(uk_files(12), "файлів");
-    assert_eq!(uk_files(21), "файл");
     assert_eq!(format_mtime(0), "");
     assert_eq!(format_mtime(1_700_000_000).len(), 16);
 }

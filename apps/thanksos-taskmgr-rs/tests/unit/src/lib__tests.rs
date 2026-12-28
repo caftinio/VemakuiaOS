@@ -1899,7 +1899,7 @@ Memory Device
                         let tag = format!("{loc} {scale} {wl} {st:?}");
                         let graph = hits.iter().find(|r| matches!(r.target, HitTarget::PerfGraphArea)).unwrap();
                         let trim = hits.iter().find(|r| matches!(r.target, HitTarget::MemTrimApps)).expect("Trim Idle Apps button");
-                        let need = text.measure_width(crate::memtools::tr_in(crate::memtools::Str::TrimApps, uk), 9.0, px, FontRole::UiRegular);
+                        let need = text.measure_width(crate::memtools::tr_in(crate::memtools::Str::TrimApps), 9.0, px, FontRole::UiRegular);
                         assert!(trim.w >= need + s(16), "trim label does not fit ({tag})");
                         assert!(trim.x + trim.w <= w as i32, "trim button off the window ({tag})");
                         // "Free RAM" sits just left of "Trim Idle Apps..." (it cannot be clicked while it runs).
@@ -1908,7 +1908,7 @@ Memory Device
                             assert!(btn.is_none(), "a running request cannot be clicked again ({tag})");
                         } else {
                             let btn = btn.unwrap_or_else(|| panic!("no Free RAM button ({tag})"));
-                            let label = ui.free_ram.button_label(uk);
+                            let label = ui.free_ram.button_label();
                             let need = text.measure_width(label, 9.0, px, FontRole::UiRegular);
                             assert!(btn.w >= need + s(16), "label does not fit ({tag})");
                             assert!(btn.x >= 0 && btn.x + btn.w + s(8) == trim.x, "button placement ({tag})");
@@ -1929,7 +1929,7 @@ Memory Device
                             assert_eq!(graph.y, cpu_top, "graph not at the standard top ({tag})");
                             // An English result is read in full at the standard size (a longer
                             // Ukrainian one may end in "..." before the total).
-                            if let (Some((msg, false)), false, true) = (ui.free_ram.status(uk), uk, standard) {
+                            if let (Some((msg, false)), false, true) = (ui.free_ram.status(), false, standard) {
                                 let room = graph.x + graph.w - total_w - s(12) - (trim.x + trim.w + s(12));
                                 let mw = text.measure_width(&msg, 9.0, px, FontRole::UiRegular);
                                 assert!(mw <= room, "result line cut ({tag}): {msg} {mw} > {room}");

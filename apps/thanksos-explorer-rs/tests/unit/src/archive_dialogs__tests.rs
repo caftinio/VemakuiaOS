@@ -204,26 +204,6 @@ fn archive_dialogs_labels_fit_in_en_and_uk() {
     }
 }
 
-#[ignore = "locale pack cut"]
-#[test]
-fn archive_dialogs_text_is_ukrainian() {
-    let src = include_str!(concat!(env!("CARGO_MANIFEST_DIR"), "/src/archive_dialogs.rs"));
-    let code = src.split("#[cfg(test)]\n#[path = ").next().unwrap();
-    let mut pairs = 0;
-    for chunk in code.split("tl_in(loc, \"").skip(1) {
-        let mut it = chunk.splitn(3, "\", \"");
-        let (Some(_en), Some(rest)) = (it.next(), it.next()) else { continue };
-        let uk = rest.split('"').next().unwrap();
-        assert!(uk.chars().any(|c| ('а'..='я').contains(&c) || ('А'..='Я').contains(&c) || "іїєґІЇЄҐ".contains(c)), "{uk}");
-        pairs += 1;
-    }
-    assert!(pairs >= 20, "{pairs}");
-    for chunk in code.split("i18n::tr_locale(loc, \"").skip(1) {
-        let en = chunk.split('"').next().unwrap();
-        assert_ne!(i18n::tr_dyn_locale("uk", en), en, "{en}");
-    }
-    assert!(!crate::archive_text::tests::has_russian_letters(src));
-}
 
 #[test]
 fn archive_dialogs_wrap_words() {

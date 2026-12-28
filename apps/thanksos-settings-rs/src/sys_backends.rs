@@ -1351,6 +1351,17 @@ pub fn run_update_check_now() -> Result<String, String> {
     if backends::is_sandboxed() {
         return Ok("Dry-run: would check for system package updates".into());
     }
+    // Refresh the package lists first, the way a normal OS does, so the count below
+    // reflects newly published updates instead of stale lists. The privileged helper
+    // shows the administrator prompt itself; if it is unavailable we keep going with
+    // the lists already on disk.
+    let refreshed = match crate::pkg_install::HelperPkg::system() {
+        Ok(pkg) => {
+            use crate::pkg_install::PkgOps;
+            pkg.refresh(&mut |_, _| {}).map(|_| true).unwrap_or(false)
+        }
+        Err(_) => false,
+    };
     let ok = run_capture("apt-get", &["-s", "-q", "upgrade"])
         .map(|(rc, _, _)| rc == 0)
         .unwrap_or(false);
@@ -1364,7 +1375,11 @@ pub fn run_update_check_now() -> Result<String, String> {
     let mut m = update_auto_json_obj();
     m.insert("last_checked".into(), json!(now));
     let _ = save_auto_updates_json(&Value::Object(m));
-    Ok("Update check complete.".into())
+    if refreshed {
+        Ok("Update check complete (package lists refreshed).".into())
+    } else {
+        Ok("Update check complete.".into())
+    }
 }
 
 // ---------------------------------------------------------------------------

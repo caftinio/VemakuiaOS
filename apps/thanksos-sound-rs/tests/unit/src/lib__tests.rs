@@ -495,53 +495,6 @@ const SOURCES: [(&str, &str); 6] = [
     ("sounds.rs", include_str!(concat!(env!("CARGO_MANIFEST_DIR"), "/src/sounds.rs"))),
 ];
 
-#[ignore = "locale pack cut"]
-#[test]
-fn test_every_ui_literal_has_ukrainian() {
-    let _lg = LOCALE_LOCK.lock().unwrap_or_else(|e| e.into_inner());
-    let _lr = LocaleReset(i18n::active_locale());
-    i18n::set_active_locale("uk").unwrap();
-    // Key names, the same in every language.
-    let same = ["1 \u{2013} 5 / Ctrl+Tab", "F1 / Esc"];
-    let mut checked = 0;
-    for (file, src) in SOURCES {
-        // Only the program's own text, not the tests.
-        let src = src.split("\n#[cfg(test)]\n#[path = ").next().unwrap_or(src);
-        for (en, _) in literal_args(src, "tr_sound(", false) {
-            checked += 1;
-            if !same.contains(&en.as_str()) {
-                assert_ne!(tr_sound(&en), en.as_str(), "{file}: tr_sound({en:?}) has no Ukrainian");
-            }
-        }
-        for (en, _) in literal_args(src, "i18n::tr(", false) {
-            checked += 1;
-            assert_ne!(i18n::tr_dyn_locale("uk", &en), en.as_str(), "{file}: tr({en:?}) has no Ukrainian");
-        }
-        for (en, uk) in literal_args(src, "tr_tpl(", true) {
-            checked += 1;
-            let uk = uk.unwrap_or_else(|| panic!("{file}: tr_tpl({en:?}) without a Ukrainian text"));
-            assert!(uk.chars().any(|c| ('\u{400}'..='\u{4ff}').contains(&c)), "{file}: {en:?} -> {uk:?}");
-            // Placeholders stay identical.
-            for ph in ["{0}", "{1}", "{2}"] {
-                assert_eq!(en.contains(ph), uk.contains(ph), "{file}: {en:?} -> {uk:?}");
-            }
-        }
-    }
-    assert!(checked > 100, "the scan found only {checked} literals");
-    for m in [crate::micfx::Mode::Gate, crate::micfx::Mode::Suppression] {
-        assert_eq!(tr_sound(m.device_description()), m.device_label("uk"));
-    }
-    assert_eq!(crate::ui::tr_err_detail("pactl is not installed"), "pactl не встановлено");
-    assert_eq!(
-        crate::ui::tr_err_detail("the sound server does not answer (Connection refused)"),
-        "звуковий сервер не відповідає (Connection refused)"
-    );
-    assert_eq!(
-        tr_action_err("change volume", "no such stream"),
-        "Не вдалося змінити гучність: такого потоку немає"
-    );
-}
-
 #[test]
 fn test_no_russian_letters_anywhere_in_the_sources() {
     for (file, src) in SOURCES {
@@ -712,5 +665,5 @@ fn scale_change_renders_crisp_and_preserves_tab_state() {
     let src = include_str!(concat!(env!("CARGO_MANIFEST_DIR"), "/src/lib.rs"));
     let code = src.split("#[cfg(test)]\n#[path = ").next().unwrap();
     assert!(code.contains("WindowScale::attach(&conn, root, main_win, scale)"));
-    assert!(code.contains("self.main_win_scale.on_event(&self.conn, &ev)"));
-})
+        assert!(code.contains("self.main_win_scale.on_event(&self.conn, &ev)"));
+}

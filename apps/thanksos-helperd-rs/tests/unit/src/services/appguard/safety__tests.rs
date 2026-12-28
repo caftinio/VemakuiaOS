@@ -48,7 +48,7 @@ fn critical_services_and_users() {
     assert!(critical_user("_apt", None).is_some());
     assert!(critical_user("games", Some(5)).is_none());
     let c = critical_unit("ssh.service").unwrap();
-    assert!(!c.uk.chars().any(|ch| "ыэъё".contains(ch)));
+    assert!(!c.en.is_empty());
 }
 
 #[test]
@@ -62,5 +62,4 @@ fn interpreters_are_named() {
     assert!(interpreter("/usr/bin/firefox").is_none());
     let w = interpreter("/usr/bin/python3").unwrap();
     assert!(w.en.contains("every Python program"));
-    assert!(w.uk.contains("Python"));
 }

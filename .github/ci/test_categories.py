@@ -23,11 +23,13 @@ CATEGORIES = [
     ]),
     ("session-and-wm", [
         "thanksos-session-rs", "thanksos-wm-rs", "thanksos-osd-rs",
+        "thanksos-alttab-rs",
     ]),
     ("desktop-shell", [
         "thanksos-shell-bin", "thanksos-desktop-rs",
         "thanksos-taskbar-rs", "thanksos-startmenu-rs",
         "thanksos-search-ui-rs", "thanksos-searchd-rs",
+        "thanksos-snip-rs",
     ]),
     ("tray-clipboard-agents", [
         "thanksos-clipboard-rs", "thanksos-watchers-rs",

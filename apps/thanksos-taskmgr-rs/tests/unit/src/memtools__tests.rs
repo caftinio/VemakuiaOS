@@ -66,32 +66,30 @@ fn reply_and_errors_are_read_like_the_helper_sends_them() {
 #[test]
 fn button_state_machine() {
     let mut s = FreeRamState::default();
-    assert_eq!((s.button_label(false), s.status(false)), ("Free RAM", None));
+    assert_eq!((s.button_label(), s.status()), ("Free RAM", None));
     assert!(s.start());
     assert!(!s.start(), "a second click while running does nothing");
-    assert_eq!(s.button_label(false), "Freeing…");
-    assert_eq!(s.button_label(true), "Звільнення…");
-    s.finish(Ok(Reclaimed { before_kb: 1, after_kb: 655_361, freed_kb: 655_360, compact_skipped: false }), false);
-    assert_eq!(s.status(false), Some(("Freed 640 MB".into(), false)));
+    assert_eq!(s.button_label(), "Freeing…");
+    s.finish(Ok(Reclaimed { before_kb: 1, after_kb: 655_361, freed_kb: 655_360, compact_skipped: false }));
+    assert_eq!(s.status(), Some(("Freed 640 MB".into(), false)));
     // A game was running: the line says compaction was left out, and it is not an error.
     let mut g = FreeRamState::default();
-    g.finish(Ok(Reclaimed { before_kb: 1, after_kb: 655_361, freed_kb: 655_360, compact_skipped: true }), false);
+    g.finish(Ok(Reclaimed { before_kb: 1, after_kb: 655_361, freed_kb: 655_360, compact_skipped: true }));
     assert_eq!(
-        g.status(false),
+        g.status(),
         Some(("Freed 640 MB; not compacted: a game is running".into(), false))
     );
-    assert_eq!(g.status(true), Some(("Звільнено 640 МБ; без ущільнення: працює гра".into(), false)));
-    assert_eq!(s.button_label(false), "Free RAM");
+    assert_eq!(s.button_label(), "Free RAM");
     // Dismissing the password prompt quietly goes back to idle.
     assert!(s.start());
-    s.finish(Err(ReclaimError::Dismissed), false);
+    s.finish(Err(ReclaimError::Dismissed));
     assert_eq!(s, FreeRamState::Idle);
     assert!(s.start());
-    s.finish(Err(ReclaimError::TooSoon), true);
-    assert_eq!(s.status(true), Some((tr_in(Str::TooSoon).to_string(), true)));
+    s.finish(Err(ReclaimError::TooSoon));
+    assert_eq!(s.status(), Some((tr_in(Str::TooSoon).to_string(), true)));
     assert!(s.start());
-    s.finish(Err(ReclaimError::Failed("disk on fire".into())), false);
-    assert_eq!(s.status(false), Some(("Could not free memory: disk on fire".into(), true)));
+    s.finish(Err(ReclaimError::Failed("disk on fire".into())));
+    assert_eq!(s.status(), Some(("Could not free memory: disk on fire".into(), true)));
 }
 
 #[test]

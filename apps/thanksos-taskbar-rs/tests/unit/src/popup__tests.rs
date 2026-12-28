@@ -1903,27 +1903,6 @@ fn test_volume_flyout_labels_fit_in_en_and_uk_at_every_scale() {
     }
 }
 
-#[ignore = "locale pack cut"]
-#[test]
-fn test_clock_flyout_dates_read_as_ukrainian_genitive() {
-    assert_eq!(long_date_in("uk", (2026, 12, 10), true), "четвер, 10 грудня 2026 р.");
-    assert_eq!(long_date_in("uk", (2026, 12, 10), false), "четвер, 10 грудня");
-    assert_eq!(long_date_in("uk", (2027, 1, 1), true), "п'ятниця, 1 січня 2027 р.");
-    assert_eq!(long_date_in("en", (2026, 12, 10), true), "Thursday, December 10, 2026");
-    assert_eq!(long_date_in("en", (2026, 12, 10), false), "Thursday, December 10");
-    for m in UK_MONTHS_GENITIVE {
-        assert!(m.chars().all(char::is_lowercase) && !m.ends_with('ь'), "{m}");
-    }
-    for (m, d) in (1..=12).zip([31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31]) {
-        let s = long_date_in("uk", (2026, m, d), true);
-        assert!(!s.contains(i18n::tr_locale("uk", MONTHS_EN[(m - 1) as usize])), "{s}");
-        assert!(s.starts_with(|c: char| c.is_lowercase()), "{s}");
-    }
-    let _guard = crate::tests::LocaleTestGuard::acquire("uk");
-    assert_eq!(format_selected_day_heading((2026, 12, 10), 2026), "четвер, 10 грудня");
-    assert_eq!(format_selected_day_heading((2027, 12, 10), 2026), "п'ятниця, 10 грудня 2027 р.");
-    assert!(today_time_and_full_date().1.ends_with(" р."));
-}
 
 #[test]
 fn test_clock_footer_widths_keep_the_calendars_link_whole() {

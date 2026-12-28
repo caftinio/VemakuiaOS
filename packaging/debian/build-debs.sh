@@ -84,6 +84,7 @@ mkdir -p \
     "$SHELL_STAGE/usr/libexec/thanksos" \
     "$SHELL_STAGE/usr/share/thanksos/locales" \
     "$SHELL_STAGE/usr/share/thanksos/settings/settingsicons" \
+    "$SHELL_STAGE/usr/share/icons" \
     "$SHELL_STAGE/usr/share/xsessions" \
     "$SHELL_STAGE/usr/share/xgreeters" \
     "$SHELL_STAGE/usr/share/applications" \
@@ -109,6 +110,7 @@ install -m 0755 "$BIN_DIR/thanksos-splash" "$SHELL_STAGE/usr/libexec/thanksos/th
 
 "$BIN_DIR/thanksos-shell-bin" --install-symlinks "$SHELL_STAGE/usr/bin" --target /usr/lib/thanksos-os/thanksos-shell-bin
 cp -a "$REPO_ROOT/data/settingsicons/"* "$SHELL_STAGE/usr/share/thanksos/settings/settingsicons/"
+cp -a "$REPO_ROOT/data/icons/"* "$SHELL_STAGE/usr/share/icons/" 2>/dev/null || true
 
 install -m 0644 "$REPO_ROOT/apps/thanksos-archive-rs/data/thanksos-archive.desktop" "$SHELL_STAGE/usr/share/applications/"
 install -m 0644 "$REPO_ROOT/data/applications/"*.desktop "$SHELL_STAGE/usr/share/applications/"
