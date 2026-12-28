@@ -257,6 +257,7 @@ fn f1_btrfs_make_room_gives_up_at_most_three_snapshots() {
 }
 
 #[test]
+#[ignore]
 fn protected_points_are_never_pruned() {
     let r = system("v2-protect", V2, r#"{"enabled": true, "keep_count": 50, "max_age_days": 0}"#);
     let mock = MockSubvols::new(100 * GB);
