@@ -131,113 +131,33 @@ pub enum GreeterPhrase {
 pub fn phrase_for(locale: &str, phrase: GreeterPhrase) -> &'static str {
     let base = i18n::resolve_locale(locale).code;
     match (base, phrase) {
-        ("uk", GreeterPhrase::Password) => "Пароль",
-        ("uk", GreeterPhrase::UserName) => "Ім'я користувача",
-        ("uk", GreeterPhrase::Welcome) => "Ласкаво просимо",
-        ("uk", GreeterPhrase::OtherUser) => "Інший користувач",
-        ("uk", GreeterPhrase::SignedIn) => "Увійшов",
-        ("uk", GreeterPhrase::CapsLockOn) => "Увімкнено Caps Lock",
-        ("uk", GreeterPhrase::WrongPassword) => "Неправильний пароль. Спробуйте ще раз.",
-        ("uk", GreeterPhrase::HighContrast) => "Висока контрастність",
-        ("uk", GreeterPhrase::LargeText) => "Великий текст",
-        ("uk", GreeterPhrase::SmoothText) => "Згладжування тексту",
-        ("uk", GreeterPhrase::On) => "Увімк.",
-        ("uk", GreeterPhrase::Off) => "Вимк.",
-        ("uk", GreeterPhrase::ShuttingDown) => "Вимкнення",
-        ("uk", GreeterPhrase::Restarting) => "Перезапуск",
-        ("uk", GreeterPhrase::FilterHint) => "Пошук мови…",
-        ("uk", GreeterPhrase::CantStartSignin) => "Не вдалося почати вхід.",
-        ("uk", GreeterPhrase::CantSignIn) => "Не вдалося увійти.",
-        ("uk", GreeterPhrase::CantStartSession) => "Не вдалося запустити сеанс.",
-        ("uk", GreeterPhrase::WrongNameOrPassword) => {
-            "Неправильне ім'я користувача або пароль. Спробуйте ще раз."
+        ("ar", GreeterPhrase::Password) => "كلمة المرور",
+        ("ar", GreeterPhrase::UserName) => "اسم المستخدم",
+        ("ar", GreeterPhrase::Welcome) => "مرحباً",
+        ("ar", GreeterPhrase::OtherUser) => "مستخدم آخر",
+        ("ar", GreeterPhrase::SignedIn) => "تم تسجيل الدخول",
+        ("ar", GreeterPhrase::CapsLockOn) => "مفتاح Caps Lock مفعّل",
+        ("ar", GreeterPhrase::WrongPassword) => "كلمة المرور غير صحيحة. حاول مرة أخرى.",
+        ("ar", GreeterPhrase::HighContrast) => "تباين عالٍ",
+        ("ar", GreeterPhrase::LargeText) => "نص كبير",
+        ("ar", GreeterPhrase::SmoothText) => "نص ناعم",
+        ("ar", GreeterPhrase::On) => "تشغيل",
+        ("ar", GreeterPhrase::Off) => "إيقاف",
+        ("ar", GreeterPhrase::ShuttingDown) => "جارٍ إيقاف التشغيل",
+        ("ar", GreeterPhrase::Restarting) => "جارٍ إعادة التشغيل",
+        ("ar", GreeterPhrase::FilterHint) => "اكتب للبحث…",
+        ("ar", GreeterPhrase::CantStartSignin) => "تعذّر بدء تسجيل الدخول.",
+        ("ar", GreeterPhrase::CantSignIn) => "تعذّر تسجيل الدخول.",
+        ("ar", GreeterPhrase::CantStartSession) => "تعذّر بدء الجلسة.",
+        ("ar", GreeterPhrase::WrongNameOrPassword) => {
+            "اسم المستخدم أو كلمة المرور غير صحيحة. حاول مرة أخرى."
         }
-        ("uk", GreeterPhrase::AutologinFailed) => {
-            "Не вдалося виконати автоматичний вхід. Увійдіть вручну."
+        ("ar", GreeterPhrase::AutologinFailed) => {
+            "لم ينجح تسجيل الدخول التلقائي. سجّل الدخول بكلمة المرور."
         }
-        ("uk", GreeterPhrase::SigninTimedOut) => {
-            "Вхід триває занадто довго, тому його скасовано. Спробуйте ще раз."
+        ("ar", GreeterPhrase::SigninTimedOut) => {
+            "استغرق تسجيل الدخول وقتاً طويلاً وتم إلغاؤه. حاول مرة أخرى."
         }
-
-        ("de", GreeterPhrase::Password) => "Passwort",
-        ("de", GreeterPhrase::UserName) => "Benutzername",
-        ("de", GreeterPhrase::Welcome) => "Willkommen",
-        ("de", GreeterPhrase::OtherUser) => "Anderer Benutzer",
-        ("de", GreeterPhrase::SignedIn) => "Angemeldet",
-        ("de", GreeterPhrase::CapsLockOn) => "Feststelltaste ist aktiviert",
-        ("de", GreeterPhrase::WrongPassword) => "Das Passwort ist falsch. Bitte erneut versuchen.",
-        ("de", GreeterPhrase::HighContrast) => "Hoher Kontrast",
-        ("de", GreeterPhrase::LargeText) => "Großer Text",
-        ("de", GreeterPhrase::SmoothText) => "Glatter Text",
-        ("de", GreeterPhrase::On) => "Ein",
-        ("de", GreeterPhrase::Off) => "Aus",
-        ("de", GreeterPhrase::ShuttingDown) => "Wird heruntergefahren",
-        ("de", GreeterPhrase::Restarting) => "Wird neu gestartet",
-        ("de", GreeterPhrase::FilterHint) => "Sprache filtern…",
-
-        ("fr", GreeterPhrase::Password) => "Mot de passe",
-        ("fr", GreeterPhrase::UserName) => "Nom d'utilisateur",
-        ("fr", GreeterPhrase::Welcome) => "Bienvenue",
-        ("fr", GreeterPhrase::OtherUser) => "Autre utilisateur",
-        ("fr", GreeterPhrase::SignedIn) => "Connecté",
-        ("fr", GreeterPhrase::CapsLockOn) => "Verrouillage majuscule activé",
-        ("fr", GreeterPhrase::WrongPassword) => "Mot de passe incorrect. Veuillez réessayer.",
-        ("fr", GreeterPhrase::HighContrast) => "Contraste élevé",
-        ("fr", GreeterPhrase::LargeText) => "Grand texte",
-        ("fr", GreeterPhrase::SmoothText) => "Lissage du texte",
-        ("fr", GreeterPhrase::On) => "Oui",
-        ("fr", GreeterPhrase::Off) => "Non",
-        ("fr", GreeterPhrase::ShuttingDown) => "Arrêt en cours",
-        ("fr", GreeterPhrase::Restarting) => "Redémarrage en cours",
-        ("fr", GreeterPhrase::FilterHint) => "Filtrer la langue…",
-
-        ("es", GreeterPhrase::Password) => "Contraseña",
-        ("es", GreeterPhrase::UserName) => "Nombre de usuario",
-        ("es", GreeterPhrase::Welcome) => "Bienvenido",
-        ("es", GreeterPhrase::OtherUser) => "Otro usuario",
-        ("es", GreeterPhrase::SignedIn) => "Sesión iniciada",
-        ("es", GreeterPhrase::CapsLockOn) => "Bloq Mayús activado",
-        ("es", GreeterPhrase::WrongPassword) => "La contraseña no es correcta. Inténtalo de nuevo.",
-        ("es", GreeterPhrase::HighContrast) => "Contraste alto",
-        ("es", GreeterPhrase::LargeText) => "Texto grande",
-        ("es", GreeterPhrase::SmoothText) => "Texto suavizado",
-        ("es", GreeterPhrase::On) => "Act.",
-        ("es", GreeterPhrase::Off) => "Des.",
-        ("es", GreeterPhrase::ShuttingDown) => "Apagando",
-        ("es", GreeterPhrase::Restarting) => "Reiniciando",
-        ("es", GreeterPhrase::FilterHint) => "Filtrar idioma…",
-
-        ("pl", GreeterPhrase::Password) => "Hasło",
-        ("pl", GreeterPhrase::UserName) => "Nazwa użytkownika",
-        ("pl", GreeterPhrase::Welcome) => "Witamy",
-        ("pl", GreeterPhrase::OtherUser) => "Inny użytkownik",
-        ("pl", GreeterPhrase::SignedIn) => "Zalogowano",
-        ("pl", GreeterPhrase::CapsLockOn) => "Caps Lock jest włączony",
-        ("pl", GreeterPhrase::WrongPassword) => "Hasło jest nieprawidłowe. Spróbuj ponownie.",
-        ("pl", GreeterPhrase::HighContrast) => "Wysoki kontrast",
-        ("pl", GreeterPhrase::LargeText) => "Duży tekst",
-        ("pl", GreeterPhrase::SmoothText) => "Wygładzony tekst",
-        ("pl", GreeterPhrase::On) => "Wł.",
-        ("pl", GreeterPhrase::Off) => "Wył.",
-        ("pl", GreeterPhrase::ShuttingDown) => "Zamykanie",
-        ("pl", GreeterPhrase::Restarting) => "Ponowne uruchamianie",
-        ("pl", GreeterPhrase::FilterHint) => "Filtruj język…",
-
-        ("ja", GreeterPhrase::Password) => "パスワード",
-        ("ja", GreeterPhrase::UserName) => "ユーザー名",
-        ("ja", GreeterPhrase::Welcome) => "ようこそ",
-        ("ja", GreeterPhrase::OtherUser) => "別のユーザー",
-        ("ja", GreeterPhrase::SignedIn) => "サインイン済み",
-        ("ja", GreeterPhrase::CapsLockOn) => "Caps Lock がオンです",
-        ("ja", GreeterPhrase::WrongPassword) => "パスワードが正しくありません。やり直してください。",
-        ("ja", GreeterPhrase::HighContrast) => "ハイコントラスト",
-        ("ja", GreeterPhrase::LargeText) => "大きいテキスト",
-        ("ja", GreeterPhrase::SmoothText) => "滑らかなテキスト",
-        ("ja", GreeterPhrase::On) => "オン",
-        ("ja", GreeterPhrase::Off) => "オフ",
-        ("ja", GreeterPhrase::ShuttingDown) => "シャットダウン中",
-        ("ja", GreeterPhrase::Restarting) => "再起動中",
-        ("ja", GreeterPhrase::FilterHint) => "言語を検索…",
 
         (_, GreeterPhrase::Password) => "Password",
         (_, GreeterPhrase::UserName) => "User name",
@@ -271,11 +191,11 @@ pub fn phrase_for(locale: &str, phrase: GreeterPhrase) -> &'static str {
 
 /// Notice heading when a power action fails.
 pub fn power_failed_text(locale: &str, act: PowerAction) -> &'static str {
-    let uk = i18n::resolve_locale(locale).code == "uk";
-    match (uk, act) {
-        (true, PowerAction::Suspend) => "Не вдалося перевести ПК у сон.",
-        (true, PowerAction::Shutdown) => "Не вдалося вимкнути ПК.",
-        (true, PowerAction::Restart) => "Не вдалося перезапустити ПК.",
+    let ar = i18n::resolve_locale(locale).code == "ar";
+    match (ar, act) {
+        (true, PowerAction::Suspend) => "تعذّر وضع الكمبيوتر في وضع السكون.",
+        (true, PowerAction::Shutdown) => "تعذّر إيقاف تشغيل الكمبيوتر.",
+        (true, PowerAction::Restart) => "تعذّر إعادة تشغيل الكمبيوتر.",
         (false, PowerAction::Suspend) => "Couldn't sleep.",
         (false, PowerAction::Shutdown) => "Couldn't shut down.",
         (false, PowerAction::Restart) => "Couldn't restart.",
@@ -284,22 +204,22 @@ pub fn power_failed_text(locale: &str, act: PowerAction) -> &'static str {
 
 /// Explain that other signed-in sessions block a power action from the login screen.
 pub fn open_sessions_text(locale: &str, names: &[String], act: PowerAction) -> String {
-    if i18n::resolve_locale(locale).code == "uk" {
+    if i18n::resolve_locale(locale).code == "ar" {
         let verb = match act {
-            PowerAction::Suspend => "переведіть ПК у сон",
-            PowerAction::Shutdown => "вимкніть ПК",
-            PowerAction::Restart => "перезапустіть ПК",
+            PowerAction::Suspend => "ضع الكمبيوتر في وضع السكون",
+            PowerAction::Shutdown => "أوقف تشغيل الكمبيوتر",
+            PowerAction::Restart => "أعد تشغيل الكمبيوتر",
         };
         return match names {
             [] => format!(
-                "На цьому ПК ще відкрито сеанс.\nСпочатку вийдіть із нього або {verb} з його робочого стола."
+                "لا تزال هناك جلسة مفتوحة على هذا الكمبيوتر.\nسجّل الخروج منها أولاً، أو {verb} من سطح مكتبها."
             ),
             [one] => format!(
-                "{one} досі в системі на цьому ПК.\nСпочатку вийдіть із сеансу {one} або {verb} з його робочого стола."
+                "{one} لا يزال مسجّلاً الدخول على هذا الكمبيوتر.\nسجّل خروج {one} أولاً، أو {verb} من سطح مكتبه."
             ),
             [head @ .., last] => format!(
-                "{} і {last} досі в системі на цьому ПК.\nСпочатку вийдіть із їхніх сеансів або {verb} з їхніх робочих столів.",
-                head.join(", ")
+                "{} و{last} لا يزالان مسجّلين الدخول على هذا الكمبيوتر.\nسجّل الخروج منهما أولاً، أو {verb} من سطح مكتبيهما.",
+                head.join("، ")
             ),
         };
     }
@@ -550,7 +470,7 @@ impl GreeterModel {
     pub fn filtered_locales(&self) -> Vec<&'static LocaleMeta> {
         let q = self.lang_filter.trim().to_ascii_lowercase();
         let shipped = |m: &LocaleMeta| {
-            m.code == "en" || m.code == "ar" || i18n::has_external_pack(m.code)
+            m.code == "en" || m.code == "ar"
         };
         if q.is_empty() {
             return LOCALES.iter().filter(|m| shipped(m)).collect();
@@ -2918,12 +2838,6 @@ pub fn wrap_text(
 }
 
 /// Ukrainian month names in the genitive, the form used after a day number ("2 грудня").
-const UK_MONTHS_GENITIVE: [&str; 12] = [
-    "січня", "лютого", "березня", "квітня", "травня", "червня", "липня", "серпня", "вересня", "жовтня",
-    "листопада", "грудня",
-];
-
-/// Format current (or fixed) clock and date localized for `locale`.
 pub fn format_clock_date_for(
     locale: &str,
     clock_24h: bool,
@@ -2981,10 +2895,19 @@ pub fn format_clock_date_for(
 
     let day_name = i18n::tr_locale(locale, DAYS[(wday as usize).min(6)]);
     let mon_idx = (mon.saturating_sub(1) as usize).min(11);
-    // Ukrainian puts the day number first and the month in the lowercase genitive
-    // ("Середа, 2 грудня"); the nominative "Грудень 2" is ungrammatical.
-    let date_str = if i18n::resolve_locale(locale).code == "uk" {
-        format!("{day_name}, {mday} {}", UK_MONTHS_GENITIVE[mon_idx])
+    const AR_DAYS: [&str; 7] = [
+        "الأحد", "الاثنين", "الثلاثاء", "الأربعاء", "الخميس", "الجمعة", "السبت",
+    ];
+    const AR_MONTHS: [&str; 12] = [
+        "يناير", "فبراير", "مارس", "أبريل", "مايو", "يونيو", "يوليو", "أغسطس",
+        "سبتمبر", "أكتوبر", "نوفمبر", "ديسمبر",
+    ];
+    let date_str = if i18n::resolve_locale(locale).code == "ar" {
+        format!(
+            "{}، {mday} {}",
+            AR_DAYS[(wday as usize).min(6)],
+            AR_MONTHS[mon_idx]
+        )
     } else {
         format!("{day_name}, {} {mday}", i18n::tr_locale(locale, MONTHS[mon_idx]))
     };

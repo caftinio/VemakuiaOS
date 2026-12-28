@@ -1,7 +1,6 @@
 //! Global ThanksOS multi-language internationalization (i18n) engine.
 //!
-//! Supports 111 global languages (Ukrainian `uk`, English `en`, and 109 other
-//! languages; Russian `ru` is excluded by policy) with:
+//! Supports English (default) and Arabic (right-to-left), with:
 //! - Lock-free atomic fast path for [`t`]
 //! - BCP-47 & POSIX tag normalization with base-tag fallback in [`t_for`]
 //! - RTL detection via [`is_rtl`]
@@ -11,7 +10,6 @@
 
 pub mod catalog;
 pub mod locales;
-pub mod packs;
 pub mod phrases;
 pub mod phrases_ext;
 
@@ -19,9 +17,6 @@ pub use catalog::MsgKey;
 pub use locales::{
     find_locale, is_blocked_locale_tag, locale_index, resolve_locale, try_resolve_locale,
     LocaleMeta, DEFAULT_LOCALE, LOCALES,
-};
-pub use packs::{
-    clear_missing_pack_cache, has_external_pack, installed_external_packs, validate_pack_bytes,
 };
 pub use phrases::{has_full_translation, tr, tr_dyn, tr_dyn_locale, tr_locale};
 pub use phrases_ext::EXT_PHRASE_COUNT;
@@ -177,8 +172,8 @@ pub fn active_locale_meta() -> &'static LocaleMeta {
     &LOCALES[active_index()]
 }
 
-/// Switch the in-memory cached active locale to `code` (validating against the
-/// 111 supported locales and rejecting `ru*` or unknown codes).
+/// Switch the in-memory cached active locale to `code` (English or Arabic only;
+/// rejecting `ru*` and unknown codes).
 pub fn set_active_locale(code: &str) -> Result<(), String> {
     let meta = locales::try_resolve_locale(code)
         .ok_or_else(|| format!("unsupported locale: {code:?}"))?;

@@ -869,7 +869,7 @@ impl Wizard {
         thanksos_common_rs::i18n::tr_locale(&self.locale_code, key)
     }
 
-    /// Full 111-language catalog from `thanksos_common_rs::i18n` (strictly zero Russian).
+    /// Supported UI language catalog from `thanksos_common_rs::i18n` (English and Arabic; zero Russian).
     pub fn i18n_languages() -> &'static [thanksos_common_rs::i18n::LocaleMeta] {
         thanksos_common_rs::i18n::LOCALES
     }
@@ -879,13 +879,13 @@ impl Wizard {
         thanksos_common_rs::i18n::resolve_locale(&self.locale_code)
     }
 
-    /// Filtered 111-language list matching `self.lang_filter` against native name, English name,
+    /// Filtered supported-language list matching `self.lang_filter` against native name, English name,
     /// BCP-47 code, POSIX locale, or `"rtl"` (for right-to-left scripts).
     pub fn languages_filtered(&self) -> Vec<&'static thanksos_common_rs::i18n::LocaleMeta> {
         let q = self.lang_filter.text.trim().to_lowercase();
         Self::i18n_languages()
             .iter()
-            .filter(|m| m.code == "en" || thanksos_common_rs::i18n::has_external_pack(m.code))
+            .filter(|m| m.code == "en" || m.code == "ar")
             .filter(|m| {
                 q.is_empty()
                     || m.native_name.to_lowercase().contains(&q)

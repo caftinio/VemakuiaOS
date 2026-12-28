@@ -38,7 +38,7 @@ pub fn plan(mode: TargetMode) -> InstallPlan {
             kb_extra: Some("ua".into()),
             kb_switch: default_kb_switch(),
         },
-        locale_code: "uk".into(),
+        locale_code: "en".into(),
         install_lang_extras: false,
         uefi: true,
         squashfs_path: "/cdrom/casper/filesystem.squashfs".into(),
@@ -518,16 +518,15 @@ fn locale_code_validation_accepts_50_and_rejects_russian() {
 fn install_lang_extras_summary_step_and_json_default() {
     let pr = live_probe();
     let mut p = plan(TargetMode::EraseDisk { disk: "/dev/sda".into() });
-    p.locale_code = "ja".into();
-    p.region = crate::system::region_for_locale("ja").unwrap();
+    p.locale_code = "ar".into();
+    p.region = crate::system::region_for_locale("ar").unwrap();
     p.install_lang_extras = true;
     let steps = validate_plan(&p, &pr).unwrap();
     let ex = steps
         .iter()
         .find(|s| s.title == "Language extras")
         .expect("Language extras summary step");
-    assert!(ex.detail.contains("fcitx5-mozc"), "{}", ex.detail);
-    assert!(ex.detail.contains("65-thanksos-ime.conf"), "{}", ex.detail);
+    assert!(ex.detail.contains("fonts-noto-extra"), "{}", ex.detail);
     assert!(!ex.destructive);
 }
 
@@ -611,24 +610,28 @@ fn rejects_system_group_usernames_before_formatting() {
     }
 }
 
-#[ignore = "locale pack cut"]
 #[test]
 fn missing_locale_code_derives_from_region_locale() {
     let j = r#"{
       "mode": {"type": "erase_disk", "disk": "/dev/sda"},
       "account": {"full_name": "Olena", "username": "olena", "password": "pw", "hostname": "olena-pc", "autologin": false},
-      "region": {"locale": "uk_UA.UTF-8", "timezone": "Europe/Kyiv", "kb_layout": "us", "kb_extra": "ua"},
+      "region": {"locale": "ar_SA.UTF-8", "timezone": "Asia/Riyadh", "kb_layout": "us", "kb_extra": "ara"},
       "uefi": true,
       "squashfs_path": "/cdrom/casper/filesystem.squashfs"
     }"#;
     let p = InstallPlan::from_json(j).unwrap();
-    assert_eq!(p.locale_code, "uk");
-    assert_eq!(crate::postinstall::target_posix_locale(&p), "uk_UA.UTF-8");
+    assert_eq!(p.locale_code, "ar");
+    assert_eq!(crate::postinstall::target_posix_locale(&p), "ar_SA.UTF-8");
 
-    let j_de = j.replace("uk_UA.UTF-8", "de_DE.UTF-8");
-    let p_de = InstallPlan::from_json(&j_de).unwrap();
-    assert_eq!(p_de.locale_code, "de");
-    assert_eq!(crate::postinstall::target_posix_locale(&p_de), "de_DE.UTF-8");
+    let j_en = j.replace("ar_SA.UTF-8", "en_GB.UTF-8").replace("Asia/Riyadh", "Europe/London");
+    let p_en = InstallPlan::from_json(&j_en).unwrap();
+    assert_eq!(p_en.locale_code, "en");
+    assert_eq!(crate::postinstall::target_posix_locale(&p_en), "en_GB.UTF-8");
+
+    // Removed languages fall back to English, never to their old code.
+    let j_uk = j.replace("ar_SA.UTF-8", "uk_UA.UTF-8");
+    let p_uk = InstallPlan::from_json(&j_uk).unwrap();
+    assert_eq!(p_uk.locale_code, "en");
 }
 
 #[test]

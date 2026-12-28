@@ -36,6 +36,7 @@ thanksos-search-ui-rs = { path = "../thanksos-search-ui-rs" }
 thanksos-searchd-rs = { path = "../thanksos-searchd-rs" }
 thanksos-services-rs = { path = "../thanksos-services-rs" }
 thanksos-settings-rs = { path = "../thanksos-settings-rs" }
+thanksos-snip-rs = { path = "../thanksos-snip-rs" }
 thanksos-sound-rs = { path = "../thanksos-sound-rs" }
 thanksos-startmenu-rs = { path = "../thanksos-startmenu-rs" }
 thanksos-sysprop-rs = { path = "../thanksos-sysprop-rs" }

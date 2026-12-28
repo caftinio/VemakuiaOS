@@ -1,6 +1,6 @@
 // @generated — Extended ThanksOS UI phrase catalog across ALL remaining 45+ GUI apps.
 //
-// Total extended phrases: 12035 (built-in English + Arabic; all other languages load from `.thanksoslang` packs).
+// Total extended phrases: 12035 (built-in English + Arabic).
 
 use super::phrases::PhraseEntry;
 
@@ -6869,8 +6869,8 @@ pub(super) const EXT_PHRASES: &[PhraseEntry] = &[
         ar: "اختيار الوجهة...",
     },
     PhraseEntry {
-        en: "Choose from 111 global display languages, manage keyboard layouts and switching shortcuts, and preview regional formats.",
-        ar: "اختر من بين 111 لغة عرض عالمية، وأدر تخطيطات لوحة المفاتيح واختصارات التبديل، وعاين التنسيقات الإقليمية.",
+        en: "Choose English or Arabic as the display language, manage keyboard layouts and switching shortcuts, and preview regional formats.",
+        ar: "اختر الإنجليزية أو العربية كلغة عرض، وأدر تخطيطات لوحة المفاتيح واختصارات التبديل، وعاين التنسيقات الإقليمية.",
     },
     PhraseEntry {
         en: "Choose home folders, app and desktop settings, custom folders, and exclude patterns",
@@ -24209,8 +24209,8 @@ pub(super) const EXT_PHRASES: &[PhraseEntry] = &[
         ar: "الفارسية",
     },
     PhraseEntry {
-        en: "Persisted in ~/.config/thanksos/locale.json. Supports 111 global languages with live shell preview and RTL script support.",
-        ar: "تُحفظ في ~/.config/thanksos/locale.json. يدعم 111 لغة عالمية مع معاينة فورية للواجهة ودعم الكتابة من اليمين لليسار.",
+        en: "Persisted in ~/.config/thanksos/locale.json. Supports English and Arabic with live shell preview and RTL script support.",
+        ar: "تُحفظ في ~/.config/thanksos/locale.json. يدعم الإنجليزية والعربية مع معاينة فورية للواجهة ودعم الكتابة من اليمين لليسار.",
     },
     PhraseEntry {
         en: "Personal folders",

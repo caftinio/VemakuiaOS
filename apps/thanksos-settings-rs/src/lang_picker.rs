@@ -1,7 +1,7 @@
-//! 111-language global picker logic, live preview snippets, and guarded persistence
+//! English/Arabic language picker logic, live preview snippets, and guarded persistence
 //! wired directly to `thanksos_common_rs::i18n`.
 //!
-//! Strictly enforces ThanksOS's 111-language policy (zero Russian) and guards
+//! Strictly enforces ThanksOS's two-language policy (English default, Arabic RTL; zero Russian) and guards
 //! `persist_active_locale()` with the automation/test sandbox check so tests
 //! never write to real `$HOME`.
 
@@ -21,7 +21,7 @@ pub const IME_DROPIN_FILENAME: &str = "65-thanksos-ime.conf";
 /// Exact `environment.d` body written when a selected language requires Fcitx5 IME.
 pub const IME_ENV_BODY: &str = "GTK_IM_MODULE=fcitx\nQT_IM_MODULE=fcitx\nXMODIFIERS=@im=fcitx\n";
 
-/// Optional on-demand input method and font pack for CJK and complex-script languages.
+/// Optional on-demand font pack for Arabic (installed from the official Debian repo).
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct LanguageExtraPack {
     pub title: &'static str,
@@ -30,89 +30,17 @@ pub struct LanguageExtraPack {
     pub needs_fcitx5: bool,
 }
 
-const ZH_HANS_PACKAGES: &[&str] = &[
-    "fcitx5",
-    "fcitx5-chinese-addons",
-    "fcitx5-frontend-gtk3",
-    "fcitx5-frontend-gtk4",
-    "fcitx5-frontend-qt6",
-    "fonts-noto-cjk",
-];
-const ZH_HANT_PACKAGES: &[&str] = &[
-    "fcitx5",
-    "fcitx5-chinese-addons",
-    "fcitx5-frontend-gtk3",
-    "fcitx5-frontend-gtk4",
-    "fcitx5-frontend-qt6",
-    "fonts-noto-cjk",
-];
-const JA_PACKAGES: &[&str] = &[
-    "fcitx5",
-    "fcitx5-mozc",
-    "fcitx5-frontend-gtk3",
-    "fcitx5-frontend-gtk4",
-    "fcitx5-frontend-qt6",
-    "fonts-noto-cjk",
-];
-const KO_PACKAGES: &[&str] = &[
-    "fcitx5",
-    "fcitx5-hangul",
-    "fcitx5-frontend-gtk3",
-    "fcitx5-frontend-gtk4",
-    "fcitx5-frontend-qt6",
-    "fonts-noto-cjk",
-];
-const VI_PACKAGES: &[&str] = &[
-    "fcitx5",
-    "fcitx5-unikey",
-    "fcitx5-frontend-gtk3",
-    "fcitx5-frontend-gtk4",
-    "fcitx5-frontend-qt6",
-];
 const COMPLEX_SCRIPT_FONT_PACKAGES: &[&str] = &["fonts-noto-core", "fonts-noto-extra"];
 
-/// Resolve any supported BCP-47 or POSIX locale tag to its optional on-demand IME / font pack.
-///
-/// Standard Latin and Cyrillic languages return `None` because they work out of the box on the ISO.
+/// Resolve a supported UI locale to its optional on-demand font pack.
+/// English and Arabic work out of the box; Arabic can add the extended Noto fonts.
 pub fn language_extra_pack(code: &str) -> Option<LanguageExtraPack> {
     if i18n::is_blocked_locale_tag(code) {
         return None;
     }
     let meta = i18n::try_resolve_locale(code)?;
     match meta.code {
-        "zh-Hans" => Some(LanguageExtraPack {
-            title: "Chinese (Simplified) input (Fcitx5) & Noto CJK fonts",
-            description: "Adds Fcitx5 Chinese input methods, GTK/Qt IME bridges, and Noto CJK fonts.",
-            apt_packages: ZH_HANS_PACKAGES,
-            needs_fcitx5: true,
-        }),
-        "zh-Hant" => Some(LanguageExtraPack {
-            title: "Chinese (Traditional) input (Fcitx5) & Noto CJK fonts",
-            description: "Adds Fcitx5 Chinese input methods, GTK/Qt IME bridges, and Noto CJK fonts.",
-            apt_packages: ZH_HANT_PACKAGES,
-            needs_fcitx5: true,
-        }),
-        "ja" => Some(LanguageExtraPack {
-            title: "Japanese input (Fcitx5 Mozc) & Noto CJK fonts",
-            description: "Adds Fcitx5 Mozc Japanese IME, GTK/Qt IME bridges, and Noto CJK fonts.",
-            apt_packages: JA_PACKAGES,
-            needs_fcitx5: true,
-        }),
-        "ko" => Some(LanguageExtraPack {
-            title: "Korean input (Fcitx5 Hangul) & Noto CJK fonts",
-            description: "Adds Fcitx5 Hangul Korean IME, GTK/Qt IME bridges, and Noto CJK fonts.",
-            apt_packages: KO_PACKAGES,
-            needs_fcitx5: true,
-        }),
-        "vi" => Some(LanguageExtraPack {
-            title: "Vietnamese input (Fcitx5 Unikey)",
-            description: "Adds Fcitx5 Unikey input method and GTK/Qt IME bridges.",
-            apt_packages: VI_PACKAGES,
-            needs_fcitx5: true,
-        }),
-        "hi" | "bn" | "ta" | "te" | "kn" | "ml" | "mr" | "gu" | "pa" | "or" | "as" | "ne"
-        | "si" | "th" | "km" | "lo" | "my" | "bo" | "am" | "ti" | "ar" | "he" | "fa" | "ur"
-        | "ps" | "ckb" | "sd" | "mn" | "ka" | "hy" => Some(LanguageExtraPack {
+        "ar" => Some(LanguageExtraPack {
             title: "Extended Noto script fonts pack",
             description: "Adds Noto Core & Extra font families for full complex-script shaping and glyphs.",
             apt_packages: COMPLEX_SCRIPT_FONT_PACKAGES,
@@ -264,7 +192,7 @@ pub fn extra_pack_result_text(res: &Result<ImeEnvOutcome, PkgError>) -> Option<(
     }
 }
 
-/// `true` when `code` has 100% full UI translation (built-in flagship or bundled `.thanksoslang` pack).
+/// `true` when `code` has a complete built-in UI translation (English or Arabic).
 pub fn has_full_translation(code: &str) -> bool {
     i18n::has_full_translation(code)
 }
@@ -301,7 +229,7 @@ pub struct RegionLocaleSummary {
     pub week_start: &'static str,
 }
 
-/// Complete list of 111 supported global ThanksOS locales.
+/// Complete list of supported ThanksOS UI locales (English and Arabic).
 pub fn all_locales() -> &'static [LocaleMeta] {
     LOCALES
 }
@@ -325,10 +253,9 @@ pub fn format_locale_label(meta: &LocaleMeta) -> String {
     }
 }
 
-/// `true` when `code` is English or a language pack ships with the system.
+/// `true` when `code` is one of the two UI languages (English or Arabic).
 fn shipped_locale(code: &str) -> bool {
-    // English and Arabic are built into the phrase table; every other language needs its pack.
-    code == "en" || code == "ar" || i18n::has_external_pack(code)
+    code == "en" || code == "ar"
 }
 
 /// Dropdown options: only languages that this system ships.
@@ -340,7 +267,7 @@ pub fn dropdown_options() -> Vec<(String, String)> {
         .collect()
 }
 
-/// Search / filter the 111 global locales by native name, English name, BCP-47 tag,
+/// Search / filter the supported locales by native name, English name, BCP-47 tag,
 /// POSIX locale, or `"rtl"` / `"ltr"`. Blocked `ru*` / `"russian"` queries return empty.
 pub fn filter_locales(query: &str) -> Vec<&'static LocaleMeta> {
     let q = query.trim().to_lowercase();

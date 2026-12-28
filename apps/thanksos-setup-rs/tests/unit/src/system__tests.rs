@@ -17,7 +17,8 @@ fn lists_are_clean_and_unique() {
     }
     assert!(!TIMEZONES.contains(&"Europe/Moscow"));
     assert_eq!(LOCALES[0].code, "en_US.UTF-8");
-    assert_eq!(LOCALES[1].code, "uk_UA.UTF-8");
+    assert_eq!(LOCALES[1].code, "en_GB.UTF-8");
+    assert_eq!(LOCALES[2].code, "ar_SA.UTF-8");
     assert_eq!(KEYBOARDS[1].code, "ua");
 }
 
@@ -54,10 +55,10 @@ fn validators() {
 
 #[test]
 fn suggestions() {
-    let r = region_for_locale("uk_UA.UTF-8").unwrap();
-    assert_eq!((r.kb_layout.as_str(), r.kb_extra.as_deref(), r.timezone.as_str()), ("us", Some("ua"), "Europe/Kyiv"));
-    let r = region_for_locale("de_DE.UTF-8").unwrap();
-    assert_eq!((r.kb_layout.as_str(), r.kb_extra.as_deref()), ("de", None));
+    let r = region_for_locale("ar_SA.UTF-8").unwrap();
+    assert_eq!((r.kb_layout.as_str(), r.kb_extra.as_deref(), r.timezone.as_str()), ("us", Some("ara"), "Asia/Riyadh"));
+    let r = region_for_locale("en_GB.UTF-8").unwrap();
+    assert_eq!((r.kb_layout.as_str(), r.kb_extra.as_deref()), ("gb", None));
     assert!(region_for_locale("xx_YY.UTF-8").is_none());
     let d = default_region();
     assert_eq!((d.locale.as_str(), d.timezone.as_str(), d.kb_layout.as_str()), ("en_US.UTF-8", "America/New_York", "us"));
@@ -69,11 +70,10 @@ fn suggestions() {
     assert_eq!(suggest_hostname(""), "thanksos-system");
 }
 
-#[ignore = "locale pack cut"]
 #[test]
-fn all_111_i18n_languages_map_to_valid_region_without_russian() {
+fn two_i18n_languages_map_to_valid_region_without_russian() {
     use thanksos_common_rs::i18n;
-    assert_eq!(i18n::LOCALES.len(), 111);
+    assert_eq!(i18n::LOCALES.len(), 2);
     for meta in i18n::LOCALES {
         assert!(!meta.code.to_ascii_lowercase().starts_with("ru"));
         assert!(!meta.posix_locale.to_ascii_lowercase().starts_with("ru"));
@@ -91,81 +91,23 @@ fn all_111_i18n_languages_map_to_valid_region_without_russian() {
             assert!(!extra.starts_with("ru"));
         }
     }
-    for non_latin in [
-        "uk", "ja", "ko", "zh-Hans", "zh-Hant", "ar", "he", "bg", "el", "th", "hi", "bn", "ta",
-        "ur", "fa", "ka", "hy", "kk", "mk", "am", "ti", "ne", "si", "my", "km", "lo", "mn",
-        "ps", "ckb", "sd", "ky", "tg", "pa", "gu", "mr", "te", "kn", "ml", "or", "bo", "as",
-    ] {
-        let r = region_for_locale(non_latin).unwrap();
-        assert_eq!(r.kb_layout, "us", "{non_latin} should keep US primary");
-        assert!(r.kb_extra.is_some(), "{non_latin} should suggest secondary layout");
-    }
-    // Only Esperanto ("eo") uses UTC; every other locale has a geographic zoneinfo timezone.
-    for meta in i18n::LOCALES {
-        let r = region_for_locale(meta.code).unwrap();
-        if meta.code != "eo" {
-            assert_ne!(r.timezone, "UTC", "{} still fell back to UTC", meta.code);
-        }
-        assert!(!is_missing_glibc_posix_locale(&r.locale), "{} returned broken glibc locale {}", meta.code, r.locale);
-        assert!(
-            std::path::Path::new("/usr/share/zoneinfo").join(&r.timezone).is_file(),
-            "{} zone {} missing on host",
-            meta.code,
-            r.timezone
-        );
-    }
-    for (raw, mapped) in [
-        ("co_FR.UTF-8", "fr_FR.UTF-8"),
-        ("jv_ID.UTF-8", "id_ID.UTF-8"),
-        ("ceb_PH.UTF-8", "tl_PH.UTF-8"),
-        ("haw_US.UTF-8", "en_US.UTF-8"),
-        ("sn_ZW.UTF-8", "en_ZW.UTF-8"),
-        ("ny_MW.UTF-8", "en_GB.UTF-8"),
-        ("qu_PE.UTF-8", "quz_PE.UTF-8"),
-    ] {
-        assert!(is_missing_glibc_posix_locale(raw));
-        assert!(!locale_allowed(raw), "{raw} must not be passed raw to glibc");
-        assert_eq!(glibc_posix_locale(raw), mapped);
-        assert!(locale_allowed(mapped));
-    }
+    let ar = region_for_locale("ar").unwrap();
+    assert_eq!(ar.kb_layout, "us", "Arabic should keep US primary");
+    assert!(ar.kb_extra.is_some(), "Arabic should suggest secondary layout");
     assert!(region_for_locale("ru").is_none());
     assert!(region_for_locale("ru_RU.UTF-8").is_none());
+    assert!(region_for_locale("uk_UA.UTF-8").is_none());
 }
 
-#[ignore = "locale pack cut"]
 #[test]
-fn language_extra_pack_resolver_covers_cjk_complex_and_standard() {
-    let zh_s = language_extra_pack("zh-Hans").unwrap();
-    assert!(zh_s.needs_fcitx5);
-    assert!(zh_s.apt_packages.contains(&"fcitx5-chinese-addons"));
-    assert!(zh_s.apt_packages.contains(&"fonts-noto-cjk"));
-    assert_eq!(language_extra_pack("zh-Hant").unwrap().apt_packages, zh_s.apt_packages);
+fn language_extra_pack_resolver_covers_arabic_and_english() {
+    let ar = language_extra_pack("ar").unwrap();
+    assert!(!ar.needs_fcitx5);
+    assert_eq!(ar.apt_packages, ["fonts-noto-core", "fonts-noto-extra"]);
+    assert_eq!(ime_environment_conf(&ar), None);
+    assert_eq!(language_extra_pack("ar_SA.UTF-8"), Some(ar));
 
-    let ja = language_extra_pack("ja").unwrap();
-    assert!(ja.needs_fcitx5);
-    assert!(ja.apt_packages.contains(&"fcitx5-mozc"));
-    assert_eq!(
-        ime_environment_conf(&ja),
-        Some("GTK_IM_MODULE=fcitx\nQT_IM_MODULE=fcitx\nXMODIFIERS=@im=fcitx\n")
-    );
-
-    let ko = language_extra_pack("ko").unwrap();
-    assert!(ko.needs_fcitx5);
-    assert!(ko.apt_packages.contains(&"fcitx5-hangul"));
-
-    let vi = language_extra_pack("vi").unwrap();
-    assert!(vi.needs_fcitx5);
-    assert!(vi.apt_packages.contains(&"fcitx5-unikey"));
-    assert!(!vi.apt_packages.contains(&"fonts-noto-cjk"));
-
-    for complex in ["th", "hi", "ar", "he", "ka", "hy", "bo", "am", "ckb"] {
-        let p = language_extra_pack(complex).unwrap();
-        assert!(!p.needs_fcitx5);
-        assert_eq!(p.apt_packages, ["fonts-noto-core", "fonts-noto-extra"]);
-        assert_eq!(ime_environment_conf(&p), None);
-    }
-
-    for std_lang in ["en", "uk", "de", "fr", "es", "pl", "ru"] {
+    for std_lang in ["en", "en_US.UTF-8", "uk", "de", "ja", "zh-Hans", "ru"] {
         assert!(language_extra_pack(std_lang).is_none(), "{std_lang}");
     }
 }

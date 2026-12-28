@@ -17,129 +17,57 @@ fn make_temp_dir(label: &str) -> PathBuf {
     dir
 }
 
-#[ignore = "locale pack cut"]
 #[test]
-fn test_locales_count_is_exact_111_and_unique() {
-    assert_eq!(LOCALES.len(), 111, "expected exactly 111 supported locales");
-
-    let mut codes = HashSet::new();
-    let mut posix_set = HashSet::new();
+fn test_locales_are_exactly_english_and_arabic() {
+    assert_eq!(LOCALES.len(), 2, "expected English and Arabic only");
+    let codes: Vec<&str> = LOCALES.iter().map(|m| m.code).collect();
+    assert_eq!(codes, ["en", "ar"]);
+    assert_eq!(DEFAULT_LOCALE, "en");
     for meta in LOCALES {
         assert!(!meta.code.is_empty());
         assert!(!meta.native_name.trim().is_empty());
         assert!(!meta.english_name.trim().is_empty());
         assert!(!meta.font_family_hint.trim().is_empty());
         assert!(!meta.posix_locale.trim().is_empty());
-        assert!(
-            codes.insert(meta.code),
-            "duplicate locale code: {}",
-            meta.code
-        );
-        assert!(
-            posix_set.insert(meta.posix_locale),
-            "duplicate posix_locale: {}",
-            meta.posix_locale
-        );
     }
-
-    let original_50 = [
-        "en", "uk", "de", "fr", "es", "pl", "ja", "ko", "zh-Hant", "zh-Hans", "ar", "he", "tr",
-        "it", "pt-BR", "pt", "nl", "sv", "no", "da", "fi", "cs", "sk", "hu", "ro", "bg", "hr",
-        "sr-Latn", "sl", "lt", "lv", "et", "el", "vi", "th", "id", "ms", "tl", "hi", "bn",
-        "ta", "ur", "fa", "ka", "hy", "az", "kk", "uz", "ca", "eu",
-    ];
-    assert_eq!(original_50.len(), 50);
-    let actual_first_50: Vec<&str> = LOCALES[..50].iter().map(|m| m.code).collect();
-    assert_eq!(
-        actual_first_50, original_50,
-        "first 50 locales must remain untouched in order"
-    );
-
-    let expected = [
-        "en", "uk", "de", "fr", "es", "pl", "ja", "ko", "zh-Hant", "zh-Hans", "ar", "he", "tr",
-        "it", "pt-BR", "pt", "nl", "sv", "no", "da", "fi", "cs", "sk", "hu", "ro", "bg", "hr",
-        "sr-Latn", "sl", "lt", "lv", "et", "el", "vi", "th", "id", "ms", "tl", "hi", "bn",
-        "ta", "ur", "fa", "ka", "hy", "az", "kk", "uz", "ca", "eu", "is", "ga", "cy", "gd",
-        "gl", "sq", "bs", "mk", "mt", "lb", "fo", "fy", "br", "oc", "co", "af", "sw", "am",
-        "zu", "xh", "yo", "ig", "ha", "so", "rw", "mg", "ne", "si", "my", "km", "lo", "mn",
-        "ps", "ku", "ckb", "sd", "tk", "ky", "tg", "pa", "gu", "mr", "te", "kn", "ml", "or",
-        "jv", "su", "mi", "eo", "bo", "as", "ceb", "haw", "sm", "sn", "ny", "st", "ti", "om",
-        "qu",
-    ];
-    assert_eq!(expected.len(), 111);
-    for code in expected {
-        assert!(
-            find_locale(code).is_some(),
-            "missing expected locale code: {code}"
-        );
-    }
+    assert!(!find_locale("en").unwrap().rtl);
+    assert!(find_locale("ar").unwrap().rtl);
+    assert_eq!(find_locale("ar").unwrap().font_family_hint, "Noto Sans Arabic");
 }
 
 #[test]
-fn test_no_russian_anywhere_in_locales_or_catalog() {
+fn test_no_russian_anywhere_and_removed_languages_fall_back_to_english() {
     for meta in LOCALES {
         let lower_code = meta.code.to_ascii_lowercase();
-        assert!(
-            !lower_code.starts_with("ru"),
-            "locale code must not start with 'ru': {}",
-            meta.code
-        );
-        assert!(
-            !meta.english_name.to_ascii_lowercase().contains("russian"),
-            "english_name must not mention Russian: {}",
-            meta.english_name
-        );
-        assert!(
-            !meta.native_name.to_lowercase().contains("рус"),
-            "native_name must not be Russian: {}",
-            meta.native_name
-        );
-        assert!(
-            !meta.posix_locale.to_ascii_lowercase().starts_with("ru"),
-            "posix_locale must not start with 'ru': {}",
-            meta.posix_locale
-        );
-
+        assert!(!lower_code.starts_with("ru"));
+        assert!(!meta.english_name.to_ascii_lowercase().contains("russian"));
+        assert!(!meta.native_name.to_lowercase().contains("рус"));
+        assert!(!meta.posix_locale.to_ascii_lowercase().starts_with("ru"));
         for &key in MsgKey::ALL {
-            let text = t_for(meta.code, key);
-            let lower = text.to_lowercase();
-            assert!(
-                !lower.contains("рус") && !lower.contains("russian") && !lower.contains("росс"),
-                "Russian text found in ({}, {:?}): {text}",
-                meta.code,
-                key
-            );
+            let lower = t_for(meta.code, key).to_lowercase();
+            assert!(!lower.contains("рус") && !lower.contains("russian"));
         }
     }
 
-    for blocked in [
-        "ru",
-        "RU",
-        "ru-RU",
-        "ru_RU",
-        "ru_RU.UTF-8",
-        "ru_UA.UTF-8",
-        "rus",
-        "ru-Latn",
-    ] {
-        assert!(
-            is_blocked_locale_tag(blocked),
-            "expected blocked tag for {blocked}"
-        );
-        assert!(
-            try_resolve_locale(blocked).is_none(),
-            "blocked tag {blocked} must not resolve"
-        );
+    for blocked in ["ru", "RU", "ru-RU", "ru_RU", "ru_RU.UTF-8", "rus", "ru-Latn"] {
+        assert!(is_blocked_locale_tag(blocked), "{blocked}");
+        assert!(try_resolve_locale(blocked).is_none(), "{blocked}");
         assert_eq!(resolve_locale(blocked).code, "en");
         for &key in MsgKey::ALL {
             assert_eq!(t_for(blocked, key), t_for("en", key));
         }
     }
+
+    // Removed UI languages must not resolve and must fall back to English.
+    for removed in ["uk", "uk-UA", "uk_UA.UTF-8", "de", "fr", "ja", "zh-Hant", "he", "fa"] {
+        assert!(try_resolve_locale(removed).is_none(), "{removed}");
+        assert_eq!(resolve_locale(removed).code, "en", "{removed}");
+        assert_eq!(t_for(removed, MsgKey::Settings), "Settings");
+    }
 }
 
-#[ignore = "locale pack cut"]
 #[test]
-fn test_all_111_locales_resolve_all_keys_non_empty() {
+fn test_english_and_arabic_resolve_all_keys_non_empty() {
     assert_eq!(MsgKey::ALL.len(), MsgKey::COUNT);
     let mut names = HashSet::new();
     for (idx, &key) in MsgKey::ALL.iter().enumerate() {
@@ -150,216 +78,51 @@ fn test_all_111_locales_resolve_all_keys_non_empty() {
     for meta in LOCALES {
         for &key in MsgKey::ALL {
             let text = t_for(meta.code, key);
-            assert!(
-                !text.trim().is_empty(),
-                "empty translation for ({}, {:?})",
-                meta.code,
-                key
-            );
+            assert!(!text.trim().is_empty(), "empty translation for ({}, {:?})", meta.code, key);
         }
-        assert!(
-            t_for(meta.code, MsgKey::ItemsCount).contains("{count}"),
-            "ItemsCount for {} must preserve {{count}} placeholder",
-            meta.code
-        );
-        assert!(
-            t_for(meta.code, MsgKey::WelcomeToThanksOS).contains("ThanksOS"),
-            "WelcomeToThanksOS for {} must mention ThanksOS",
-            meta.code
-        );
-        assert!(
-            t_for(meta.code, MsgKey::InstallThanksOS).contains("ThanksOS"),
-            "InstallThanksOS for {} must mention ThanksOS",
-            meta.code
-        );
-
-        if meta.code != "en" {
-            assert_ne!(
-                t_for(meta.code, MsgKey::WelcomeToThanksOS),
-                t_for("en", MsgKey::WelcomeToThanksOS),
-                "{} WelcomeToThanksOS should be translated",
-                meta.code
-            );
-            assert_ne!(
-                t_for(meta.code, MsgKey::Settings),
-                t_for("en", MsgKey::Settings),
-                "{} Settings should be translated",
-                meta.code
-            );
-            assert_ne!(
-                t_for(meta.code, MsgKey::Language),
-                t_for("en", MsgKey::Language),
-                "{} Language should be translated",
-                meta.code
-            );
-        }
+        assert!(t_for(meta.code, MsgKey::ItemsCount).contains("{count}"));
+        assert!(t_for(meta.code, MsgKey::WelcomeToThanksOS).contains("ThanksOS"));
+        assert!(t_for(meta.code, MsgKey::InstallThanksOS).contains("ThanksOS"));
     }
 
-    // Flagship locales must provide distinct native translations (not bare English fallback).
-    let flagship = [
-        "uk", "de", "fr", "es", "pl", "it", "pt-BR", "pt", "nl", "ja", "ko", "zh-Hans",
-        "zh-Hant", "tr", "cs", "sv", "no", "da", "fi", "hu", "ro", "el", "vi", "id", "ar",
-        "he", "hi",
-    ];
-    for code in flagship {
-        assert_ne!(
-            t_for(code, MsgKey::Settings),
-            t_for("en", MsgKey::Settings),
-            "{code} Settings should be translated"
-        );
-        assert_ne!(
-            t_for(code, MsgKey::WelcomeToThanksOS),
-            t_for("en", MsgKey::WelcomeToThanksOS),
-            "{code} WelcomeToThanksOS should be translated"
-        );
-        assert_ne!(
-            t_for(code, MsgKey::ShutDown),
-            t_for("en", MsgKey::ShutDown),
-            "{code} ShutDown should be translated"
-        );
-    }
+    assert_ne!(t_for("ar", MsgKey::Settings), t_for("en", MsgKey::Settings));
+    assert_ne!(t_for("ar", MsgKey::WelcomeToThanksOS), t_for("en", MsgKey::WelcomeToThanksOS));
+    assert_ne!(t_for("ar", MsgKey::ShutDown), t_for("en", MsgKey::ShutDown));
+    assert_eq!(t_for("ar", MsgKey::Settings), "الإعدادات");
+    assert_eq!(t_for("ar", MsgKey::Restart), "إعادة تشغيل");
 }
 
-#[ignore = "locale pack cut"]
-#[test]
-fn test_ukrainian_translations_accuracy() {
-    assert_eq!(t_for("uk", MsgKey::Ok), "Гаразд");
-    assert_eq!(t_for("uk", MsgKey::Cancel), "Скасувати");
-    assert_eq!(t_for("uk", MsgKey::Apply), "Застосувати");
-    assert_eq!(t_for("uk", MsgKey::Close), "Закрити");
-    assert_eq!(t_for("uk", MsgKey::Save), "Зберегти");
-    assert_eq!(t_for("uk", MsgKey::Delete), "Видалити");
-    assert_eq!(t_for("uk", MsgKey::Search), "Пошук");
-    assert_eq!(t_for("uk", MsgKey::NewFolder), "Нова тека");
-    assert_eq!(t_for("uk", MsgKey::TaskManager), "Диспетчер завдань");
-    assert_eq!(t_for("uk", MsgKey::Settings), "Параметри");
-    assert_eq!(t_for("uk", MsgKey::Files), "Файли");
-    assert_eq!(t_for("uk", MsgKey::Restart), "Перезапуск");
-    assert_eq!(t_for("uk", MsgKey::ShutDown), "Вимкнути");
-    assert_eq!(t_for("uk", MsgKey::Trash), "Кошик");
-    assert_eq!(t_for("uk", MsgKey::ThisComputer), "Цей комп'ютер");
-    assert_eq!(
-        t_for("uk", MsgKey::WelcomeToThanksOS),
-        "Ласкаво просимо до ThanksOS"
-    );
-    assert_eq!(t_for("uk", MsgKey::InstallThanksOS), "Установити ThanksOS");
-    assert_eq!(
-        t_for("uk", MsgKey::TryLive),
-        "Спробувати без установлення"
-    );
-    assert_eq!(format_items_count("uk-UA", 12), "12 елементів");
-
-    // Ensure zero non-Ukrainian Cyrillic letters ('ы', 'э', 'ё', 'ъ') in Ukrainian catalog.
-    let forbidden = ['ы', 'э', 'ё', 'ъ', 'Ы', 'Э', 'Ё', 'Ъ'];
-    for &key in MsgKey::ALL {
-        let s = t_for("uk", key);
-        assert!(
-            !s.chars().any(|c| forbidden.contains(&c)),
-            "unexpected non-Ukrainian Cyrillic character in {:?}: {s}",
-            key
-        );
-    }
-}
-
-#[ignore = "locale pack cut"]
 #[test]
 fn test_rtl_flags_accurate() {
-    let rtl_codes: Vec<&str> = LOCALES
-        .iter()
-        .filter(|m| m.rtl)
-        .map(|m| m.code)
-        .collect();
-    assert_eq!(
-        rtl_codes,
-        vec!["ar", "he", "ur", "fa", "ps", "ckb", "sd"]
-    );
+    let rtl_codes: Vec<&str> = LOCALES.iter().filter(|m| m.rtl).map(|m| m.code).collect();
+    assert_eq!(rtl_codes, vec!["ar"]);
 
-    for rtl_tag in [
-        "ar",
-        "ar-SA",
-        "ar_EG.UTF-8",
-        "he",
-        "he-IL",
-        "iw-IL",
-        "fa",
-        "ur",
-        "ps",
-        "ps-AF",
-        "ckb",
-        "ckb_IQ.UTF-8",
-        "ku-Arab",
-        "ku-IQ",
-        "sd",
-        "sd_PK.UTF-8",
-    ] {
+    for rtl_tag in ["ar", "ar-SA", "ar_EG.UTF-8", "ar_SA.UTF-8"] {
         assert!(is_rtl(rtl_tag), "expected RTL for {rtl_tag}");
     }
-    for ltr_tag in [
-        "en",
-        "uk",
-        "uk-UA",
-        "ja",
-        "ko",
-        "zh-Hans",
-        "zh-Hant",
-        "hi",
-        "ku",
-        "mk",
-        "mn",
-        "bo",
-        "ti",
-        "am",
-        "ru",
-        "unknown",
-    ] {
+    for ltr_tag in ["en", "en-US", "en_GB.UTF-8", "uk", "de", "ru", "unknown", "C.UTF-8"] {
         assert!(!is_rtl(ltr_tag), "expected LTR for {ltr_tag}");
     }
 }
 
-#[ignore = "locale pack cut"]
 #[test]
 fn test_bcp47_normalization_and_fallbacks() {
-    assert_eq!(resolve_locale("uk-UA").code, "uk");
-    assert_eq!(resolve_locale("uk_UA.UTF-8").code, "uk");
-    assert_eq!(resolve_locale("pt-PT").code, "pt");
-    assert_eq!(resolve_locale("pt-BR").code, "pt-BR");
-    assert_eq!(resolve_locale("pt_BR.UTF-8").code, "pt-BR");
-    assert_eq!(resolve_locale("zh-TW").code, "zh-Hant");
-    assert_eq!(resolve_locale("zh_HK.UTF-8").code, "zh-Hant");
-    assert_eq!(resolve_locale("zh-CN").code, "zh-Hans");
-    assert_eq!(resolve_locale("zh").code, "zh-Hans");
-    assert_eq!(resolve_locale("nb_NO.UTF-8").code, "no");
-    assert_eq!(resolve_locale("nn-NO").code, "no");
-    assert_eq!(resolve_locale("sr_RS@latin").code, "sr-Latn");
-    assert_eq!(resolve_locale("sr-RS").code, "sr-Latn");
-    assert_eq!(resolve_locale("fil-PH").code, "tl");
-    assert_eq!(resolve_locale("iw-IL").code, "he");
-    assert_eq!(resolve_locale("in-ID").code, "id");
-    assert_eq!(resolve_locale("jw-ID").code, "jv");
-    assert_eq!(resolve_locale("ku-Arab").code, "ckb");
-    assert_eq!(resolve_locale("kmr-TR").code, "ku");
-    assert_eq!(resolve_locale("nya-MW").code, "ny");
-    assert_eq!(resolve_locale("ckb_IQ.UTF-8").code, "ckb");
-    assert_eq!(resolve_locale("bo_CN.UTF-8").code, "bo");
-    assert_eq!(resolve_locale("eo_US.UTF-8").code, "eo");
-    assert_eq!(resolve_locale("mi-NZ").code, "mi");
-    assert_eq!(resolve_locale("haw-US").code, "haw");
     assert_eq!(resolve_locale("en-GB").code, "en");
-    assert_eq!(resolve_locale("de-AT").code, "de");
+    assert_eq!(resolve_locale("en_US.UTF-8").code, "en");
+    assert_eq!(resolve_locale("ar-SA").code, "ar");
+    assert_eq!(resolve_locale("ar_EG.UTF-8").code, "ar");
+    assert_eq!(resolve_locale("ar").code, "ar");
+    assert_eq!(resolve_locale("AR").code, "ar");
     assert_eq!(resolve_locale("unknown-XX").code, "en");
     assert_eq!(resolve_locale("").code, "en");
     assert_eq!(resolve_locale("C.UTF-8").code, "en");
     assert_eq!(resolve_locale("POSIX").code, "en");
 
-    assert_eq!(t_for("uk-UA", MsgKey::Settings), "Параметри");
-    assert_eq!(t_for("pt-PT", MsgKey::Settings), "Definições");
-    assert_eq!(t_for("pt-BR", MsgKey::Settings), "Configurações");
-    assert_eq!(t_for("is-IS", MsgKey::Settings), "Stillingar");
-    assert_eq!(t_for("bo-CN", MsgKey::Settings), "སྒྲིག་འགོད");
+    assert_eq!(t_for("ar-SA", MsgKey::Settings), "الإعدادات");
+    assert_eq!(t_for("en-GB", MsgKey::Settings), "Settings");
     assert_eq!(t_for("unknown", MsgKey::Settings), "Settings");
 }
 
-#[ignore = "locale pack cut"]
 #[test]
 fn test_locale_persistence_roundtrip_in_temp_dir() {
     let dir = make_temp_dir("persist");
@@ -367,19 +130,19 @@ fn test_locale_persistence_roundtrip_in_temp_dir() {
 
     assert_eq!(load_locale_from(&cfg), None);
 
-    save_locale_to(&cfg, "uk-UA").expect("save uk-UA");
-    assert_eq!(load_locale_from(&cfg), Some("uk".to_string()));
+    save_locale_to(&cfg, "ar-SA").expect("save ar-SA");
+    assert_eq!(load_locale_from(&cfg), Some("ar".to_string()));
 
-    save_locale_to(&cfg, "pt-BR").expect("save pt-BR");
-    assert_eq!(load_locale_from(&cfg), Some("pt-BR".to_string()));
+    save_locale_to(&cfg, "en-GB").expect("save en-GB");
+    assert_eq!(load_locale_from(&cfg), Some("en".to_string()));
 
-    // Invalid or blocked locale writes must fail without overwriting valid config.
+    // Invalid, removed, or blocked locale writes must fail without overwriting valid config.
     assert!(save_locale_to(&cfg, "ru").is_err());
     assert!(save_locale_to(&cfg, "ru_RU.UTF-8").is_err());
+    assert!(save_locale_to(&cfg, "uk").is_err());
     assert!(save_locale_to(&cfg, "xx-NONE").is_err());
-    assert_eq!(load_locale_from(&cfg), Some("pt-BR".to_string()));
+    assert_eq!(load_locale_from(&cfg), Some("en".to_string()));
 
-    // Corrupted or blocked on-disk content must safely return None.
     let bad = dir.join("bad.json");
     fs::write(&bad, "{not-valid-json").unwrap();
     assert_eq!(load_locale_from(&bad), None);
@@ -391,62 +154,53 @@ fn test_locale_persistence_roundtrip_in_temp_dir() {
     let _ = fs::remove_dir_all(&dir);
 }
 
-#[ignore = "locale pack cut"]
 #[test]
-fn test_detect_system_locale_priority_and_ru_filtering() {
+fn test_detect_system_locale_priority_and_two_language_policy() {
     assert_eq!(
-        detect_system_locale_from(Some("uk-UA"), Some("de_DE.UTF-8"), Some("fr_FR.UTF-8")),
-        "uk"
+        detect_system_locale_from(Some("ar-SA"), Some("en_US.UTF-8"), Some("ar_EG.UTF-8")),
+        "ar"
     );
     assert_eq!(
-        detect_system_locale_from(None, Some("zh_TW.UTF-8"), Some("en_US.UTF-8")),
-        "zh-Hant"
+        detect_system_locale_from(None, Some("ar_SA.UTF-8"), Some("en_US.UTF-8")),
+        "ar"
     );
+    // Removed languages fall through to English.
     assert_eq!(
-        detect_system_locale_from(None, Some("C.UTF-8"), Some("pl_PL.UTF-8")),
-        "pl"
-    );
-    assert_eq!(
-        detect_system_locale_from(Some("ru_RU.UTF-8"), Some("ru"), Some("uk_UA.UTF-8")),
-        "uk"
-    );
-    assert_eq!(
-        detect_system_locale_from(Some("ru_RU.UTF-8"), None, Some("ru")),
+        detect_system_locale_from(None, Some("uk_UA.UTF-8"), Some("en_US.UTF-8")),
         "en"
     );
     assert_eq!(
-        detect_system_locale_from(None, Some("POSIX"), Some("unknown_XX")),
+        detect_system_locale_from(Some("de_DE.UTF-8"), None, Some("en_US.UTF-8")),
         "en"
     );
+    assert_eq!(
+        detect_system_locale_from(Some("ru_RU.UTF-8"), Some("ru"), Some("ar_SA.UTF-8")),
+        "ar"
+    );
+    assert_eq!(detect_system_locale_from(Some("ru_RU.UTF-8"), None, Some("ru")), "en");
+    assert_eq!(detect_system_locale_from(None, Some("POSIX"), Some("unknown_XX")), "en");
     assert_eq!(detect_system_locale_from(None, None, None), "en");
 }
 
-#[ignore = "locale pack cut"]
 #[test]
 fn test_active_locale_and_fast_path_t() {
     let _guard = ACTIVE_TEST_MUTEX.lock().unwrap_or_else(|e| e.into_inner());
     let prev = active_locale();
 
-    set_active_locale("uk-UA").expect("set uk");
-    assert_eq!(active_locale(), "uk");
-    assert_eq!(current_locale(), "uk");
-    assert_eq!(t(MsgKey::Ok), "Гаразд");
-    assert_eq!(t(MsgKey::Restart), "Перезапуск");
-    assert_eq!(tr("Navigation pane"), "Панель навігації");
-    assert_eq!(tr("Find a setting"), "Знайти параметр");
-    assert_eq!(tr_dyn("Device Manager").as_ref(), "Диспетчер пристроїв");
+    set_active_locale("en-US").expect("set en");
+    assert_eq!(active_locale(), "en");
+    assert_eq!(current_locale(), "en");
+    assert_eq!(t(MsgKey::Ok), "OK");
     assert!(!is_active_rtl());
-
-    set_active_locale("de").expect("set de");
-    assert_eq!(current_locale(), "de");
-    assert_eq!(tr("Navigation pane"), "Navigationsbereich");
 
     set_active_locale("ar").expect("set ar");
     assert_eq!(active_locale(), "ar");
     assert_eq!(active_locale_meta().font_family_hint, "Noto Sans Arabic");
     assert!(is_active_rtl());
+    assert_eq!(t(MsgKey::Settings), "الإعدادات");
 
     assert!(set_active_locale("ru").is_err());
+    assert!(set_active_locale("uk").is_err());
     assert!(set_active_locale("xx-YY").is_err());
     assert_eq!(active_locale(), "ar");
 

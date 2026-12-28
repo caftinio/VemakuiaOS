@@ -18,6 +18,21 @@ on:
           - beta
           - rc
           - stable
+      edition:
+        description: OS edition to build (Arch is planned; Debian is the default).
+        required: true
+        default: debian
+        type: choice
+        options:
+          - debian
+      iso_mode:
+        description: Installer image (network = small ISO + official Debian mirror; offline = full ISO).
+        required: true
+        default: network
+        type: choice
+        options:
+          - network
+          - offline
 
 permissions:
   contents: write
@@ -61,6 +76,8 @@ jobs:
           fi
           echo "FULL_VERSION=$FULL" >> "$GITHUB_ENV"
           echo "::group::Run parameters"
+          echo "Edition: ${{ inputs.edition }}"
+          echo "ISO mode: ${{ inputs.iso_mode }}"
           echo "Version: $BASE"
           echo "Release stage: $STAGE"
           echo "Full version: $FULL"
@@ -114,6 +131,7 @@ jobs:
           docker run --rm --privileged \
             -e TARGET="debian" \
             -e VERSION="$FULL_VERSION" \
+            -e THANKSOS_ISO_MODE="${{ inputs.iso_mode }}" \
             -v /dev:/dev \
             -v "$PWD:/work" \
             -w /work \
@@ -156,7 +174,7 @@ jobs:
           ASSETS=(release-out/*.iso release-out/SHA256SUMS.txt)
           TAG="v$FULL_VERSION"
           TITLE="ThanksOS $FULL_VERSION"
-          NOTES="ThanksOS $FULL_VERSION (Debian 13 Trixie amd64 UEFI ISO and SHA256SUMS.txt)."
+          NOTES="ThanksOS $FULL_VERSION (Debian 13 Trixie amd64 UEFI ISO, ${{ inputs.iso_mode }} mode, and SHA256SUMS.txt)."
           PRERELEASE_FLAG=""
           if [ "${{ inputs.release_stage }}" != "stable" ]; then
             PRERELEASE_FLAG="--prerelease"

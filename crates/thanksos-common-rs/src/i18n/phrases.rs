@@ -1,6 +1,6 @@
 // @generated — Complete ThanksOS UI phrase catalog & multi-language translator.
 //
-// Total phrases: 3411 (built-in English + Arabic; all other languages load from `.thanksoslang` packs).
+// Total phrases: 3411 (built-in English + Arabic).
 
 use std::borrow::Cow;
 
@@ -123,11 +123,10 @@ fn lookup_entry(en: &str) -> Option<&'static PhraseEntry> {
     None
 }
 
-/// `true` when `locale_code` has 100% full UI translation (built-in English/Arabic
-/// or via an installed external `.thanksoslang` pack).
+/// `true` when `locale_code` has 100% full UI translation (English or Arabic).
 pub fn has_full_translation(locale_code: &str) -> bool {
     let canon = locales::resolve_locale(locale_code).code;
-    canon == "en" || is_phrase_supported_code(canon) || super::packs::has_external_pack(canon)
+    canon == "en" || is_phrase_supported_code(canon)
 }
 
 #[inline]
@@ -144,7 +143,7 @@ fn lookup_for_canonical(code: &str, en: &str) -> Option<&'static str> {
     if is_phrase_supported_code(code) {
         return lookup_entry(key)?.for_canonical(code);
     }
-    super::packs::lookup(code, key)
+    None
 }
 
 /// Translate an English static UI phrase using the active runtime locale (`current_locale()`).
@@ -1688,8 +1687,8 @@ pub(super) const PHRASES: &[PhraseEntry] = &[
         ar: "وحدات حرارية بريطانية",
     },
     PhraseEntry {
-        en: "Browse & search all 111 languages",
-        ar: "تصفح وابحث في جميع اللغات الـ 111",
+        en: "Browse and search English and Arabic",
+        ar: "تصفح وابحث بين الإنجليزية والعربية",
     },
     PhraseEntry {
         en: "Browse / custom command...",
@@ -3628,8 +3627,8 @@ pub(super) const PHRASES: &[PhraseEntry] = &[
         ar: "معلومات العرض",
     },
     PhraseEntry {
-        en: "Display language (111 global languages)",
-        ar: "لغة العرض (111 لغة عالمية)",
+        en: "Display language (English and Arabic)",
+        ar: "لغة العرض (الإنجليزية والعربية)",
     },
     PhraseEntry {
         en: "Display language (50 global languages)",
@@ -7556,8 +7555,8 @@ pub(super) const PHRASES: &[PhraseEntry] = &[
         ar: "لا توجد مطابقات",
     },
     PhraseEntry {
-        en: "No matching language found across the 111 supported locales.",
-        ar: "لم يتم العثور على لغة مطابقة عبر اللغات المحلية المدعومة البالغ عددها 111.",
+        en: "No matching language found. ThanksOS supports English and Arabic.",
+        ar: "لم يتم العثور على لغة مطابقة. يدعم ThanksOS الإنجليزية والعربية.",
     },
     PhraseEntry {
         en: "No matching notifications. Enter searches the PC.",

@@ -1,7 +1,7 @@
 //! Curated languages, time zones and keyboard layouts for the wizard, plus small helpers that
 //! suggest a region, a user name and a computer name.
 //!
-//! English and Ukrainian first, then major international choices.
+//! English (default) and Arabic.
 
 use serde::Serialize;
 
@@ -32,121 +32,8 @@ const fn l(code: &'static str, native: &'static str, english: &'static str, keyb
 
 pub const LOCALES: &[LocaleChoice] = &[
     l("en_US.UTF-8", "English (United States)", "English (United States)", "us", "America/New_York"),
-    l("uk_UA.UTF-8", "Українська", "Ukrainian", "ua", "Europe/Kyiv"),
     l("en_GB.UTF-8", "English (United Kingdom)", "English (United Kingdom)", "gb", "Europe/London"),
-    l("en_CA.UTF-8", "English (Canada)", "English (Canada)", "us", "America/Toronto"),
-    l("en_AU.UTF-8", "English (Australia)", "English (Australia)", "us", "Australia/Sydney"),
-    l("en_IE.UTF-8", "English (Ireland)", "English (Ireland)", "ie", "Europe/Dublin"),
-    l("de_DE.UTF-8", "Deutsch", "German", "de", "Europe/Berlin"),
-    l("de_AT.UTF-8", "Deutsch (Österreich)", "German (Austria)", "at", "Europe/Vienna"),
-    l("de_CH.UTF-8", "Deutsch (Schweiz)", "German (Switzerland)", "ch", "Europe/Zurich"),
-    l("fr_FR.UTF-8", "Français", "French", "fr", "Europe/Paris"),
-    l("fr_CA.UTF-8", "Français (Canada)", "French (Canada)", "ca", "America/Toronto"),
-    l("fr_BE.UTF-8", "Français (Belgique)", "French (Belgium)", "be", "Europe/Brussels"),
-    l("es_ES.UTF-8", "Español", "Spanish", "es", "Europe/Madrid"),
-    l("es_MX.UTF-8", "Español (México)", "Spanish (Mexico)", "latam", "America/Mexico_City"),
-    l("it_IT.UTF-8", "Italiano", "Italian", "it", "Europe/Rome"),
-    l("pt_PT.UTF-8", "Português", "Portuguese", "pt", "Europe/Lisbon"),
-    l("pt_BR.UTF-8", "Português (Brasil)", "Portuguese (Brazil)", "br", "America/Sao_Paulo"),
-    l("nl_NL.UTF-8", "Nederlands", "Dutch", "nl", "Europe/Amsterdam"),
-    l("pl_PL.UTF-8", "Polski", "Polish", "pl", "Europe/Warsaw"),
-    l("cs_CZ.UTF-8", "Čeština", "Czech", "cz", "Europe/Prague"),
-    l("sk_SK.UTF-8", "Slovenčina", "Slovak", "sk", "Europe/Bratislava"),
-    l("hu_HU.UTF-8", "Magyar", "Hungarian", "hu", "Europe/Budapest"),
-    l("ro_RO.UTF-8", "Română", "Romanian", "ro", "Europe/Bucharest"),
-    l("bg_BG.UTF-8", "Български", "Bulgarian", "bg", "Europe/Sofia"),
-    l("el_GR.UTF-8", "Ελληνικά", "Greek", "gr", "Europe/Athens"),
-    l("hr_HR.UTF-8", "Hrvatski", "Croatian", "hr", "Europe/Zagreb"),
-    l("sl_SI.UTF-8", "Slovenščina", "Slovenian", "si", "Europe/Ljubljana"),
-    l("sr_RS@latin", "Srpski (latinica)", "Serbian (Latin)", "rs(latin)", "Europe/Belgrade"),
-    l("lt_LT.UTF-8", "Lietuvių", "Lithuanian", "lt", "Europe/Vilnius"),
-    l("lv_LV.UTF-8", "Latviešu", "Latvian", "lv", "Europe/Riga"),
-    l("et_EE.UTF-8", "Eesti", "Estonian", "ee", "Europe/Tallinn"),
-    l("fi_FI.UTF-8", "Suomi", "Finnish", "fi", "Europe/Helsinki"),
-    l("sv_SE.UTF-8", "Svenska", "Swedish", "se", "Europe/Stockholm"),
-    l("da_DK.UTF-8", "Dansk", "Danish", "dk", "Europe/Copenhagen"),
-    l("nb_NO.UTF-8", "Norsk bokmål", "Norwegian", "no", "Europe/Oslo"),
-    l("ka_GE.UTF-8", "ქართული", "Georgian", "ge", "Asia/Tbilisi"),
-    l("hy_AM.UTF-8", "Հայերեն", "Armenian", "am", "Asia/Yerevan"),
-    l("az_AZ.UTF-8", "Azərbaycan", "Azerbaijani", "az", "Asia/Baku"),
-    l("kk_KZ.UTF-8", "Қазақша", "Kazakh", "kz", "Asia/Almaty"),
-    l("uz_UZ.UTF-8", "Oʻzbekcha", "Uzbek", "uz(latin)", "Asia/Tashkent"),
-    l("ca_ES.UTF-8", "Català", "Catalan", "es(cat)", "Europe/Madrid"),
-    l("eu_ES.UTF-8", "Euskara", "Basque", "es", "Europe/Madrid"),
-    l("tr_TR.UTF-8", "Türkçe", "Turkish", "tr", "Europe/Istanbul"),
-    l("he_IL.UTF-8", "עברית", "Hebrew", "il", "Asia/Jerusalem"),
     l("ar_SA.UTF-8", "العربية", "Arabic", "ara", "Asia/Riyadh"),
-    l("ar_EG.UTF-8", "العربية", "Arabic", "ara", "Africa/Cairo"),
-    l("fa_IR.UTF-8", "فارسی", "Persian", "ir", "Asia/Tehran"),
-    l("ur_PK.UTF-8", "اردو", "Urdu", "pk", "Asia/Karachi"),
-    l("hi_IN.UTF-8", "हिन्दी", "Hindi", "in", "Asia/Kolkata"),
-    l("bn_BD.UTF-8", "বাংলা", "Bengali", "bd", "Asia/Dhaka"),
-    l("ta_IN.UTF-8", "தமிழ்", "Tamil", "in(tam)", "Asia/Kolkata"),
-    l("th_TH.UTF-8", "ไทย", "Thai", "th", "Asia/Bangkok"),
-    l("ja_JP.UTF-8", "日本語", "Japanese", "jp", "Asia/Tokyo"),
-    l("ko_KR.UTF-8", "한국어", "Korean", "kr", "Asia/Seoul"),
-    l("zh_CN.UTF-8", "中文（简体）", "Chinese (Simplified)", "cn", "Asia/Shanghai"),
-    l("zh_TW.UTF-8", "中文（繁體）", "Chinese (Traditional)", "tw", "Asia/Taipei"),
-    l("vi_VN.UTF-8", "Tiếng Việt", "Vietnamese", "vn", "Asia/Ho_Chi_Minh"),
-    l("id_ID.UTF-8", "Bahasa Indonesia", "Indonesian", "id", "Asia/Jakarta"),
-    l("ms_MY.UTF-8", "Bahasa Melayu", "Malay", "us", "Asia/Kuala_Lumpur"),
-    l("tl_PH.UTF-8", "Tagalog", "Tagalog", "ph", "Asia/Manila"),
-    l("is_IS.UTF-8", "Íslenska", "Icelandic", "is", "Atlantic/Reykjavik"),
-    l("ga_IE.UTF-8", "Gaeilge", "Irish", "ie", "Europe/Dublin"),
-    l("cy_GB.UTF-8", "Cymraeg", "Welsh", "gb", "Europe/London"),
-    l("gd_GB.UTF-8", "Gàidhlig", "Scottish Gaelic", "gb(gla)", "Europe/London"),
-    l("gl_ES.UTF-8", "Galego", "Galician", "es", "Europe/Madrid"),
-    l("sq_AL.UTF-8", "Shqip", "Albanian", "al", "Europe/Tirane"),
-    l("bs_BA.UTF-8", "Bosanski", "Bosnian", "ba", "Europe/Sarajevo"),
-    l("mk_MK.UTF-8", "Македонски", "Macedonian", "mk", "Europe/Skopje"),
-    l("mt_MT.UTF-8", "Malti", "Maltese", "mt", "Europe/Malta"),
-    l("lb_LU.UTF-8", "Lëtzebuergesch", "Luxembourgish", "fr", "Europe/Luxembourg"),
-    l("fo_FO.UTF-8", "Føroyskt", "Faroese", "fo", "Atlantic/Faroe"),
-    l("fy_NL.UTF-8", "Frysk", "Western Frisian", "nl", "Europe/Amsterdam"),
-    l("br_FR.UTF-8", "Brezhoneg", "Breton", "fr(bre)", "Europe/Paris"),
-    l("oc_FR.UTF-8", "Occitan", "Occitan", "fr(oci)", "Europe/Paris"),
-    l("af_ZA.UTF-8", "Afrikaans", "Afrikaans", "za", "Africa/Johannesburg"),
-    l("sw_KE.UTF-8", "Kiswahili", "Swahili", "ke", "Africa/Nairobi"),
-    l("am_ET.UTF-8", "አማርኛ", "Amharic", "et", "Africa/Addis_Ababa"),
-    l("zu_ZA.UTF-8", "isiZulu", "Zulu", "za", "Africa/Johannesburg"),
-    l("xh_ZA.UTF-8", "isiXhosa", "Xhosa", "za", "Africa/Johannesburg"),
-    l("yo_NG.UTF-8", "Yorùbá", "Yoruba", "ng(yoruba)", "Africa/Lagos"),
-    l("ig_NG.UTF-8", "Igbo", "Igbo", "ng(igbo)", "Africa/Lagos"),
-    l("ha_NG.UTF-8", "Hausa", "Hausa", "ng(hausa)", "Africa/Lagos"),
-    l("so_SO.UTF-8", "Soomaali", "Somali", "us", "Africa/Mogadishu"),
-    l("rw_RW.UTF-8", "Ikinyarwanda", "Kinyarwanda", "us", "Africa/Kigali"),
-    l("mg_MG.UTF-8", "Malagasy", "Malagasy", "fr", "Indian/Antananarivo"),
-    l("ne_NP.UTF-8", "नेपाली", "Nepali", "np", "Asia/Kathmandu"),
-    l("si_LK.UTF-8", "සිංහල", "Sinhala", "lk", "Asia/Colombo"),
-    l("my_MM.UTF-8", "မြန်မာ", "Burmese", "mm", "Asia/Yangon"),
-    l("km_KH.UTF-8", "ខ្មែរ", "Khmer", "kh", "Asia/Phnom_Penh"),
-    l("lo_LA.UTF-8", "ລາວ", "Lao", "la", "Asia/Vientiane"),
-    l("mn_MN.UTF-8", "Монгол", "Mongolian", "mn", "Asia/Ulaanbaatar"),
-    l("ps_AF.UTF-8", "پښتو", "Pashto", "af(ps)", "Asia/Kabul"),
-    l("ku_TR.UTF-8", "Kurdî", "Kurdish", "tr(ku)", "Europe/Istanbul"),
-    l("ckb_IQ.UTF-8", "کوردیی ناوەندی", "Central Kurdish", "iq(ku_ara)", "Asia/Baghdad"),
-    l("sd_PK.UTF-8", "سنڌي", "Sindhi", "pk(snd)", "Asia/Karachi"),
-    l("tk_TM.UTF-8", "Türkmençe", "Turkmen", "tm", "Asia/Ashgabat"),
-    l("ky_KG.UTF-8", "Кыргызча", "Kyrgyz", "kg", "Asia/Bishkek"),
-    l("tg_TJ.UTF-8", "Тоҷикӣ", "Tajik", "tj", "Asia/Dushanbe"),
-    l("pa_IN.UTF-8", "ਪੰਜਾਬੀ", "Punjabi", "in(guru)", "Asia/Kolkata"),
-    l("gu_IN.UTF-8", "ગુજરાતી", "Gujarati", "in(guj)", "Asia/Kolkata"),
-    l("mr_IN.UTF-8", "मराठी", "Marathi", "in(marathi)", "Asia/Kolkata"),
-    l("te_IN.UTF-8", "తెలుగు", "Telugu", "in(tel)", "Asia/Kolkata"),
-    l("kn_IN.UTF-8", "ಕನ್ನಡ", "Kannada", "in(kan)", "Asia/Kolkata"),
-    l("ml_IN.UTF-8", "മലയാളം", "Malayalam", "in(mal)", "Asia/Kolkata"),
-    l("or_IN.UTF-8", "ଓଡ଼ିଆ", "Odia", "in(ori)", "Asia/Kolkata"),
-    l("su_ID.UTF-8", "Basa Sunda", "Sundanese", "id", "Asia/Jakarta"),
-    l("mi_NZ.UTF-8", "Māori", "Māori", "nz(mao)", "Pacific/Auckland"),
-    l("eo_US.UTF-8", "Esperanto", "Esperanto", "epo", "UTC"),
-    l("bo_CN.UTF-8", "བོད་སྐད་", "Tibetan", "cn(tib)", "Asia/Shanghai"),
-    l("as_IN.UTF-8", "অসমীয়া", "Assamese", "in(asm-kagapa)", "Asia/Kolkata"),
-    l("sm_WS.UTF-8", "Gagana Sāmoa", "Samoan", "us", "Pacific/Apia"),
-    l("st_ZA.UTF-8", "Sesotho", "Southern Sotho", "za", "Africa/Johannesburg"),
-    l("ti_ET.UTF-8", "ትግርኛ", "Tigrinya", "et", "Africa/Addis_Ababa"),
-    l("om_ET.UTF-8", "Oromoo", "Oromo", "us", "Africa/Addis_Ababa"),
-    l("quz_PE.UTF-8", "Runasimi", "Quechua", "latam", "America/Lima"),
-    l("en_ZW.UTF-8", "English (Zimbabwe)", "English (Zimbabwe)", "za", "Africa/Harare"),
 ];
 
 const fn k(code: &'static str, name: &'static str) -> KeyboardChoice {
@@ -627,89 +514,17 @@ pub struct LanguageExtraPack {
     pub needs_fcitx5: bool,
 }
 
-const ZH_HANS_PACKAGES: &[&str] = &[
-    "fcitx5",
-    "fcitx5-chinese-addons",
-    "fcitx5-frontend-gtk3",
-    "fcitx5-frontend-gtk4",
-    "fcitx5-frontend-qt6",
-    "fonts-noto-cjk",
-];
-const ZH_HANT_PACKAGES: &[&str] = &[
-    "fcitx5",
-    "fcitx5-chinese-addons",
-    "fcitx5-frontend-gtk3",
-    "fcitx5-frontend-gtk4",
-    "fcitx5-frontend-qt6",
-    "fonts-noto-cjk",
-];
-const JA_PACKAGES: &[&str] = &[
-    "fcitx5",
-    "fcitx5-mozc",
-    "fcitx5-frontend-gtk3",
-    "fcitx5-frontend-gtk4",
-    "fcitx5-frontend-qt6",
-    "fonts-noto-cjk",
-];
-const KO_PACKAGES: &[&str] = &[
-    "fcitx5",
-    "fcitx5-hangul",
-    "fcitx5-frontend-gtk3",
-    "fcitx5-frontend-gtk4",
-    "fcitx5-frontend-qt6",
-    "fonts-noto-cjk",
-];
-const VI_PACKAGES: &[&str] = &[
-    "fcitx5",
-    "fcitx5-unikey",
-    "fcitx5-frontend-gtk3",
-    "fcitx5-frontend-gtk4",
-    "fcitx5-frontend-qt6",
-];
 const COMPLEX_SCRIPT_FONT_PACKAGES: &[&str] = &["fonts-noto-core", "fonts-noto-extra"];
 
-/// Resolve any supported BCP-47 or POSIX locale tag to its optional on-demand IME / font pack.
-///
-/// Standard Latin and Cyrillic languages return `None` because they work out of the box on the ISO.
+/// Resolve a supported UI locale to its optional on-demand font pack.
+/// English works out of the box; Arabic can add the extended Noto fonts from the official repo.
 pub fn language_extra_pack(code: &str) -> Option<LanguageExtraPack> {
     if thanksos_common_rs::i18n::is_blocked_locale_tag(code) {
         return None;
     }
     let meta = thanksos_common_rs::i18n::try_resolve_locale(code)?;
     match meta.code {
-        "zh-Hans" => Some(LanguageExtraPack {
-            title: "Chinese (Simplified) input (Fcitx5) & Noto CJK fonts",
-            description: "Installs Fcitx5 Chinese input methods, GTK/Qt bridges, and Noto CJK fonts.",
-            apt_packages: ZH_HANS_PACKAGES,
-            needs_fcitx5: true,
-        }),
-        "zh-Hant" => Some(LanguageExtraPack {
-            title: "Chinese (Traditional) input (Fcitx5) & Noto CJK fonts",
-            description: "Installs Fcitx5 Chinese input methods, GTK/Qt bridges, and Noto CJK fonts.",
-            apt_packages: ZH_HANT_PACKAGES,
-            needs_fcitx5: true,
-        }),
-        "ja" => Some(LanguageExtraPack {
-            title: "Japanese input (Fcitx5 Mozc) & Noto CJK fonts",
-            description: "Installs Fcitx5 Mozc Japanese IME, GTK/Qt bridges, and Noto CJK fonts.",
-            apt_packages: JA_PACKAGES,
-            needs_fcitx5: true,
-        }),
-        "ko" => Some(LanguageExtraPack {
-            title: "Korean input (Fcitx5 Hangul) & Noto CJK fonts",
-            description: "Installs Fcitx5 Hangul Korean IME, GTK/Qt bridges, and Noto CJK fonts.",
-            apt_packages: KO_PACKAGES,
-            needs_fcitx5: true,
-        }),
-        "vi" => Some(LanguageExtraPack {
-            title: "Vietnamese input (Fcitx5 Unikey)",
-            description: "Installs Fcitx5 Unikey input method and GTK/Qt bridges.",
-            apt_packages: VI_PACKAGES,
-            needs_fcitx5: true,
-        }),
-        "hi" | "bn" | "ta" | "te" | "kn" | "ml" | "mr" | "gu" | "pa" | "or" | "as" | "ne"
-        | "si" | "th" | "km" | "lo" | "my" | "bo" | "am" | "ti" | "ar" | "he" | "fa" | "ur"
-        | "ps" | "ckb" | "sd" | "mn" | "ka" | "hy" => Some(LanguageExtraPack {
+        "ar" => Some(LanguageExtraPack {
             title: "Extended Noto script fonts pack",
             description: "Installs Noto Core & Extra font families for complete complex-script glyphs.",
             apt_packages: COMPLEX_SCRIPT_FONT_PACKAGES,

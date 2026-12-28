@@ -1541,12 +1541,24 @@ dependencies = [
  "thanksos-searchd-rs",
  "thanksos-services-rs",
  "thanksos-settings-rs",
+ "thanksos-snip-rs",
  "thanksos-sound-rs",
  "thanksos-startmenu-rs",
  "thanksos-sysprop-rs",
  "thanksos-taskbar-rs",
  "thanksos-taskmgr-rs",
  "thanksos-watchers-rs",
+]
+
+[[package]]
+name = "thanksos-snip-rs"
+version = "0.1.0"
+dependencies = [
+ "libc",
+ "png 0.17.16",
+ "serde_json",
+ "thanksos-common-rs",
+ "x11rb",
 ]
 
 [[package]]

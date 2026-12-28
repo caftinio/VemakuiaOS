@@ -210,6 +210,7 @@ pub fn default_hotkeys() -> Vec<Hotkey> {
         ("<Primary><Shift>Escape", "thanksos-taskmgr --show", "Task manager"),
         ("<Super>e", "thanksos-explorer", "Files"),
         ("<Super>s", "thanksos-search", "Search"),
+        ("<Super><Shift>s", "thanksos-snip", "Screen snip"),
         ("<Super>v", "thanksos-clipboard", "Clipboard history"),
         ("<Super>x", "thanksos-taskbar --winx", "Power menu"),
         ("<Super>i", "thanksos-settings", "Settings"),

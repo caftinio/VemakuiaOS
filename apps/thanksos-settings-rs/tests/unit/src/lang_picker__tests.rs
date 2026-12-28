@@ -22,9 +22,11 @@ fn make_temp_locale_file(tag: &str) -> (PathBuf, PathBuf) {
 }
 
 #[test]
-fn picker_exposes_exact_111_languages_with_zero_russian() {
+fn picker_exposes_english_and_arabic_with_zero_russian() {
     let all = all_locales();
-    assert_eq!(all.len(), 111);
+    assert_eq!(all.len(), 2);
+    assert_eq!(all[0].code, "en");
+    assert_eq!(all[1].code, "ar");
 
     let mut seen = HashSet::new();
     for m in all {
@@ -54,65 +56,48 @@ fn picker_exposes_exact_111_languages_with_zero_russian() {
     }
 }
 
-#[ignore = "locale pack cut"]
 #[test]
 fn filter_searches_native_english_bcp47_and_rtl_badges() {
     let all = filter_locales("");
-    assert!(all.len() < 111, "only shipped languages are listed");
-    for code in ["en", "ar", "uk", "de", "ja"] {
-        assert!(all.iter().any(|m| m.code == code), "{code} must be listed");
-    }
+    let codes: Vec<&str> = all.iter().map(|m| m.code).collect();
+    assert_eq!(codes, ["en", "ar"]);
 
-    let uk = filter_locales("uk");
-    assert_eq!(uk[0].code, "uk");
-
-    let ukr_native = filter_locales("Українська");
-    assert_eq!(ukr_native.len(), 1);
-    assert_eq!(ukr_native[0].code, "uk");
-
-    let zh = filter_locales("zh-Hant");
-    assert_eq!(zh.len(), 1);
-    assert_eq!(zh[0].code, "zh-Hant");
-
-    let ja = filter_locales("Japanese");
-    assert_eq!(ja.len(), 1);
-    assert_eq!(ja[0].code, "ja");
+    assert_eq!(filter_locales("ar")[0].code, "ar");
+    assert_eq!(filter_locales("العربية")[0].code, "ar");
+    assert_eq!(filter_locales("English")[0].code, "en");
+    assert!(filter_locales("uk").is_empty(), "removed languages are not listed");
+    assert!(filter_locales("de").is_empty());
+    assert!(filter_locales("ja").is_empty());
 
     let rtl = filter_locales("rtl");
     let rtl_codes: Vec<&str> = rtl.iter().map(|m| m.code).collect();
-    assert_eq!(rtl_codes, ["ar", "he", "fa"]);
-    for code in rtl_codes {
-        assert!(is_rtl(code));
-        assert!(preview_for(code).rtl);
-    }
-    assert!(!is_rtl("uk"));
+    assert_eq!(rtl_codes, ["ar"]);
+    assert!(is_rtl("ar"));
+    assert!(preview_for("ar").rtl);
     assert!(!is_rtl("en"));
+    assert!(!is_rtl("uk"));
 }
 
-#[ignore = "locale pack cut"]
 #[test]
 fn preview_snippet_matches_i18n_catalog_and_apply_is_sandbox_safe() {
-    let p_uk = preview_for("uk");
-    assert_eq!(p_uk.personalize, i18n::t_for("uk", MsgKey::Personalize));
-    assert_eq!(p_uk.settings, "Параметри");
-    assert_eq!(p_uk.shut_down, "Вимкнути");
-    assert_eq!(p_uk.task_manager, "Диспетчер завдань");
-    assert!(!p_uk.rtl);
+    let p_en = preview_for("en");
+    assert_eq!(p_en.personalize, i18n::t_for("en", MsgKey::Personalize));
+    assert_eq!(p_en.settings, "Settings");
+    assert!(!p_en.rtl);
 
-    let reg_uk = region_summary_for("uk", "system", None);
-    assert_eq!(reg_uk.posix_locale, "uk_UA.UTF-8");
-    assert_eq!(reg_uk.date_format_label, "DD.MM.YYYY");
-    assert_eq!(reg_uk.number_example, "1 234 567,89");
-    assert_eq!(reg_uk.week_start, "Monday");
-
-    let reg_ja = region_summary_for("ja", "24", None);
-    assert_eq!(reg_ja.posix_locale, "ja_JP.UTF-8");
-    assert_eq!(reg_ja.date_format_label, "YYYY-MM-DD");
-    assert_eq!(reg_ja.clock_mode_label, "24-hour");
+    let reg_en = region_summary_for("en", "system", None);
+    assert_eq!(reg_en.posix_locale, "en_US.UTF-8");
+    assert_eq!(reg_en.date_format_label, "MM/DD/YYYY");
+    assert_eq!(reg_en.number_example, "1,234,567.89");
+    assert_eq!(reg_en.week_start, "Sunday");
 
     let p_ar = preview_for("ar");
+    assert_eq!(p_ar.personalize, i18n::t_for("ar", MsgKey::Personalize));
     assert_eq!(p_ar.settings, i18n::t_for("ar", MsgKey::Settings));
     assert!(p_ar.rtl);
+    let reg_ar = region_summary_for("ar", "system", None);
+    assert_eq!(reg_ar.posix_locale, "ar_SA.UTF-8");
+    assert_eq!(reg_ar.week_start, "Saturday");
 
     // Apply inside isolated temp file
     let _g = ENV_LOCK.lock().unwrap();
@@ -125,22 +110,23 @@ fn preview_snippet_matches_i18n_catalog_and_apply_is_sandbox_safe() {
         env::set_var("XDG_CONFIG_HOME", &dir);
     }
 
-    let msg = apply_locale("uk").expect("apply uk in sandbox");
-    assert!(msg.contains("uk"), "{msg}");
-    assert_eq!(active_locale(), "uk");
-    assert_eq!(i18n::load_locale_from(&loc_file).as_deref(), Some("uk"));
+    let msg = apply_locale("ar").expect("apply ar in sandbox");
+    assert!(msg.contains("ar"), "{msg}");
+    assert_eq!(active_locale(), "ar");
+    assert_eq!(i18n::load_locale_from(&loc_file).as_deref(), Some("ar"));
 
-    // Refusing Russian
+    // Refusing Russian and removed languages
     assert!(apply_locale("ru").is_err());
-    assert_eq!(active_locale(), "uk");
+    assert!(apply_locale("uk").is_err());
+    assert_eq!(active_locale(), "ar");
 
     // Outside temp dir in test/agent sandbox, apply_locale returns dry-run without touching disk
     unsafe {
         env::set_var("THANKSOS_LOCALE_FILE", "/nonexistent-home/.config/thanksos/locale.json");
     }
-    let dry = apply_locale("de").expect("dry-run outside tmp");
+    let dry = apply_locale("en").expect("dry-run outside tmp");
     assert!(dry.starts_with("Dry-run:"), "{dry}");
-    assert_eq!(active_locale(), "uk");
+    assert_eq!(active_locale(), "ar");
 
     // Restore env & active locale
     let _ = i18n::set_active_locale(&prev_act);
@@ -157,137 +143,57 @@ fn preview_snippet_matches_i18n_catalog_and_apply_is_sandbox_safe() {
     let _ = fs::remove_dir_all(&dir);
 }
 
-#[ignore = "locale pack cut"]
 #[test]
-fn language_extra_pack_maps_cjk_complex_and_latin_correctly() {
-    let zh_s = language_extra_pack("zh-Hans").expect("zh-Hans pack");
-    assert!(zh_s.needs_fcitx5);
-    assert_eq!(
-        zh_s.apt_packages,
-        [
-            "fcitx5",
-            "fcitx5-chinese-addons",
-            "fcitx5-frontend-gtk3",
-            "fcitx5-frontend-gtk4",
-            "fcitx5-frontend-qt6",
-            "fonts-noto-cjk",
-        ]
-    );
-    assert_eq!(language_extra_pack("zh_CN.UTF-8"), Some(zh_s));
+fn language_extra_pack_maps_arabic_and_english_correctly() {
+    let ar = language_extra_pack("ar").expect("ar font pack");
+    assert!(!ar.needs_fcitx5);
+    assert_eq!(ar.apt_packages, ["fonts-noto-core", "fonts-noto-extra"]);
+    assert_eq!(language_extra_pack("ar_SA.UTF-8"), Some(ar));
 
-    let zh_t = language_extra_pack("zh-Hant").expect("zh-Hant pack");
-    assert!(zh_t.needs_fcitx5);
-    assert_eq!(zh_t.apt_packages, zh_s.apt_packages);
-    assert_eq!(language_extra_pack("zh_TW.UTF-8"), Some(zh_t));
-
-    let ja = language_extra_pack("ja").expect("ja pack");
-    assert!(ja.needs_fcitx5);
-    assert_eq!(
-        ja.apt_packages,
-        [
-            "fcitx5",
-            "fcitx5-mozc",
-            "fcitx5-frontend-gtk3",
-            "fcitx5-frontend-gtk4",
-            "fcitx5-frontend-qt6",
-            "fonts-noto-cjk",
-        ]
-    );
-
-    let ko = language_extra_pack("ko").expect("ko pack");
-    assert!(ko.needs_fcitx5);
-    assert_eq!(
-        ko.apt_packages,
-        [
-            "fcitx5",
-            "fcitx5-hangul",
-            "fcitx5-frontend-gtk3",
-            "fcitx5-frontend-gtk4",
-            "fcitx5-frontend-qt6",
-            "fonts-noto-cjk",
-        ]
-    );
-
-    let vi = language_extra_pack("vi").expect("vi pack");
-    assert!(vi.needs_fcitx5);
-    assert_eq!(
-        vi.apt_packages,
-        [
-            "fcitx5",
-            "fcitx5-unikey",
-            "fcitx5-frontend-gtk3",
-            "fcitx5-frontend-gtk4",
-            "fcitx5-frontend-qt6",
-        ]
-    );
-
-    for complex in [
-        "hi", "bn", "ta", "te", "kn", "ml", "mr", "gu", "pa", "or", "as", "ne", "si", "th",
-        "km", "lo", "my", "bo", "am", "ti", "ar", "he", "fa", "ur", "ps", "ckb", "sd", "mn",
-        "ka", "hy",
-    ] {
-        let p = language_extra_pack(complex)
-            .unwrap_or_else(|| panic!("expected complex-script pack for {complex}"));
-        assert!(!p.needs_fcitx5, "{complex} must not need fcitx5");
-        assert_eq!(p.apt_packages, ["fonts-noto-core", "fonts-noto-extra"]);
+    for std_lang in ["en", "en_US.UTF-8", "uk", "de", "ja", "zh-Hans", "vi"] {
+        assert!(language_extra_pack(std_lang).is_none(), "{std_lang}");
     }
-
-    for std_lang in ["en", "uk", "de", "fr", "es", "pl", "it", "pt-BR", "sr-Latn", "tr"] {
-        assert!(
-            language_extra_pack(std_lang).is_none(),
-            "{std_lang} works out of the box and must return None"
-        );
-    }
-
     for blocked in ["ru", "ru_RU.UTF-8", "xx-NONE", ""] {
-        assert!(language_extra_pack(blocked).is_none());
+        assert!(language_extra_pack(blocked).is_none(), "{blocked}");
     }
 }
 
 #[test]
 fn ime_environment_conf_and_sandboxed_install_are_exact() {
-    let ja = language_extra_pack("ja").unwrap();
-    assert_eq!(
-        ime_environment_conf(&ja),
-        Some("GTK_IM_MODULE=fcitx\nQT_IM_MODULE=fcitx\nXMODIFIERS=@im=fcitx\n")
-    );
-    let th = language_extra_pack("th").unwrap();
-    assert_eq!(ime_environment_conf(&th), None);
+    let ar = language_extra_pack("ar").unwrap();
+    assert_eq!(ime_environment_conf(&ar), None);
 
     let (dir, _) = make_temp_locale_file("ime-env");
     assert_eq!(
-        persist_ime_env_at(&dir, &th).unwrap(),
+        persist_ime_env_at(&dir, &ar).unwrap(),
         ImeEnvOutcome::NotNeeded
     );
     assert!(!ime_dropin_path(&dir).exists());
 
     // A failed or cancelled install must NOT write 65-thanksos-ime.conf
     assert_eq!(
-        finalize_ime_env_after_status(&dir, &ja, false).unwrap(),
+        finalize_ime_env_after_status(&dir, &ar, false).unwrap(),
         ImeEnvOutcome::NotNeeded
     );
     assert!(!ime_dropin_path(&dir).exists());
 
-    // Only after a successful install is 65-thanksos-ime.conf written
-    let out = finalize_ime_env_after_status(&dir, &ja, true).unwrap();
-    let expected_path = ime_dropin_path(&dir);
-    assert_eq!(out, ImeEnvOutcome::Written(expected_path.clone()));
-    assert_eq!(
-        fs::read_to_string(&expected_path).unwrap(),
-        "GTK_IM_MODULE=fcitx\nQT_IM_MODULE=fcitx\nXMODIFIERS=@im=fcitx\n"
-    );
+    // Arabic needs no Fcitx5 drop-in even after a successful install
+    let out = finalize_ime_env_after_status(&dir, &ar, true).unwrap();
+    assert_eq!(out, ImeEnvOutcome::NotNeeded);
+    assert!(!ime_dropin_path(&dir).exists());
 
-    // Outside /tmp in tests, persist_ime_env_at refuses real disk writes
-    let real_blocked = persist_ime_env_at(Path::new("/nonexistent-home/.config"), &ja).unwrap();
-    assert!(matches!(real_blocked, ImeEnvOutcome::DryRun(_)));
+    // Arabic needs no IME drop-in, so no path is written even outside /tmp.
+    let real_blocked = persist_ime_env_at(Path::new("/nonexistent-home/.config"), &ar).unwrap();
+    assert_eq!(real_blocked, ImeEnvOutcome::NotNeeded);
 
     // In tests the install only dry-runs, through the package helper wording, never a shell.
-    let (meta, pack) = extra_pack_for("ja").unwrap();
+    let (meta, pack) = extra_pack_for("ar").unwrap();
     let msg = extra_pack_install_gate(meta, &pack).expect("dry-run install");
     assert!(msg.starts_with("Dry-run: would ask the package helper to install"), "{msg}");
-    assert!(msg.contains("fcitx5-mozc"), "{msg}");
+    assert!(msg.contains("fonts-noto-extra"), "{msg}");
     assert!(!msg.contains("pkexec") && !msg.contains("sudo") && !msg.contains("sh -c"), "{msg}");
     assert!(extra_pack_for("en").is_err());
+    assert!(extra_pack_for("ja").is_err());
     assert!(extra_pack_for("ru").is_err());
     let _ = fs::remove_dir_all(&dir);
 }
@@ -308,10 +214,9 @@ impl PkgOps for FakeHelper {
     }
 }
 
-#[ignore = "locale pack cut"]
 #[test]
 fn extra_pack_installs_through_the_package_helper() {
-    let (_, ja) = extra_pack_for("ja").unwrap();
+    let (_, ar) = extra_pack_for("ar").unwrap();
     let (dir, _) = make_temp_locale_file("extra-helper");
     let _ = fs::remove_file(ime_dropin_path(&dir));
 
@@ -323,13 +228,13 @@ fn extra_pack_installs_through_the_package_helper() {
         ))]),
         calls: Default::default(),
     };
-    let res = install_extra_pack_with(&fake, &ja, &dir, &mut |_| {});
+    let res = install_extra_pack_with(&fake, &ar, &dir, &mut |_| {});
     assert!(!ime_dropin_path(&dir).exists());
     assert_eq!(extra_pack_result_text(&res), None);
     // Package names go to the helper as a list, one per entry, never joined into a command.
     let calls = fake.calls.borrow();
-    assert_eq!(calls[0].0, ja.apt_packages.iter().map(|s| s.to_string()).collect::<Vec<_>>());
-    assert_eq!(calls[0].1, "Japanese input (Fcitx5 Mozc) & Noto CJK fonts (from Settings)");
+    assert_eq!(calls[0].0, ar.apt_packages.iter().map(|s| s.to_string()).collect::<Vec<_>>());
+    assert_eq!(calls[0].1, "Extended Noto script fonts pack (from Settings)");
     drop(calls);
 
     // A real failure is reported and still writes nothing.
@@ -337,7 +242,7 @@ fn extra_pack_installs_through_the_package_helper() {
         installs: std::cell::RefCell::new(vec![Err(PkgError::new("Busy", "Another installation is running."))]),
         calls: Default::default(),
     };
-    let res = install_extra_pack_with(&fake, &ja, &dir, &mut |_| {});
+    let res = install_extra_pack_with(&fake, &ar, &dir, &mut |_| {});
     assert!(!ime_dropin_path(&dir).exists());
     assert_eq!(
         extra_pack_result_text(&res),
@@ -347,9 +252,9 @@ fn extra_pack_installs_through_the_package_helper() {
     // Success: progress is reported and the Fcitx5 drop-in is written afterwards.
     let fake = FakeHelper { installs: std::cell::RefCell::new(vec![Ok(())]), calls: Default::default() };
     let mut stages = Vec::new();
-    let res = install_extra_pack_with(&fake, &ja, &dir, &mut |st| stages.push(extra_pack_stage_text(st)));
-    assert_eq!(res, Ok(ImeEnvOutcome::Written(ime_dropin_path(&dir))));
-    assert!(extra_pack_result_text(&res).is_some_and(|(ok, m)| ok && m.contains("Fcitx5")));
+    let res = install_extra_pack_with(&fake, &ar, &dir, &mut |st| stages.push(extra_pack_stage_text(st)));
+    assert_eq!(res, Ok(ImeEnvOutcome::NotNeeded));
+    assert_eq!(extra_pack_result_text(&res), Some((true, "Language pack installed.".into())));
     assert_eq!(
         stages,
         [
@@ -357,20 +262,6 @@ fn extra_pack_installs_through_the_package_helper() {
             "Downloading the language pack: 30%"
         ]
     );
-    // The banners read in Ukrainian too.
-    let uk = |m: &str| crate::l10n::translate_backend_message("uk", m).into_owned();
-    assert_eq!(uk(&stages[0]), "Очікування пароля адміністратора для встановлення мовного пакета…");
-    assert_eq!(uk(&stages[1]), "Завантаження мовного пакета: 30%");
-    assert_eq!(uk("Language pack installed."), "Мовний пакет встановлено.");
-    assert_eq!(uk("Could not install the language pack: x"), "Не вдалося встановити мовний пакет: x");
-    assert_eq!(
-        uk("Could not install the language pack: The package helper stopped answering."),
-        "Не вдалося встановити мовний пакет: Помічник пакунків перестав відповідати."
-    );
-    // A font-only pack needs no drop-in.
-    let (_, th) = extra_pack_for("th").unwrap();
-    let fake = FakeHelper { installs: std::cell::RefCell::new(vec![Ok(())]), calls: Default::default() };
-    let res = install_extra_pack_with(&fake, &th, &dir, &mut |_| {});
-    assert_eq!(extra_pack_result_text(&res), Some((true, "Language pack installed.".into())));
+    let _ = fs::remove_dir_all(&dir);
     let _ = fs::remove_dir_all(&dir);
 }

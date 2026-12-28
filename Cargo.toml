@@ -25,6 +25,7 @@ members = [
     "apps/thanksos-startmenu-rs",
     "apps/thanksos-search-ui-rs",
     "apps/thanksos-searchd-rs",
+    "apps/thanksos-snip-rs",
     "apps/thanksos-osd-rs",
     "apps/thanksos-clipboard-rs",
     "apps/thanksos-watchers-rs",

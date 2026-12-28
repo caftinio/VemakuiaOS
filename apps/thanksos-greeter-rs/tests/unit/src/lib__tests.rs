@@ -80,7 +80,6 @@ fn test_choose_user_priority_order() {
     assert_eq!(u, "bob");
 }
 
-#[ignore = "locale pack cut"]
 #[test]
 fn test_secret_buf_utf8_and_wipe() {
     let mut sb = SecretBuf::new();
@@ -123,7 +122,6 @@ fn test_ctrl_shift_chord_clean_vs_dirty() {
     assert!(!c.on_release(CTRL_L));
 }
 
-#[ignore = "locale pack cut"]
 #[test]
 fn test_keysym_to_char_latin_and_ukrainian() {
     assert_eq!(xkb::keysym_to_char(0x0041), Some('A'));
@@ -134,7 +132,6 @@ fn test_keysym_to_char_latin_and_ukrainian() {
     assert_eq!(xkb::keysym_to_char(XK_RETURN), None);
 }
 
-#[ignore = "locale pack cut"]
 #[test]
 fn test_altgr_level3_and_shift_caps_case_selection() {
     use crate::xkb::{keysym_to_char, pick_level_keysym};
@@ -232,7 +229,6 @@ fn test_ctrl_a_select_all_replace_and_clear() {
     assert_eq!(ctl.model.text, "o");
 }
 
-#[ignore = "locale pack cut"]
 #[test]
 fn test_clock_and_fixed_time_formatting() {
     let ft = render::parse_fixed_time("2026-12-02 10:24").expect("valid date");
@@ -242,10 +238,12 @@ fn test_clock_and_fixed_time_formatting() {
     assert_eq!(ap24, None);
     assert_eq!(d24, "Wednesday, December 2");
 
-    let (_, _, d_uk) = render::format_clock_date_for("uk", true, Some(ft));
-    assert_eq!(d_uk, "Середа, 2 грудня");
+    let (_, _, d_ar) = render::format_clock_date_for("ar", true, Some(ft));
+    assert_eq!(d_ar, "الأربعاء، 2 ديسمبر");
     let jan = render::parse_fixed_time("2027-01-01 09:00").expect("valid jan");
-    assert_eq!(render::format_clock_date_for("uk", true, Some(jan)).2, "П'ятниця, 1 січня");
+    assert_eq!(render::format_clock_date_for("ar", true, Some(jan)).2, "الجمعة، 1 يناير");
+    // Removed Ukrainian resolves to English, never Ukrainian.
+    assert_eq!(render::format_clock_date_for("uk", true, Some(ft)).2, d24);
 
     let ft_pm = render::parse_fixed_time("2026-12-02 15:05").expect("valid pm");
     let (t12, ap12, _) = render::format_clock_date_for("en", false, Some(ft_pm));
@@ -253,7 +251,6 @@ fn test_clock_and_fixed_time_formatting() {
     assert_eq!(ap12, Some("PM"));
 }
 
-#[ignore = "locale pack cut"]
 #[test]
 fn test_mock_controller_full_auth_and_menus() {
     let backend = MockBackend::new("alex", true, "");
@@ -432,7 +429,6 @@ fn test_artwork_degenerate_sizes_never_panic() {
     assert_eq!(&one.resize_bilinear(3, 3).data[..3], &[200, 100, 50]);
 }
 
-#[ignore = "locale pack cut"]
 #[test]
 fn test_keysyms_shared_table_ukrainian_only_plus_keypad() {
     // Shared thanksos_common_rs table: Ukrainian letters decode, non-Ukrainian Cyrillic does not.
@@ -721,18 +717,15 @@ fn test_greeter_theme_sync_modern_classic_cozy_warm_and_fallback_backdrop() {
     let _ = fs::remove_dir_all(&dir);
 }
 
-#[ignore = "locale pack cut"]
 #[test]
-fn test_greeter_50_language_picker_no_russian_filter_and_safe_persistence() {
+fn test_greeter_language_picker_two_languages_no_russian_filter_and_safe_persistence() {
     use thanksos_common_rs::i18n::LOCALES;
 
     let model = GreeterModel::new(1280, 720, 1.0, GreeterConfig::default());
-    assert_eq!(LOCALES.len(), 111);
+    assert_eq!(LOCALES.len(), 2);
     let shipped = model.filtered_locales();
-    assert!(shipped.len() < LOCALES.len(), "only shipped languages are listed");
-    for code in ["en", "ar", "uk", "de", "ja"] {
-        assert!(shipped.iter().any(|m| m.code == code), "{code} must be listed");
-    }
+    let codes: Vec<&str> = shipped.iter().map(|m| m.code).collect();
+    assert_eq!(codes, ["en", "ar"]);
 
     // Strictly zero Russian across all 50 language rows and greeter localized strings!
     for meta in model.filtered_locales() {
@@ -753,19 +746,18 @@ fn test_greeter_50_language_picker_no_russian_filter_and_safe_persistence() {
     ctl.activate("lang", None);
     assert_eq!(ctl.model.open_menu, OpenMenu::Language);
 
-    ctl.model.lang_filter = "uk".to_string();
-    let uk_matches = ctl.model.filtered_locales();
-    assert!(uk_matches.iter().any(|m| m.code == "uk"));
+    ctl.model.lang_filter = "ar".to_string();
+    let ar_matches = ctl.model.filtered_locales();
+    assert!(ar_matches.iter().any(|m| m.code == "ar"));
 
-    ctl.select_locale("uk");
-    assert_eq!(ctl.model.locale_code, "uk");
+    ctl.select_locale("ar");
+    assert_eq!(ctl.model.locale_code, "ar");
     assert_eq!(ctl.model.open_menu, OpenMenu::None);
-    assert_eq!(ctl.model.prompt, "Пароль");
     assert_eq!(ctl.pw.len_chars(), 0, "language picker must never pollute password buffer");
 
     // Blocked `ru` locale selection is ignored cleanly
     ctl.select_locale("ru");
-    assert_eq!(ctl.model.locale_code, "uk");
+    assert_eq!(ctl.model.locale_code, "ar");
 
     // Safety guard refuses real ~/.config / /etc paths in test/preview mode, allows /tmp
     assert!(!conf::is_safe_locale_write_target(std::path::Path::new("/etc/xdg/thanksos/locale.json"), true));
@@ -774,8 +766,9 @@ fn test_greeter_50_language_picker_no_russian_filter_and_safe_persistence() {
     let _ = fs::remove_dir_all(&tmp_dir);
     let tmp_loc = tmp_dir.join("locale.json");
     assert!(conf::is_safe_locale_write_target(&tmp_loc, true));
-    assert!(i18n::save_locale_to(&tmp_loc, "uk").is_ok());
-    assert_eq!(i18n::load_locale_from(&tmp_loc).as_deref(), Some("uk"));
+    assert!(i18n::save_locale_to(&tmp_loc, "ar").is_ok());
+    assert_eq!(i18n::load_locale_from(&tmp_loc).as_deref(), Some("ar"));
+    assert!(i18n::save_locale_to(&tmp_loc, "uk").is_err());
     let _ = fs::remove_dir_all(&tmp_dir);
 }
 
@@ -833,7 +826,6 @@ fn test_multi_monitor_outputs_and_pointer_transitions() {
     assert!((xkb::fit_output(&outs[1]) - 1.0).abs() < 0.01);
 }
 
-#[ignore = "locale pack cut"]
 #[test]
 fn test_secret_buf_prealloc_and_avatar_fifo_png_bomb_and_clock_i18n() {
     // 1. SecretBuf pre-allocates 512*4+1 bytes so push_char + with_c_ptr never reallocate.
@@ -915,12 +907,13 @@ fn test_secret_buf_prealloc_and_avatar_fifo_png_bomb_and_clock_i18n() {
     assert_eq!(av_link.rgba, fallback.rgba, "symlinked ~/.face must not be followed");
     let _ = fs::remove_dir_all(&tmp);
 
-    // 4. Clock & date localize cleanly for Ukrainian (not stuck in English).
+    // 4. Clock & date localize cleanly for Arabic (not stuck in English).
     let fixed = render::parse_fixed_time("2026-12-07 09:05");
     let (_, _, date_en) = render::format_clock_date_for("en", true, fixed);
-    let (_, _, date_uk) = render::format_clock_date_for("uk", true, fixed);
+    let (_, _, date_ar) = render::format_clock_date_for("ar", true, fixed);
     assert_eq!(date_en, "Monday, December 7");
-    assert_ne!(date_uk, date_en);
+    assert_eq!(date_ar, "الاثنين، 7 ديسمبر");
+    assert_ne!(date_ar, date_en);
 }
 
 #[test]
@@ -1350,68 +1343,65 @@ const ALL_PHRASES: [GreeterPhrase; 21] = [
     GreeterPhrase::SigninTimedOut,
 ];
 
-/// Letters that exist in Russian but never in Ukrainian.
-fn has_russian_letters(s: &str) -> bool {
-    s.chars().any(|c| "ыэёъЫЭЁЪ".contains(c))
+fn has_arabic(s: &str) -> bool {
+    s.chars().any(|c| ('\u{0600}'..='\u{06FF}').contains(&c))
 }
 
-#[ignore = "locale pack cut"]
 #[test]
-fn test_every_greeter_text_is_ukrainian_in_uk_and_never_russian() {
+fn test_every_greeter_text_is_arabic_in_ar_and_never_english() {
     let acts = [PowerAction::Suspend, PowerAction::Shutdown, PowerAction::Restart];
     for p in ALL_PHRASES {
-        let (en, uk) = (phrase_for("en", p), phrase_for("uk", p));
-        assert_ne!(en, uk, "{p:?} has no Ukrainian text");
-        assert!(uk.chars().any(|c| ('а'..='я').contains(&c) || "іїєґІЇЄҐ".contains(c)), "{p:?}: {uk}");
-        assert!(!has_russian_letters(uk), "{p:?}: {uk}");
+        let (en, ar) = (phrase_for("en", p), phrase_for("ar", p));
+        assert_ne!(en, ar, "{p:?} has no Arabic text");
+        assert!(has_arabic(ar), "{p:?}: {ar}");
         // The POSIX form the greeter may read from the system resolves the same way.
-        assert_eq!(phrase_for("uk_UA.UTF-8", p), uk);
+        assert_eq!(phrase_for("ar_SA.UTF-8", p), ar);
+        // Removed languages never produce Ukrainian.
+        assert_eq!(phrase_for("uk", p), en);
     }
     let names = ["alex".to_string(), "olena".to_string(), "ivan".to_string()];
     for act in acts {
-        let uk = render::power_failed_text("uk", act);
-        assert_ne!(uk, render::power_failed_text("en", act));
-        assert!(!has_russian_letters(uk), "{uk}");
+        let ar = render::power_failed_text("ar", act);
+        assert_ne!(ar, render::power_failed_text("en", act));
+        assert!(has_arabic(ar), "{ar}");
         for n in 0..=names.len() {
-            let uk = render::open_sessions_text("uk", &names[..n], act);
-            assert_ne!(uk, render::open_sessions_text("en", &names[..n], act));
-            assert!(!has_russian_letters(&uk), "{uk}");
-            assert!(!uk.contains(" and ") && !uk.contains("Sign out"), "{uk}");
+            let ar = render::open_sessions_text("ar", &names[..n], act);
+            assert_ne!(ar, render::open_sessions_text("en", &names[..n], act));
+            assert!(has_arabic(&ar), "{ar}");
+            assert!(!ar.contains(" and ") && !ar.contains("Sign out"), "{ar}");
         }
-        let label = render::power_action_label("uk", act);
+        let label = render::power_action_label("ar", act);
         assert_ne!(label, render::power_action_label("en", act));
-        assert!(!has_russian_letters(label), "{label}");
+        assert!(has_arabic(label), "{label}");
     }
-    assert_ne!(i18n::t_for("uk", MsgKey::Ok), i18n::t_for("en", MsgKey::Ok));
+    assert_ne!(i18n::t_for("ar", MsgKey::Ok), i18n::t_for("en", MsgKey::Ok));
 }
 
-#[ignore = "locale pack cut"]
 #[test]
 fn test_autologin_failure_notice_follows_the_greeter_locale() {
     let backend = MockBackend::new("alice", false, "");
     let model = GreeterModel::new(1280, 720, 1.0, GreeterConfig::default());
     let mut ctl = Controller::new(backend, model, true, None);
-    ctl.select_locale("uk");
+    ctl.select_locale("ar");
     ctl.model.state = ViewState::Lock;
     ctl.autologin_attempt = true;
     ctl.backend.push_test_event(LdmEvent::AuthComplete);
     ctl.pump_backend();
     assert_eq!(ctl.model.state, ViewState::Notice);
-    assert_eq!(ctl.model.notice, phrase_for("uk", GreeterPhrase::AutologinFailed));
+    assert_eq!(ctl.model.notice, phrase_for("ar", GreeterPhrase::AutologinFailed));
 }
 
 /// Notices (autologin failure, timeouts, power refusals) and the accessibility menu fit
-/// in English and Ukrainian at every scale, with and without large text.
-#[ignore = "locale pack cut"]
+/// in English and Arabic at every scale, with and without large text.
 #[test]
-fn test_notice_and_a11y_menu_fit_en_and_uk_at_every_scale() {
+fn test_notice_and_a11y_menu_fit_en_and_ar_at_every_scale() {
     let Some(mut text) = TextEngine::new(None) else {
         eprintln!("no FreeType: skipped");
         return;
     };
     let names = vec!["Олександра Коваленко".to_string(), "olena".to_string()];
     for scale in [1.0f32, 1.25, 1.5, 1.75, 2.0] {
-        for loc in ["en", "uk"] {
+        for loc in ["en", "ar"] {
             for large in [false, true] {
                 let mut notices: Vec<String> = [
                     GreeterPhrase::AutologinFailed,
