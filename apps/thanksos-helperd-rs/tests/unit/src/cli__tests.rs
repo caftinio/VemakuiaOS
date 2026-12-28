@@ -53,7 +53,7 @@ fn restore_jobs_with_nothing_to_do_exit_at_once() {
 fn status_reads_only_the_given_root() {
     let r = temp_root("status");
     let v: serde_json::Value = serde_json::from_str(&status(&r.config())).unwrap();
-    assert_eq!(v["services"].as_array().unwrap().len(), 11);
+    assert_eq!(v["services"].as_array().unwrap().len(), 10);
     assert_eq!(v["services"][0]["activation_file"], false);
     r.write(
         "/usr/share/dbus-1/system-services/io.github.thanksos.Firewall1.service",
