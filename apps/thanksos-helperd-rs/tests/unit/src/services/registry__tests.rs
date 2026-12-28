@@ -257,7 +257,7 @@ fn serve_answers_signals_and_exits_when_idle() {
     let (tx, ready) = channel();
     let cfg = r.config();
     let mut services = create("firewall", &cfg, MockRunner::new(|_, _| ok(""))).unwrap();
-    for more in ["accounts", "restore"] {
+    for more in ["accounts"] {
         services.extend(create(more, &cfg, MockRunner::new(|_, _| ok(""))).unwrap());
     }
     services.push(Arc::new(Ready(Mutex::new(tx))));
@@ -356,7 +356,6 @@ fn root_probes_are_rate_limited_and_the_gpu_query_needs_polkit() {
         ("chargelimit", "GetInfo"),
         ("install", "GetInfo"),
         ("hwsetup", "GetInfo"),
-        ("restore", "GetInfo"),
     ] {
         let run = MockRunner::new(|_, _| ok(""));
         let b = Bench::new(&r.config(), make(key, &run));
@@ -438,7 +437,7 @@ fn shipped_activation_files_point_at_the_hardened_units() {
         assert_eq!(line(text, "Name=").as_deref(), Some(info.iface));
         assert_eq!(line(text, "Exec=").unwrap(), format!("/usr/libexec/thanksos/thanksos-helperd --service {}", info.key));
         assert_eq!(line(text, "User=").as_deref(), Some("root"));
-        let template = if ["install", "restore"].contains(&info.key) { "thanksos-helperd-pkg" } else { "thanksos-helperd" };
+        let template = if ["install"].contains(&info.key) { "thanksos-helperd-pkg" } else { "thanksos-helperd" };
         assert_eq!(line(text, "SystemdService=").unwrap(), format!("{template}@{}.service", info.key), "{}", info.iface);
         assert!(create(info.key, &root.config(), MockRunner::new(|_, _| ok(""))).is_some());
     }
@@ -543,7 +542,7 @@ fn per_service_cap_masks_enforce_least_privilege() {
     use cap::*;
     // Every non-package service must have an explicit narrowed mask.
     for info in SERVICES {
-        if matches!(info.key, "install" | "restore") {
+        if matches!(info.key, "install") {
             assert!(service_cap_mask(info.key).is_none(), "pkg service {}", info.key);
             continue;
         }
