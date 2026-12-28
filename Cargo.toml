@@ -14,6 +14,7 @@ members = [
     "apps/thanksos-greeter-rs",
     "apps/thanksos-session-rs",
     "apps/thanksos-wm-rs",
+    "apps/thanksos-alttab-rs",
     "apps/thanksos-lockscreen-rs",
     "apps/thanksos-splash-rs",
     "apps/thanksos-bootctl-rs",

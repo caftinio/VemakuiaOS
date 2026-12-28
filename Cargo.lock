@@ -1145,6 +1145,17 @@ dependencies = [
 ]
 
 [[package]]
+name = "thanksos-alttab-rs"
+version = "0.1.0"
+dependencies = [
+ "libc",
+ "png 0.17.16",
+ "serde_json",
+ "thanksos-common-rs",
+ "x11rb",
+]
+
+[[package]]
 name = "thanksos-archive-core"
 version = "0.1.0"
 dependencies = [

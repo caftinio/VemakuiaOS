@@ -52,7 +52,7 @@ if [[ "$SKIP_BUILD" -eq 0 ]]; then
 fi
 
 BIN_DIR="$REPO_ROOT/target/release"
-for req in thanksos-shell-bin thanksos-wm thanksos-sessiond thanksos-dm thanksos-helperd thanksos-setup thanksos-bootctl thanksos-splash; do
+for req in thanksos-shell-bin thanksos-wm thanksos-alttab thanksos-sessiond thanksos-dm thanksos-helperd thanksos-setup thanksos-bootctl thanksos-splash; do
     if [[ ! -x "$BIN_DIR/$req" ]]; then
         echo "error: expected binary missing: $BIN_DIR/$req" >&2
         exit 1
@@ -100,6 +100,7 @@ mkdir -p \
 
 install -m 0755 "$BIN_DIR/thanksos-shell-bin" "$SHELL_STAGE/usr/lib/thanksos-os/thanksos-shell-bin"
 install -m 0755 "$BIN_DIR/thanksos-wm" "$SHELL_STAGE/usr/bin/thanksos-wm"
+install -m 0755 "$BIN_DIR/thanksos-alttab" "$SHELL_STAGE/usr/bin/thanksos-alttab"
 install -m 0755 "$BIN_DIR/thanksos-sessiond" "$SHELL_STAGE/usr/bin/thanksos-sessiond"
 install -m 0755 "$BIN_DIR/thanksos-dm" "$SHELL_STAGE/usr/libexec/thanksos/thanksos-dm"
 install -m 0755 "$BIN_DIR/thanksos-helperd" "$SHELL_STAGE/usr/libexec/thanksos/thanksos-helperd"
@@ -190,7 +191,7 @@ cat > "$SHELL_STAGE/etc/environment.d/10-thanksos-ram.conf" <<'EOF'
 MALLOC_ARENA_MAX=2
 EOF
 
-for opt_svc in thanksos-searchd thanksos-clipboard; do
+for opt_svc in thanksos-searchd thanksos-clipboard thanksos-alttab; do
     cat > "$SHELL_STAGE/etc/skel/.config/autostart/${opt_svc}.desktop" <<EOF
 [Desktop Entry]
 Type=Application
