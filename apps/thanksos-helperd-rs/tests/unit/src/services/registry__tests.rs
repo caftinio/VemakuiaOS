@@ -117,7 +117,7 @@ fn every_contract_method_is_declared_with_its_signature() {
 fn all(r: &crate::testing::TempRoot, idle_runner: Arc<MockRunner>) -> Arc<Dispatcher> {
     let cfg = r.config();
     let services = create("all", &cfg, idle_runner).unwrap();
-    assert_eq!(services.len(), 11);
+    assert_eq!(services.len(), 10);
     let auth = Arc::new(MockAuthority::answering(Ok(Verdict::Authorized)));
     Arc::new(Dispatcher::new(&cfg, services, auth, Arc::new(OpenGate)))
 }
