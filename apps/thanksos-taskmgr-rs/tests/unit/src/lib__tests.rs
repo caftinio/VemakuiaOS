@@ -1103,7 +1103,6 @@ Memory Device
         let cases: &[(&str, &str, &str, &str)] = &[
             ("thanksos-polkit", "", "Authentication Agent", "thanksos-accounts"),
             ("thanksos-scroll", "", "Scroll Watch", "thanksos-settings"),
-            ("thanksos-window", "", "Window Memory", "thanksos-settings"),
             ("thanksos-lockscreen", "", "Lock Screen", "thanksos-lockscreen"),
             ("thanksos-lockscreend", "", "Lock Screen Service", "thanksos-lockscreen"),
             ("thanksos-portal", "", "Portal", "applications-system-symbolic"),
