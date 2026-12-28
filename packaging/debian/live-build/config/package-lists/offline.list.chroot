@@ -4,6 +4,7 @@
 
 # Core ThanksOS desktop & live installer
 thanksos-os-desktop
+thanksos-grub-theme
 thanksos-live
 
 # Debian kernel + live boot (UEFI)
@@ -55,13 +56,6 @@ wpasupplicant
 iw
 rfkill
 wireless-regdb
-pipewire
-pipewire-pulse
-pipewire-alsa
-wireplumber
-pulseaudio-utils
-alsa-ucm-conf
-rtkit
 gnome-keyring
 upower
 udisks2

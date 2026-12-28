@@ -287,13 +287,40 @@ PY
     dpkg-deb --root-owner-group --build "$ASTAGE" "$DEBS_OUT/${asset_pkg}_${VERSION}_all.deb"
 done
 
-for static_pkg in thanksos-release thanksos-live thanksos-os-desktop; do
+for static_pkg in thanksos-release thanksos-live thanksos-os-desktop thanksos-extras-audio; do
     echo "==> Staging ${static_pkg}_${VERSION}_all.deb..."
     PSTAGE="$STAGE/$static_pkg"
     cp -a "$PKG_SRC/$static_pkg" "$PSTAGE"
     fix_deb_perms "$PSTAGE"
     dpkg-deb --root-owner-group --build "$PSTAGE" "$DEBS_OUT/${static_pkg}_${VERSION}_all.deb"
 done
+
+echo "==> Staging thanksos-grub-theme_${VERSION}_all.deb..."
+GRUB_STAGE="$STAGE/thanksos-grub-theme"
+mkdir -p "$GRUB_STAGE/DEBIAN" "$GRUB_STAGE/boot/grub/themes/thanksos" "$GRUB_STAGE/etc/default/grub.d"
+cp "$ASSET_SRC/thanksos-grub-theme/logo.png" "$GRUB_STAGE/boot/grub/themes/thanksos/logo.png"
+cp "$ASSET_SRC/thanksos-grub-theme/theme.txt" "$GRUB_STAGE/boot/grub/themes/thanksos/theme.txt"
+cat > "$GRUB_STAGE/etc/default/grub.d/99-thanksos-theme.cfg" <<'EOF'
+GRUB_THEME="/boot/grub/themes/thanksos/theme.txt"
+GRUB_TIMEOUT=3
+GRUB_TIMEOUT_STYLE=menu
+EOF
+for hook in postinst prerm; do
+    { printf '#!/bin/sh\nset -e\n'; cat "$ASSET_SRC/thanksos-grub-theme/packaging/$hook"; } > "$GRUB_STAGE/DEBIAN/$hook"
+done
+cat > "$GRUB_STAGE/DEBIAN/control" <<EOF
+Package: thanksos-grub-theme
+Version: ${VERSION}
+Architecture: all
+Maintainer: ThanksOS <thanksos@localhost>
+Depends: grub2-common
+Section: misc
+Priority: optional
+Description: ThanksOS boot menu theme for GRUB 2
+ Dark boot menu with the ThanksOS logo and a three-second menu timeout.
+EOF
+fix_deb_perms "$GRUB_STAGE"
+dpkg-deb --root-owner-group --build "$GRUB_STAGE" "$DEBS_OUT/thanksos-grub-theme_${VERSION}_all.deb"
 
 echo "==> Done! Packages written to $DEBS_OUT:"
 ls -lh "$DEBS_OUT"

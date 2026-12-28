@@ -1,0 +1,30 @@
+#!/bin/sh
+# Install optional ThanksOS extras from the official Debian repository.
+set -eu
+usage() {
+    echo "Usage: thanksos-extras list | install <name>" >&2
+    exit 2
+}
+[ $# -ge 1 ] || usage
+case "$1" in
+    list)
+        echo "audio    Full audio support (PipeWire, WirePlumber, ALSA)"
+        exit 0
+        ;;
+    install)
+        [ $# -eq 2 ] || usage
+        case "$2" in
+            audio) pkg="thanksos-extras-audio" ;;
+            *) echo "Unknown extra: $2" >&2; exit 2 ;;
+        esac
+        deb="$(ls /usr/share/thanksos/extras/"${pkg}"_*.deb 2>/dev/null | head -n 1 || true)"
+        if [ -z "$deb" ]; then
+            echo "The $pkg package is missing from /usr/share/thanksos/extras." >&2
+            exit 1
+        fi
+        exec apt-get install -y "$deb"
+        ;;
+    *)
+        usage
+        ;;
+esac

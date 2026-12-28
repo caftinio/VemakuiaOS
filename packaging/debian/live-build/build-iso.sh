@@ -38,12 +38,10 @@ if [[ "$ISO_MODE" == "network" ]]; then
 else
     rm -f "$NET_MARKER"
     # Fallback: build the full offline live system with the old package list.
-    cp -f config/package-lists/offline.list.chroot config/package-lists/offline.list.chroot.tmp
     cp -f config/package-lists/thanksos.list.chroot config/package-lists/thanksos.list.chroot.net.tmp
     cp -f config/package-lists/offline.list.chroot config/package-lists/thanksos.list.chroot
     restore_lists() {
         mv -f config/package-lists/thanksos.list.chroot.net.tmp config/package-lists/thanksos.list.chroot
-        rm -f config/package-lists/offline.list.chroot.tmp
     }
     trap restore_lists EXIT
 fi

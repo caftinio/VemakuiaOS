@@ -18,13 +18,6 @@ on:
           - beta
           - rc
           - stable
-      edition:
-        description: OS edition to build (Arch is planned; Debian is the default).
-        required: true
-        default: debian
-        type: choice
-        options:
-          - debian
       iso_mode:
         description: Installer image (network = small ISO + official Debian mirror; offline = full ISO).
         required: true
@@ -76,7 +69,6 @@ jobs:
           fi
           echo "FULL_VERSION=$FULL" >> "$GITHUB_ENV"
           echo "::group::Run parameters"
-          echo "Edition: ${{ inputs.edition }}"
           echo "ISO mode: ${{ inputs.iso_mode }}"
           echo "Version: $BASE"
           echo "Release stage: $STAGE"

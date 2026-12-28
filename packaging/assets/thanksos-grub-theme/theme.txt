@@ -1,0 +1,18 @@
+# ThanksOS boot menu theme (GRUB 2)
+title-text: ""
+desktop-color: "#0b0e16"
+desktop-image: "logo.png"
+terminal-font: "Unifont Regular 16"
+
++ boot_menu {
+    left = 25%
+    top = 52%
+    width = 50%
+    height = 40%
+    item_font = "Unifont Regular 16"
+    item_color = "#c8d0dc"
+    selected_item_color = "#ffffff"
+    item_height = 30
+    item_padding = 8
+    item_spacing = 4
+}

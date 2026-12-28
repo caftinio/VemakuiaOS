@@ -1,0 +1,11 @@
+Package: thanksos-extras-audio
+Version: 2026.12
+Architecture: amd64
+Maintainer: ThanksOS <thanksos@localhost>
+Depends: pipewire, wireplumber, pipewire-pulse, pipewire-alsa, pulseaudio-utils, alsa-ucm-conf, rtkit
+Section: metapackages
+Priority: optional
+Description: ThanksOS audio support (optional)
+ Optional full audio stack from the official Debian repository.
+ The ThanksOS core desktop works without it. Install it from the terminal
+ with: thanksos-extras install audio

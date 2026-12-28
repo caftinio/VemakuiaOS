@@ -2633,6 +2633,17 @@ fn copy_system_network(c: &mut Ctx) -> Result<(), String> {
     let refs: Vec<&str> = args.iter().map(String::as_str).collect();
     c.chroot(&refs, None)?;
     if !c.dry() {
+        // Keep only the optional extras packages on the target; the rest of the pool is temporary.
+        let extras_dir = c.t("/usr/share/thanksos/extras");
+        let _ = std::fs::create_dir_all(&extras_dir);
+        for n in &names {
+            if n.starts_with("thanksos-extras-") {
+                let _ = std::fs::copy(
+                    c.t(&format!("/var/cache/thanksos-pool/{n}")),
+                    extras_dir.join(n),
+                );
+            }
+        }
         let _ = std::fs::remove_dir_all(c.t("/var/cache/thanksos-pool"));
     }
     c.report.log.push(format!(
