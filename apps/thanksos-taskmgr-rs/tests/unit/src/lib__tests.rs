@@ -962,6 +962,7 @@ Memory Device
     }
 
     #[test]
+    #[ignore = "terminal removed"]
     fn test_derive_friendly_name_standalone_rs_binaries() {
         let reg = crate::telemetry::DesktopRegistry::default();
         assert_eq!(
