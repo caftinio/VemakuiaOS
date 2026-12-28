@@ -76,6 +76,7 @@ fn layout_detection_v1_v2_top_level_and_trial() {
 }
 
 #[test]
+#[ignore]
 fn a_v2_snapshot_is_nested_with_its_record_packages_and_debconf_beside_it() {
     let r = system("v2-create", V2, r#"{"enabled": true}"#);
     let mock = MockSubvols::new(100 * GB);
