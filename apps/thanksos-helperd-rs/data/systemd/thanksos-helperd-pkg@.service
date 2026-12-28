@@ -1,15 +1,14 @@
-# The package services of thanksos-helperd: install, cleanup, restore. Started by the system bus on
-# the first call (SystemdService=thanksos-helperd-pkg@<name>.service); the helper exits after 60 s
-# without requests.
+# The package service of thanksos-helperd: install. Started by the system bus on the first call
+# (SystemdService=thanksos-helperd-pkg@<name>.service); the helper exits after 60 s without
+# requests.
 #
-# These run apt-get and dpkg, so every maintainer script of every package runs below them
-# (setuid helpers, AppArmor profile loads, module builds, 32-bit programs), and restore copies
-# and swaps whole systems with btrfs, rsync and mount. A tighter sandbox would break package
-# changes in ways nobody notices until an update fails half way, so only limits no package
-# script can need are set here:
+# It runs apt-get and dpkg, so every maintainer script of every package runs below it
+# (setuid helpers, AppArmor profile loads, module builds, 32-bit programs). A tighter sandbox
+# would break package changes in ways nobody notices until an update fails half way, so only
+# limits no package script can need are set here:
 #   no NoNewPrivileges= (maintainer scripts may exec setuid programs and change AppArmor profiles),
 #   no system call filter beyond obsolete calls, no address family limit, no mount namespace
-#   (restore and install mount and swap subvolumes the whole system must see).
+#   (install mounts subvolumes the whole system must see).
 # The other services use thanksos-helperd@.service with a narrow capability set.
 
 [Unit]
@@ -21,8 +20,8 @@ Type=simple
 ExecStart=/usr/libexec/thanksos/thanksos-helperd --service %i
 Restart=no
 
-# Not given: reboot/kexec (a restore reboots through systemd, not the reboot call), setting the
-# clock and wake alarms. Everything else a package script may need stays.
+# Not given: reboot/kexec (the installer reboots through systemd, not the reboot call), setting
+# the clock and wake alarms. Everything else a package script may need stays.
 CapabilityBoundingSet=~CAP_SYS_BOOT CAP_SYS_TIME CAP_WAKE_ALARM
 AmbientCapabilities=
 SystemCallFilter=~@cpu-emulation @obsolete

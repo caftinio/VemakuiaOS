@@ -88,7 +88,7 @@ pub fn run(args: Vec<String>) -> i32 {
             _ => return usage(&format!("unknown option {a}")),
         }
     }
-    if let Some(r) = root {
+    if root.is_some() {
         // Restore jobs are cut from this minimal OS, so --root has no valid use here.
         return usage("--root only goes with a restore job");
     }

@@ -177,7 +177,6 @@ cp -a "$REPO_ROOT/apps/thanksos-helperd-rs/data/firewall/"*.policy "$SHELL_STAGE
 cp -a "$REPO_ROOT/apps/thanksos-helperd-rs/data/install/"*.policy "$SHELL_STAGE/usr/share/polkit-1/actions/"
 cp -a "$REPO_ROOT/apps/thanksos-helperd-rs/data/memory/"*.policy "$SHELL_STAGE/usr/share/polkit-1/actions/"
 cp -a "$REPO_ROOT/apps/thanksos-helperd-rs/data/polkit/"*.policy "$SHELL_STAGE/usr/share/polkit-1/actions/"
-cp -a "$REPO_ROOT/apps/thanksos-helperd-rs/data/snapshot/usr/share/polkit-1/actions/"*.policy "$SHELL_STAGE/usr/share/polkit-1/actions/"
 cp -a "$REPO_ROOT/apps/thanksos-helperd-rs/data/systemd/"*.service "$SHELL_STAGE/usr/lib/systemd/system/"
 cp -a "$REPO_ROOT/apps/thanksos-helperd-rs/data/firewall/"*.service "$SHELL_STAGE/usr/lib/systemd/system/"
 

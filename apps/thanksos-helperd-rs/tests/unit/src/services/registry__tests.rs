@@ -313,15 +313,6 @@ fn serve_answers_signals_and_exits_when_idle() {
         let m = inbox.next().unwrap().unwrap();
         assert_eq!((m.message_type(), m.body().signature().to_string().as_str()), (Type::MethodReturn, want));
     }
-    // restore Create call skipped (module cut)
-    let m = inbox.next().unwrap().unwrap();
-    assert_eq!(m.header().member().unwrap().as_str(), "Progress");
-    assert_eq!(m.body().signature().to_string_no_parens(), "ssds");
-    let m = inbox.next().unwrap().unwrap();
-    assert_eq!(
-        m.header().error_name().unwrap().as_str(),
-        "io.github.thanksos.Restore1.Error.ProtectionOff"
-    );
     let ran = server.join().unwrap();
     assert!(ran >= Duration::from_secs(2) && ran < Duration::from_secs(60), "{ran:?}");
 }
@@ -403,7 +394,6 @@ fn shipped_activation_files_point_at_the_hardened_units() {
         bus_file!("HwSetup1"),
         bus_file!("Install1"),
         bus_file!("Locale1"),
-        bus_file!("Restore1"),
         bus_file!("SysProp1"),
         ("Memory1", include_str!(concat!(env!("CARGO_MANIFEST_DIR"), "/data/memory/io.github.thanksos.Memory1.service"))),
     ];

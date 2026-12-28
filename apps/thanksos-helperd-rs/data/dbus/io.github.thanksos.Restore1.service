@@ -1,5 +1,0 @@
-[D-BUS Service]
-Name=io.github.thanksos.Restore1
-Exec=/usr/libexec/thanksos/thanksos-helperd --service restore
-User=root
-SystemdService=thanksos-helperd-pkg@restore.service

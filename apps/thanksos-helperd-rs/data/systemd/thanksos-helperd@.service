@@ -2,9 +2,9 @@
 # (SystemdService=thanksos-helperd@<name>.service in /usr/share/dbus-1/system-services/).
 # The helper exits after 60 s without requests; the next call starts it again.
 #
-# Used by: firewall, sysprop, devmgr, accounts, sharing, diskmgmt, hwsetup, gpu, chargelimit,
-# locale, memory. The package services (install, cleanup, restore) run maintainer scripts and
-# copy whole systems, so they use thanksos-helperd-pkg@.service instead.
+# Used by: firewall, sysprop, accounts, diskmgmt, hwsetup, gpu, chargelimit, locale, memory.
+# The package service (install) runs maintainer scripts, so it uses thanksos-helperd-pkg@.service
+# instead.
 #
 # No mount namespace on purpose (no ProtectSystem=, ProtectHome=, PrivateTmp=, ProtectKernel*=,
 # ProtectProc=): Device Manager unmounts a removed device and Disk Management edits /etc/fstab

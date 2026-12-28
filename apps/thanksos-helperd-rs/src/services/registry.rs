@@ -726,8 +726,8 @@ pub mod cap {
 }
 
 /// Minimal capability set retained by each `--service <key>` worker before D-Bus registration.
-/// Package/system services (`install`, `cleanup`, `restore`) run dpkg maintainer scripts and full
-/// btrfs restores under `thanksos-helperd-pkg@.service`, so they return `None` (no extra drop).
+/// The package service (`install`) runs dpkg maintainer scripts under
+/// `thanksos-helperd-pkg@.service`, so it returns `None` (no extra drop).
 pub fn service_cap_mask(key: &str) -> Option<u64> {
     use cap::*;
     match key {

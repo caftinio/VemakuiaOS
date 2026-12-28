@@ -276,57 +276,6 @@
     </defaults>
   </action>
 
-  <!-- Restore1 (restore.bootonce is in io.github.thanksos.restore.bootonce.policy) -->
-  <action id="io.github.thanksos.restore.create">
-    <description>Create a system restore point</description>
-    <message>Authentication is required to create a system restore point</message>
-    <defaults>
-      <allow_any>auth_admin</allow_any>
-      <allow_inactive>auth_admin</allow_inactive>
-      <allow_active>auth_admin_keep</allow_active>
-    </defaults>
-  </action>
-
-  <action id="io.github.thanksos.restore.delete">
-    <description>Delete an unpinned system restore point</description>
-    <message>Authentication is required to delete a system restore point</message>
-    <defaults>
-      <allow_any>auth_admin</allow_any>
-      <allow_inactive>auth_admin</allow_inactive>
-      <allow_active>auth_admin_keep</allow_active>
-    </defaults>
-  </action>
-
-  <action id="io.github.thanksos.restore.pin">
-    <description>Pin or unpin a system restore point</description>
-    <message>Authentication is required to pin or unpin a system restore point</message>
-    <defaults>
-      <allow_any>auth_admin</allow_any>
-      <allow_inactive>auth_admin</allow_inactive>
-      <allow_active>auth_admin_keep</allow_active>
-    </defaults>
-  </action>
-
-  <action id="io.github.thanksos.restore.configure">
-    <description>Configure system restore settings</description>
-    <message>Authentication is required to change system restore settings</message>
-    <defaults>
-      <allow_any>auth_admin</allow_any>
-      <allow_inactive>auth_admin</allow_inactive>
-      <allow_active>auth_admin_keep</allow_active>
-    </defaults>
-  </action>
-
-  <action id="io.github.thanksos.restore.restore">
-    <description>Restore the system or delete a protected restore point</description>
-    <message>Authentication is required to restore the system or remove a protected restore point</message>
-    <defaults>
-      <allow_any>auth_admin</allow_any>
-      <allow_inactive>auth_admin</allow_inactive>
-      <allow_active>auth_admin</allow_active>
-    </defaults>
-  </action>
-
   <!-- SysProp1 -->
   <action id="io.github.thanksos.sysprop.read">
     <description>Read system properties and boot configuration</description>
