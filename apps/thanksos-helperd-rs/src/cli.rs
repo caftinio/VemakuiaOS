@@ -89,10 +89,8 @@ pub fn run(args: Vec<String>) -> i32 {
         }
     }
     if let Some(r) = root {
-        if std::fs::canonicalize(&r).map(|p| p == std::path::Path::new("/")).unwrap_or(true) {
-            return usage("--root must be an existing test folder, never /");
-        }
-        cfg = Config::with_root(r);
+        // Restore jobs are cut from this minimal OS, so --root has no valid use here.
+        return usage("--root only goes with a restore job");
     }
     if let Some(d) = state {
         cfg.state_base = d.into();
